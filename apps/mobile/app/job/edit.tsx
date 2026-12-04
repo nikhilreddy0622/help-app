@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { JobType } from '@help/types';
 import { JobPostingSchema } from '@help/validation';
 import { Screen } from '@/components/Screen';
-import { Button, Input, Segmented, T } from '@/components/ui';
+import { Button, ErrorState, Input, ListSkeleton, Segmented, T } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { useCategories } from '@/lib/hooks';
 import { Chip } from '@/components/ui';
@@ -29,6 +29,7 @@ export default function JobEdit() {
   const cats = useCategories();
   const existing = useQuery({ queryKey: ['job', id], queryFn: () => api.jobs.get(String(id)), enabled: editing });
   const [f, setF] = useState<Form>(EMPTY);
+  const [hydrated, setHydrated] = useState(!editing);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -39,11 +40,13 @@ export default function JobEdit() {
         payMin: j.payMinPaise ? String(j.payMinPaise / 100) : '', payMax: j.payMaxPaise ? String(j.payMaxPaise / 100) : '',
         payUnit: j.payUnit ?? 'month', city: j.city ?? '', locality: j.locality ?? '', openings: String(j.openings),
       });
+      setHydrated(true);
     }
   }, [editing, existing.data]);
 
   const save = useMutation({
     mutationFn: async () => {
+      if (!hydrated) throw new Error('The job has not loaded yet.');
       const body = {
         title: f.title.trim(), description: f.description.trim(), jobType: f.jobType, categoryId: f.categoryId,
         payMinPaise: f.payMin ? Math.round(Number(f.payMin) * 100) : undefined,
@@ -67,6 +70,17 @@ export default function JobEdit() {
 
   const set = (patch: Partial<Form>) => setF((o) => ({ ...o, ...patch }));
   const groups = (cats.data ?? []).filter((c) => !c.parentId);
+
+  // Editing: never show a blank form that could be saved over the real posting.
+  if (editing && !hydrated) {
+    return (
+      <Screen title="Edit job posting" contentStyle={{ padding: 16, gap: 16 }}>
+        {existing.isError && !existing.data
+          ? <ErrorState what="this job" error={existing.error} onRetry={() => existing.refetch()} />
+          : <ListSkeleton count={3} />}
+      </Screen>
+    );
+  }
 
   return (
     <Screen

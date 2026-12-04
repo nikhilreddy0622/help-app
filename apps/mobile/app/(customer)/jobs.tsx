@@ -49,10 +49,10 @@ export default function Jobs() {
         </View>
       </View>
 
-      {q.isPending ? (
+      {!q.data && q.isError ? (
+        <View style={{ padding: 16 }}><ErrorState what="jobs" error={q.error} onRetry={() => q.refetch()} /></View>
+      ) : !q.data ? (
         <View style={{ padding: 16 }}><ListSkeleton count={4} /></View>
-      ) : q.isError ? (
-        <View style={{ padding: 16 }}><ErrorState error={q.error} onRetry={() => q.refetch()} /></View>
       ) : (
         <FlatList
           data={items}

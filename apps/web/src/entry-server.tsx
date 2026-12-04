@@ -85,6 +85,8 @@ const SSR_ROUTES: SsrRoute[] = [
 ];
 
 // Client-rendered areas answer 200 with an empty shell; anything else unknown is a real 404.
+/** Shown inside #root on client-rendered pages while the JS bundle downloads; React replaces it on first render. */
+const BOOT_LOADER = `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4F5F7;font-family:Inter,system-ui,sans-serif" aria-label="Loading"><img src="/favicon.svg" width="64" height="64" alt="" style="border-radius:16px;animation:hb 1.2s ease-in-out infinite"/><span style="color:#5E6C84;font-size:14px">Loading help…</span><style>@keyframes hb{50%{opacity:.45}}</style></div>`;
 const CLIENT_ONLY = /^\/(login|account|pro|notifications|support|compare|jobs)(\/|$)/;
 
 const serialize = (v: unknown) => JSON.stringify(v).replace(/</g, '\u003c');
@@ -98,11 +100,11 @@ export async function render(url: string, opts: RenderOptions): Promise<RenderRe
 
   if (!route) {
     const known = pathname === '/' || CLIENT_ONLY.test(pathname);
-    return { status: known ? 200 : 404, html: '', head: '<meta name="robots" content="noindex,nofollow" />', state: stateOf({ ssr: false }), ssr: false };
+    return { status: known ? 200 : 404, html: known ? BOOT_LOADER : '', head: '<meta name="robots" content="noindex,nofollow" />', state: stateOf({ ssr: false }), ssr: false };
   }
 
   const api = createServerApi(opts.apiUrl ?? API_URL);
-  const qc = makeQueryClient();
+  const qc = makeQueryClient(true);
   const outcome = (await route.prefetch(qc, api, pathname.match(route.re) as RegExpMatchArray, u)) ?? {};
   if (outcome.redirect) return { status: 301, redirect: outcome.redirect, html: '', head: '', state: '', ssr: false };
 

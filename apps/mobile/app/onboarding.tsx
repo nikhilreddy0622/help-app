@@ -84,7 +84,7 @@ export default function Onboarding() {
   };
 
   if (!me) return <Screen title="Set up profile">{null}</Screen>;
-  if (mine.isError) return <Screen title="Set up profile"><ErrorState error={mine.error} onRetry={() => mine.refetch()} /></Screen>;
+  if (mine.isError && !mine.data) return <Screen title="Set up profile"><ErrorState error={mine.error} onRetry={() => mine.refetch()} /></Screen>;
   if (!hydrated) return <Screen title="Set up profile"><BrandLoader full={false} /></Screen>;
 
   const section: Section = isEdit ? (s0 ?? 'you') : SETUP[step]!.key;

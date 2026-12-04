@@ -92,7 +92,7 @@ export default function Chat() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         {isNew ? (
           <View style={{ flex: 1, justifyContent: 'center' }}><EmptyState title={`Message ${(draftName ?? '').split(' ')[0] || 'them'}`} body="Say what you need, where and when. Your phone number is never shared." /></View>
-        ) : q.isPending ? <ListSkeleton count={3} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
+        ) : !q.data ? (q.isError ? <ErrorState what="messages" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton count={3} />) : (
           <FlatList
             ref={list} inverted data={items} keyExtractor={(m) => m.id}
             onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }} onEndReachedThreshold={0.3}

@@ -33,7 +33,14 @@ export interface ClientOptions {
   onSignedOut?: () => void;
   /** 'user' (default) or 'admin' — admin tokens are not refreshable. */
   kind?: 'user' | 'admin';
+  /** Abort a request after this many ms (default 20s) so nothing hangs forever. */
+  timeoutMs?: number;
+  /** Told after every request whether the server could be reached (false = network error/timeout). */
+  onReachability?: (reachable: boolean) => void;
 }
+
+/** True for errors caused by the connection (offline, timeout, server asleep), not by the request. */
+export const isNetworkError = (e: unknown): boolean => e instanceof ApiError && e.code === 'NETWORK';
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 export interface Paged<T> { items: T[]; meta: PageMeta }
@@ -59,33 +66,55 @@ export interface SessionDto { id: string; deviceName: string | null; platform: s
 
 export function createApiClient(opts: ClientOptions) {
   let refreshing: Promise<boolean> | null = null;
+  const timeoutMs = opts.timeoutMs ?? 20_000;
+
+  /** fetch with a timeout; connection failures become ApiError(0, 'NETWORK'). */
+  async function send(url: string, init: RequestInit): Promise<Response> {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, ctrl ? { ...init, signal: ctrl.signal } : init);
+      opts.onReachability?.(true);
+      return res;
+    } catch (e) {
+      const timedOut = (e as { name?: string } | null)?.name === 'AbortError';
+      // A timeout means slow (e.g. server waking up), not unreachable: keep showing "Connecting…".
+      if (!timedOut) opts.onReachability?.(false);
+      throw new ApiError(0, 'NETWORK', timedOut ? 'The server took too long to respond.' : 'Could not reach the server. Check your connection.');
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
 
   async function refresh(): Promise<boolean> {
     if (opts.kind === 'admin') return false;
     const current = await opts.tokens.get();
     if (!current) return false;
     refreshing ??= (async () => {
+      // A network failure must NOT sign the user out: keep the tokens and let the caller see a NETWORK error.
+      const res = await send(`${opts.baseUrl}/auth/refresh`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ refreshToken: current.refreshToken }) });
       try {
-        const res = await fetch(`${opts.baseUrl}/auth/refresh`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ refreshToken: current.refreshToken }) });
-        if (!res.ok) throw new Error('refresh failed');
+        if (res.status >= 500) throw new ApiError(res.status, 'SERVER', 'Server error, please try again.');
+        if (!res.ok) throw new Error('refresh rejected');
         const body = (await res.json()) as ApiResponse<AuthTokens>;
         await opts.tokens.set(body.data);
         return true;
-      } catch {
+      } catch (e) {
+        if (e instanceof ApiError) throw e;
         await opts.tokens.set(null);
         opts.onSignedOut?.();
         return false;
-      } finally {
-        refreshing = null;
       }
-    })();
+    })().finally(() => {
+      refreshing = null;
+    });
     return refreshing;
   }
 
   async function raw<T>(method: string, path: string, body?: unknown, query?: Query, retry = true): Promise<{ data: T; meta?: PageMeta }> {
     const qs = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&') : '';
     const tokens = await opts.tokens.get();
-    const res = await fetch(`${opts.baseUrl}${path}${qs ? `?${qs}` : ''}`, {
+    const res = await send(`${opts.baseUrl}${path}${qs ? `?${qs}` : ''}`, {
       method,
       headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...(tokens ? { authorization: `Bearer ${tokens.accessToken}` } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -95,7 +124,8 @@ export function createApiClient(opts: ClientOptions) {
     try {
       json = (await res.json()) as ApiResponse<T>;
     } catch {
-      throw new ApiError(res.status, 'NETWORK', 'Unexpected server response');
+      // Non-JSON body: a proxy/gateway page while the server is starting or down.
+      throw new ApiError(res.status, res.status >= 500 ? 'NETWORK' : 'BAD_RESPONSE', 'Unexpected server response');
     }
     if (!res.ok || json.error) throw new ApiError(res.status, json.error?.code ?? 'UNKNOWN', json.error?.message ?? 'Request failed', json.error?.details);
     return { data: json.data as T, meta: json.meta };

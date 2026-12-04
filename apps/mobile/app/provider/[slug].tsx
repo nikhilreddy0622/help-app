@@ -45,8 +45,8 @@ export default function ProviderProfile() {
 
   const p = q.data && !('redirectTo' in q.data) ? q.data : null;
 
-  if (q.isPending || (q.data && !p)) return <Shell><View style={{ padding: 20, gap: 16 }}><Skeleton h={88} w={88} r={44} /><Skeleton w="50%" h={24} /><Skeleton w="80%" /><Skeleton h={72} r={14} /></View></Shell>;
-  if (q.isError || !p) return <Shell><ErrorState error={q.error} onRetry={() => q.refetch()} /></Shell>;
+  if (!q.data && q.isError) return <Shell><ErrorState what="this profile" error={q.error} onRetry={() => q.refetch()} /></Shell>;
+  if (!p) return <Shell><View style={{ padding: 20, gap: 16 }}><Skeleton h={88} w={88} r={44} /><Skeleton w="50%" h={24} /><Skeleton w="80%" /><Skeleton h={72} r={14} /></View></Shell>;
 
   const startChat = () => { if (requireAuth()) router.push({ pathname: '/chat/[id]', params: { id: 'new', providerId: p.id, name: p.displayName, slug: p.slug } }); };
   const showPhone = async () => {
@@ -268,6 +268,7 @@ function Reviews({ p }: { p: ProviderPublicProfile }) {
   });
   const list: ReviewDto[] = q.data ? q.data.pages.flatMap((x) => x.items) : p.recentReviews;
   if (q.isPending && !p.recentReviews.length) return <Skeleton h={80} r={12} />;
+  if (!list.length && q.isError) return <ErrorState what="reviews" error={q.error} onRetry={() => q.refetch()} />;
   if (!list.length) return <EmptyState title="No reviews yet" body="Reviews come only from customers who contacted this professional." />;
   return (
     <View style={{ gap: 12 }}>

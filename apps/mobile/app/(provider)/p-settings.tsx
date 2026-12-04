@@ -19,7 +19,7 @@ export default function ProviderSettings() {
   const { switchMode, signOut } = useSession();
   const sub = useQuery({ queryKey: ['subscription'], queryFn: () => api.subscriptions.mine() });
   const s = sub.data;
-  const planValue = !s ? 'No plan' : `${s.plan.name}${s.currentPeriodEnd ? ` · ${s.cancelAtPeriodEnd ? 'ends' : 'renews'} ${formatDate(s.currentPeriodEnd)}` : ''}`;
+  const planValue = sub.data === undefined ? (sub.isError ? '' : '…') : !s ? 'No plan' : `${s.plan.name}${s.currentPeriodEnd ? ` · ${s.cancelAtPeriodEnd ? 'ends' : 'renews'} ${formatDate(s.currentPeriodEnd)}` : ''}`;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' }}>

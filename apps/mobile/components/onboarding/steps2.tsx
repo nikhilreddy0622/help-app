@@ -7,7 +7,7 @@ import { ServiceOfferingSchema } from '@help/validation';
 import type { ServiceOffering, SubscriptionPlanDto } from '@help/types';
 import { IconButton } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
-import { Button, Card, Chip, Input, Sheet, T } from '@/components/ui';
+import { Button, Card, Chip, ErrorState, Input, ListSkeleton, Sheet, T } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { WEEKDAYS, formatINR, minuteLabel, priceLabel } from '@/lib/format';
 import { openRazorpaySubscription } from '@/lib/razorpay';
@@ -97,12 +97,14 @@ export function StepAvailability() {
   }, [q.data, loaded]);
 
   useRegisterSave(async () => {
+    // Hours not loaded: saving now would wipe the real schedule.
+    if (!loaded) { Alert.alert('Hours not loaded', 'Your saved hours could not be loaded yet. Check your connection and try again.'); return false; }
     const rules = Object.entries(days).flatMap(([wd, rs]) => rs.map((r) => ({ weekday: Number(wd), startMinute: r.start, endMinute: r.end })));
     if (rules.some((r) => r.endMinute <= r.startMinute)) { Alert.alert('Check your hours', 'Each range must end after it starts.'); return false; }
     try { await api.availability.set({ timezone: q.data?.timezone ?? 'Asia/Kolkata', appointmentOnly: appt, rules }); return true; } catch (e) { Alert.alert('Could not save hours', errorMessage(e)); return false; }
   });
 
-  if (q.isPending) return <ActivityIndicator color={colors.teal700} />;
+  if (!loaded) return q.isError && !q.data ? <ErrorState what="your hours" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton count={3} />;
   const toggle = (d: number) => setDays((x) => ({ ...x, [d]: x[d]?.length ? [] : [{ start: 9 * 60, end: 18 * 60 }] }));
   return (
     <View style={{ gap: 12 }}>
@@ -238,6 +240,7 @@ export function StepPlan({ onDone, onLater }: { onDone: () => void; onLater?: ()
       {missing.length ? <Card style={{ borderColor: colors.warning, gap: 4 }}><T v="label" weight={600}>Still missing</T>{missing.map((m) => <T key={m} v="caption">{'•'} {m}</T>)}</Card> : null}
       <View style={{ gap: 10 }}>
         <T v="heading">Choose your plan</T>
+        {!plans.data ? (plans.isError ? <ErrorState what="plans" error={plans.error} onRetry={() => plans.refetch()} /> : <ListSkeleton count={2} />) : null}
         {(plans.data ?? []).map((pl) => {
           const on = (chosen?.id ?? '') === pl.id;
           return (

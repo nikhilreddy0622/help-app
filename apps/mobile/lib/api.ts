@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { createApiClient, ApiError } from '@help/api-client';
 import type { AuthTokens } from '@help/types';
+import { setServerReachable } from './netStatus';
 
 const KEY = 'help.tokens';
 let cache: AuthTokens | null | undefined;
@@ -28,7 +29,13 @@ export const tokenStore = {
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:4000/api/v1';
 
-export const api = createApiClient({ baseUrl: API_URL, tokens: tokenStore, onSignedOut: () => signedOutHandler?.() });
+export const api = createApiClient({
+  baseUrl: API_URL, tokens: tokenStore, timeoutMs: 20_000,
+  onSignedOut: () => signedOutHandler?.(),
+  onReachability: setServerReachable,
+});
+/** Root health URL (outside /api/v1), used to re-check the connection. */
+export const HEALTH_URL = API_URL.replace(/\/api\/v1\/?$/, '') + '/health';
 
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) {
@@ -43,7 +50,7 @@ export function errorMessage(e: unknown): string {
     };
     if (friendly[e.code]) return friendly[e.code]!;
   }
-  if (e instanceof ApiError) return e.status === 0 || e.code === 'NETWORK' ? 'Could not reach the server. Check your connection.' : e.message;
+  if (e instanceof ApiError) return e.status === 0 || e.code === 'NETWORK' ? e.message || 'Could not reach the server. Check your connection.' : e.message;
   if (e instanceof TypeError) return 'Could not reach the server. Check your connection.';
   return e instanceof Error ? e.message : 'Something went wrong';
 }
@@ -55,3 +62,4 @@ export async function setKv(key: string, v: string | null): Promise<void> {
   try { if (v === null) await SecureStore.deleteItemAsync(key); else await SecureStore.setItemAsync(key, v); } catch { /* ignore */ }
 }
 export { ApiError };
+export { isNetworkError } from '@help/api-client';

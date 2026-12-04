@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { colors, tileColor } from '@/lib/theme';
 import { useCategories } from '@/lib/hooks';
 import { CatIcon } from './CategoryIcon';
-import { Press, Skeleton, T } from './ui';
+import { ErrorState, Press, Skeleton, T } from './ui';
 
 const COLS = 4;
 const FIRST_ROWS = 2;
@@ -32,7 +32,8 @@ export function GroupGrid() {
   const router = useRouter();
   const q = useCategories();
   const [rows, setRows] = useState(FIRST_ROWS);
-  if (q.isPending) {
+  if (!q.data && q.isError) return <ErrorState what="services" error={q.error} onRetry={() => q.refetch()} />;
+  if (!q.data) {
     return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 }}>
         {Array.from({ length: COLS * FIRST_ROWS }).map((_, i) => (

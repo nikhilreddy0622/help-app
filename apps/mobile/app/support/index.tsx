@@ -23,7 +23,7 @@ export default function Tickets() {
   });
   return (
     <Screen scroll={false} title="Support tickets" right={<IconButton label="New ticket" icon={<Plus size={22} color={colors.navy} />} onPress={() => router.push('/support/new')} />}>
-      {q.isPending ? <ListSkeleton /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
+      {!q.data ? (q.isError ? <ErrorState what="your tickets" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton />) : (
         <FlatList
           data={q.data.pages.flatMap((p) => p.items)} keyExtractor={(t) => t.id}
           contentContainerStyle={{ padding: 16, gap: 12, flexGrow: 1 }}

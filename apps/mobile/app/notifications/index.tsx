@@ -125,11 +125,11 @@ export default function NotificationCentre() {
           {FILTERS.map((f) => <Chip key={f.key} label={f.label} count={countFor(f.key)} selected={filter === f.key} onPress={() => setFilter(f.key)} />)}
         </ScrollView>
       </View>
-      {q.isPending ? (
+      {!q.data && q.isError ? <ErrorState what="notifications" error={q.error} onRetry={() => q.refetch()} /> : !q.data ? (
         <View style={{ padding: 16, gap: 20 }}>{Array.from({ length: 6 }).map((_, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 12 }}><Skeleton w={44} h={44} r={22} /><View style={{ flex: 1, gap: 8 }}><Skeleton w="70%" h={14} /><Skeleton w="95%" h={12} /></View></View>
         ))}</View>
-      ) : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
+      ) : (
         <SectionList
           sections={sections} keyExtractor={(n) => n.id} stickySectionHeadersEnabled={false}
           renderSectionHeader={({ section }) => <T v="overline" style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>{section.title}</T>}

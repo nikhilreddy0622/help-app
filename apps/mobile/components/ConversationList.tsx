@@ -36,8 +36,7 @@ export function ConversationList({ role, emptyAction, onEmptyAction }: { role: '
     queryFn: ({ pageParam }) => api.conversations.list({ role, cursor: pageParam }),
     getNextPageParam: (l) => l.meta.nextCursor ?? undefined,
   });
-  if (q.isPending) return <ListSkeleton />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
+  if (!q.data) return q.isError ? <ErrorState what="conversations" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton />;
   return (
     <FlatList
       data={q.data.pages.flatMap((p) => p.items)} keyExtractor={(c) => c.id}

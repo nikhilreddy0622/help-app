@@ -34,7 +34,9 @@ export function createBrowserApi(): ApiClient {
   return createApiClient({ baseUrl: API_URL, tokens: tokenStore, onSignedOut: () => signedOutListeners.forEach((f) => f()) });
 }
 export function createServerApi(baseUrl: string): ApiClient {
-  return createApiClient({ baseUrl, tokens: { get: () => null, set: () => undefined } });
+  // SSR must answer inside the serverless time limit even if the API is asleep: give up fast and let the
+  // browser fetch instead (the page renders its loading state, then loads client-side).
+  return createApiClient({ baseUrl, tokens: { get: () => null, set: () => undefined }, timeoutMs: 5000 });
 }
 
 const ApiContext = createContext<ApiClient | null>(null);

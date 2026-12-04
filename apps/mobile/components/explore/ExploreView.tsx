@@ -117,7 +117,7 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingBottom: 8 }}>
         <T v="caption" style={{ flex: 1 }}>
-          {q.isPending ? 'Searching…' : <><T v="caption" weight={600} color={colors.text}>{items.length}{more ? '+' : ''} professional{items.length === 1 ? '' : 's'}</T> {'·'} {filters.sort === 'relevance' ? 'best match' : filters.sort}</>}
+          {!q.data ? (q.isError ? "Couldn't load results" : 'Searching…') : <><T v="caption" weight={600} color={colors.text}>{items.length}{more ? '+' : ''} professional{items.length === 1 ? '' : 's'}</T> {'·'} {filters.sort === 'relevance' ? 'best match' : filters.sort}</>}
         </T>
         <View style={{ width: 140 }}>
           <Segmented compact value={view} onChange={setView} options={[{ key: 'list', label: 'List' }, { key: 'map', label: 'Map' }]} />
@@ -125,7 +125,7 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
       </View>
 
       {view === 'list' ? (
-        q.isPending ? <ListSkeleton /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
+        !q.data ? (q.isError ? <ErrorState what="results" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton />) : (
           <FlatList
             data={items} keyExtractor={(p) => p.id} renderItem={renderItem}
             contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 12, flexGrow: 1, width: '100%', maxWidth: 720, alignSelf: 'center' }}
@@ -147,7 +147,7 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
             pins={items.filter((p) => p.area).map((p) => ({ ...p.area!, id: p.slug, title: p.displayName, subtitle: [p.categoryName, p.distanceKm != null ? `${p.distanceKm} km away` : null].filter(Boolean).join(' · ') }))}
             onOpen={(slug) => router.push(`/provider/${slug}`)}
           />
-          {q.isPending ? null : items.length === 0 ? (
+          {!q.data ? null : items.length === 0 ? (
             <View style={{ position: 'absolute', bottom: 16, left: 16, right: 16 }}>
               <Card><T color={colors.textMuted}>No professionals in this area. Try a wider distance.</T></Card>
             </View>

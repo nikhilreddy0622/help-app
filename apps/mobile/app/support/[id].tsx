@@ -50,7 +50,7 @@ export default function TicketThread() {
       <Header title={t ? `#${t.number} ${t.subject}` : 'Ticket'} subtitle={t ? t.category : undefined} onBack={() => (router.canGoBack() ? router.back() : router.replace('/account/help'))}
         right={t && !closed ? <Button kind="ghost" size="sm" title="Close" onPress={() => Alert.alert('Close this ticket?', 'You can open a new one any time.', [{ text: 'Keep open', style: 'cancel' }, { text: 'Close ticket', onPress: () => close.mutate() }])} /> : undefined} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-        {q.isPending ? <ListSkeleton count={3} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
+        {!q.data ? (q.isError ? <ErrorState what="this ticket" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton count={3} />) : (
           <FlatList
             ref={list} data={t!.messages} keyExtractor={(m) => m.id} refreshing={q.isRefetching} onRefresh={() => q.refetch()}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}

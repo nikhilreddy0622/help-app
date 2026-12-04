@@ -71,6 +71,20 @@ _Last updated 2026-11-14. Read this first when resuming._
 - [x] `marketing/`: 5:21 explainer, 4 YouTube walkthroughs, 6 reels, 4 Shorts, thumbnails, 10-slide sales deck (see marketing/README.md)
 - [x] Pipeline in `marketing/_tools` (local capture, Kokoro TTS, generated music, PIL+ffmpeg, pptxgenjs); claims checked against marketing/BRIEF.md
 
+## 2026-12-04 slow / sleeping / missing connection hardening
+- [x] API client: 20s request timeout (5s for website SSR), connection failures become `NETWORK` errors, a network drop during token refresh no longer signs the user out
+- [x] App: React Query cache saved to AsyncStorage (24h) and restored before the splash hides; cleared on sign-out, session expiry and sign-in
+- [x] App: saved profile (`help.me`, SecureStore) opens the app instantly offline; checked in the background
+- [x] App: `networkMode: 'always'` (no silent paused screens), retry network/5xx twice with backoff, never 4xx
+- [x] App: shared ErrorState ("You're offline" / "Couldn't load X" + Try again); saved data always wins over errors; false empty states fixed (home categories, reviews, map, plan label, plans list)
+- [x] App: Edit job and Hours step no longer show or save a blank form when the record didn't load
+- [x] App: connection pill (offline / can't reach help / "Connecting…" after 4s), re-check every 12s and on foreground, failed + stale screens reload on reconnect; AppState drives focus refetch
+- [x] Website: branded loader inside #root for client-rendered pages; queries don't pause offline; HTML revalidates, /assets immutable (already)
+- [x] Tested locally (Expo web + test proxy): reopen offline, fresh install offline, unvisited screen offline, recovery, 45s cold start
+- [ ] Needs a new app build (new native modules: AsyncStorage, NetInfo). Remove `apps/mobile/.env.local` before building
+- [ ] Not tried on a real phone (airplane mode, background/foreground)
+- [ ] Owner decision: Render free plan sleeps after ~15 min idle (cold start). Paid always-on plan, or a keep-warm ping
+
 ## Known issues
 - Mobile chat and SSE assume the API behaviour noted above; nothing has run against a live API yet
 - Admin: Payments totals cover loaded rows only; bundle not code-split

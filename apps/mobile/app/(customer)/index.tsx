@@ -148,7 +148,7 @@ export default function Home() {
             </View>
           ) : null}
 
-          <QueryBoundary q={q} skeleton={<View style={{ paddingHorizontal: 16, gap: 12 }}><Skeleton w={180} h={20} /><Skeleton h={128} r={20} /><Skeleton h={128} r={20} /></View>}>
+          <QueryBoundary q={q} what="professionals near you" skeleton={<View style={{ paddingHorizontal: 16, gap: 12 }}><Skeleton w={180} h={20} /><Skeleton h={128} r={20} /><Skeleton h={128} r={20} /></View>}>
             {(feed) => feed.topRated.length === 0 ? (
               <EmptyState title="No professionals here yet" body="Try another area, or check back soon." actionLabel="Change location" onAction={() => router.push('/location')} />
             ) : (

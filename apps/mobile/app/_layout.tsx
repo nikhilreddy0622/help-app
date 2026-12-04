@@ -5,7 +5,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useIsRestoring } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, useFonts } from '@expo-google-fonts/inter';
 import { colors } from '@/lib/theme';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -15,21 +16,24 @@ import { configureNotifications } from '@/lib/push';
 import { CompareProvider } from '@/lib/compare';
 import { BrandLoader } from '@/components/Logo';
 import { AppErrorBoundary } from '@/components/ErrorBoundary';
+import { ConnectionBanner } from '@/components/ConnectionBanner';
+import { persistOptions, queryClient, startConnectivity } from '@/lib/query';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 configureNotifications();
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, staleTime: 20_000, refetchOnReconnect: true } },
-});
+startConnectivity();
 
 function Gate() {
   const { ready } = useSession();
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => undefined); }, [ready]);
-  if (!ready) return <BrandLoader />;
+  // Hold the splash until the saved session AND saved data are restored: no white flash, no empty first paint.
+  const restoring = useIsRestoring();
+  const done = ready && !restoring;
+  useEffect(() => { if (done) SplashScreen.hideAsync().catch(() => undefined); }, [done]);
+  if (!done) return <BrandLoader />;
   return (
     <RealtimeProvider>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      <ConnectionBanner />
     </RealtimeProvider>
   );
 }
@@ -42,7 +46,7 @@ export default function RootLayout() {
     <AppErrorBoundary>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <SessionProvider>
             <LocationProvider>
               <CompareProvider>
@@ -51,7 +55,7 @@ export default function RootLayout() {
               </CompareProvider>
             </LocationProvider>
           </SessionProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
     </AppErrorBoundary>

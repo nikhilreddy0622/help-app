@@ -96,10 +96,11 @@ export function Screen({ title, subtitle, back = true, right, header, scroll = t
 }
 
 /** Renders skeleton / error / children for a query. Empty handling is left to the caller. */
-export function QueryBoundary<T2>({ q, skeleton, children }: { q: UseQueryResult<T2>; skeleton: React.ReactNode; children: (data: T2) => React.ReactNode }) {
-  if (q.isPending) return <>{skeleton}</>;
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
-  return <>{children(q.data as T2)}</>;
+export function QueryBoundary<T2>({ q, skeleton, children, what }: { q: UseQueryResult<T2>; skeleton: React.ReactNode; children: (data: T2) => React.ReactNode; what?: string }) {
+  // Order matters: saved/old data first, then failure, then loading. Never a false empty state.
+  if (q.data !== undefined) return <>{children(q.data)}</>;
+  if (q.isError) return <ErrorState what={what} error={q.error} onRetry={() => q.refetch()} />;
+  return <>{skeleton}</>;
 }
 
 export const Section = ({ title, action, onAction, children }: { title: string; action?: string; onAction?: () => void; children: React.ReactNode }) => (
