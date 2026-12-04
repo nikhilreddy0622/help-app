@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   bayesianRating,
+  credentialDateLine,
+  isCredentialExpired,
+  monthLabel,
+  sortCredentials,
   canReviewProvider,
   defaultAutoReply,
   effectivePresence,
@@ -106,5 +110,35 @@ describe('misc rules', () => {
     const rules = [{ weekday: 6, startMinute: 9 * 60, endMinute: 19 * 60 }];
     expect(isAvailableAt({ now, timezone: 'Asia/Kolkata', rules, exceptions: [] })).toBe(true);
     expect(isAvailableAt({ now, timezone: 'America/New_York', rules, exceptions: [] })).toBe(false);
+  });
+});
+
+describe('credentials', () => {
+  const now = new Date('2026-12-04T00:00:00Z');
+  it('labels months', () => {
+    expect(monthLabel('2024-03')).toBe('Mar 2024');
+    expect(monthLabel('2024-03-01')).toBe('Mar 2024');
+    expect(monthLabel(null)).toBe('');
+  });
+  it('expires after the expiry month ends', () => {
+    expect(isCredentialExpired('2026-12', now)).toBe(false);
+    expect(isCredentialExpired('2026-11', now)).toBe(true);
+    expect(isCredentialExpired(null, now)).toBe(false);
+  });
+  it('builds date lines', () => {
+    expect(credentialDateLine({ kind: 'CERTIFICATE', issuedOn: '2024-03', expiresOn: '2027-03' }, now)).toBe('Issued Mar 2024 · Expires Mar 2027');
+    expect(credentialDateLine({ kind: 'CERTIFICATE', issuedOn: '2020-01', expiresOn: '2023-01' }, now)).toBe('Issued Jan 2020 · Expired Jan 2023');
+    expect(credentialDateLine({ kind: 'CERTIFICATE', issuedOn: '2024-03', expiresOn: null }, now)).toBe('Issued Mar 2024 · No expiry');
+    expect(credentialDateLine({ kind: 'MEDAL', issuedOn: '2023-01', expiresOn: null }, now)).toBe('Awarded Jan 2023');
+    expect(credentialDateLine({ kind: 'ACHIEVEMENT', issuedOn: null, expiresOn: null }, now)).toBe('');
+  });
+  it('sorts by kind then newest, undated last', () => {
+    const s = sortCredentials([
+      { kind: 'MEDAL' as const, issuedOn: '2020-01', id: 'm' },
+      { kind: 'CERTIFICATE' as const, issuedOn: null, id: 'c0' },
+      { kind: 'CERTIFICATE' as const, issuedOn: '2024-05', id: 'c2' },
+      { kind: 'CERTIFICATE' as const, issuedOn: '2021-05', id: 'c1' },
+    ]);
+    expect(s.map((x) => x.id)).toEqual(['c2', 'c1', 'c0', 'm']);
   });
 });

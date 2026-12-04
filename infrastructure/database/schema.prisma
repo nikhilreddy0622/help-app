@@ -242,6 +242,7 @@ model ProviderProfile {
   availability    AvailabilityRule[]
   exceptions      AvailabilityException[]
   portfolio       PortfolioItem[]
+  credentials     ProviderCredential[]
   verifications   Verification[]
   subscriptions   Subscription[]
   conversations   Conversation[]
@@ -346,6 +347,36 @@ model PortfolioItem {
   provider    ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@index([providerId])
+}
+
+/// Certificates, medals/awards and achievements a professional chooses to showcase (optional, self-reported).
+model ProviderCredential {
+  id            String          @id @default(cuid())
+  providerId    String
+  kind          CredentialKind
+  title         String
+  issuer        String?
+  /// First day of the month it was issued / won (month precision, like LinkedIn).
+  issuedOn      DateTime?       @db.Date
+  expiresOn     DateTime?       @db.Date
+  credentialId  String?
+  credentialUrl String?
+  description   String?
+  /// Optional proof image (certificate scan, medal photo).
+  mediaUrl      String?
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+  provider      ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId, deletedAt])
+}
+
+enum CredentialKind {
+  CERTIFICATE
+  MEDAL
+  ACHIEVEMENT
 }
 
 enum VerificationType {

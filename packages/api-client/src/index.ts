@@ -6,11 +6,11 @@
 import type {
   ApiResponse, AuthTokens, Category, ContactSettings, ConversationDto, ProviderInsights, CheckoutSession, Me, MessageDto, NotificationCategory, NotificationDto,
   NotificationPreferences, PageMeta, RealtimeEvent, SupportMessageDto, SupportTicketDetail, SupportTicketDto,
-  PaymentDto, PortfolioItem, ProviderCard, ProviderDashboard, ProviderPublicProfile, ReviewDto, ServiceOffering,
+  CredentialDto, PaymentDto, PortfolioItem, ProviderCard, ProviderDashboard, ProviderPublicProfile, ReviewDto, ServiceOffering,
   SubscriptionDto, SubscriptionPlanDto, JobCard, JobDetail, MyJobPosting,
 } from '@help/types';
 import type {
-  AvailabilityInput, CategoryInput, ContactSettingsInput, CreateReportInput, SetStatusInput, CreateReviewInput,
+  AvailabilityInput, CategoryInput, ContactSettingsInput, CredentialInput, CreateReportInput, SetStatusInput, CreateReviewInput,
   DiscoverySearchInput, PlanInput, PortfolioItemInput, ProviderBasicsInput, ProviderLocationInput, ServiceOfferingInput,
   UpdateMeInput, JobPostingInput, JobSearchInput,
 } from '@help/validation';
@@ -51,7 +51,7 @@ export interface MyProvider {
   primaryCategoryId: string | null; experienceYears: number; languages: string[]; qualifications: string[]; skills: string[];
   city: string | null; pinCode: string | null; locality: string | null; lat: number | null; lng: number | null;
   serviceRadiusKm: number; serviceMode: 'ONSITE' | 'REMOTE' | 'BOTH'; areasServed: string[];
-  services: ServiceOffering[]; portfolio: PortfolioItem[]; completeness: number; missingForPublish: string[];
+  services: ServiceOffering[]; portfolio: PortfolioItem[]; credentials: CredentialDto[]; completeness: number; missingForPublish: string[];
   verification: { mobile: boolean; identity: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED'; qualification: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' };
 }
 export interface AvailabilityDto {
@@ -198,6 +198,10 @@ export function createApiClient(opts: ClientOptions) {
       deleteService: (id: string) => del<{ deleted: true }>(`/providers/me/services/${id}`),
       addPortfolio: (b: PortfolioItemInput) => post<PortfolioItem>('/providers/me/portfolio', b),
       deletePortfolio: (id: string) => del<{ deleted: true }>(`/providers/me/portfolio/${id}`),
+      credentials: () => get<CredentialDto[]>('/providers/me/credentials'),
+      addCredential: (b: CredentialInput) => post<CredentialDto>('/providers/me/credentials', b),
+      updateCredential: (id: string, b: CredentialInput) => put<CredentialDto>(`/providers/me/credentials/${id}`, b),
+      deleteCredential: (id: string) => del<{ deleted: true }>(`/providers/me/credentials/${id}`),
       preview: () => get<ProviderPublicProfile>('/providers/me/preview'),
       publish: () => post<MyProvider>('/providers/me/publish'),
       unpublish: () => post<MyProvider>('/providers/me/unpublish'),

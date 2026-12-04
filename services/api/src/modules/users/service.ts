@@ -24,6 +24,7 @@ export async function deleteAccount(userId: string) {
       });
       await tx.slugHistory.deleteMany({ where: { providerId: provider.id } });
       await tx.portfolioItem.updateMany({ where: { providerId: provider.id }, data: { deletedAt: now } });
+      await tx.providerCredential.updateMany({ where: { providerId: provider.id }, data: { deletedAt: now, mediaUrl: null } });
       await tx.verification.updateMany({ where: { providerId: provider.id }, data: { documentUrl: null } });
     }
     await tx.user.update({
@@ -37,7 +38,7 @@ export async function deleteAccount(userId: string) {
 export async function exportAccount(userId: string): Promise<Record<string, unknown>> {
   const [user, provider, conversations, messages, reviews, saved, searches, notifications, consents] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { identities: { select: { provider: true, email: true, createdAt: true } } } }),
-    prisma.providerProfile.findUnique({ where: { userId }, include: { services: true, availability: true, portfolio: true, verifications: { select: { type: true, status: true, createdAt: true } } } }),
+    prisma.providerProfile.findUnique({ where: { userId }, include: { services: true, availability: true, portfolio: true, credentials: { where: { deletedAt: null } }, verifications: { select: { type: true, status: true, createdAt: true } } } }),
     prisma.conversation.findMany({ where: { OR: [{ customerId: userId }, { provider: { userId } }] } }),
     prisma.message.findMany({ where: { senderId: userId } }),
     prisma.review.findMany({ where: { authorId: userId } }),

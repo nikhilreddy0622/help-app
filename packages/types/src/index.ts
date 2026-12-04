@@ -69,6 +69,20 @@ export interface ServiceOffering {
 
 export interface PortfolioItem { id: string; kind: string; url: string; title: string | null; description: string | null }
 
+/** Certificate / medal or award / achievement shown on a profile. Dates are 'YYYY-MM' (month precision). */
+export interface CredentialDto {
+  id: string;
+  kind: 'CERTIFICATE' | 'MEDAL' | 'ACHIEVEMENT';
+  title: string;
+  issuer: string | null;
+  issuedOn: string | null;
+  expiresOn: string | null;
+  credentialId: string | null;
+  credentialUrl: string | null;
+  description: string | null;
+  mediaUrl: string | null;
+}
+
 export interface ReviewDto {
   id: string;
   authorName: string;
@@ -98,6 +112,8 @@ export interface ProviderPublicProfile extends ProviderCard {
   areasServed: string[];
   services: ServiceOffering[];
   portfolio: PortfolioItem[];
+  /** Optional certificates, medals/awards and achievements (self-reported by the professional). */
+  credentials: CredentialDto[];
   /** Optional working hours shown on the profile (empty rules = not specified). */
   workingHours: { timezone: string; rules: { weekday: number; startMinute: number; endMinute: number }[] };
   memberSince: string;

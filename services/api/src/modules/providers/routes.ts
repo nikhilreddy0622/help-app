@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
-  ContactSettingsSchema, PortfolioItemSchema, ProviderBasicsSchema, QuickRepliesSchema, SetStatusSchema, VisibilitySchema, ProviderLocationSchema, ProviderSkillsSchema, ServiceOfferingSchema, SubmitVerificationSchema, cursorQuery, lat, lng,
+  ContactSettingsSchema, CredentialSchema, PortfolioItemSchema, ProviderBasicsSchema, QuickRepliesSchema, SetStatusSchema, VisibilitySchema, ProviderLocationSchema, ProviderSkillsSchema, ServiceOfferingSchema, SubmitVerificationSchema, cursorQuery, lat, lng,
 } from '@help/validation';
 import { prisma } from '../../lib/core';
 import rateLimit from 'express-rate-limit';
@@ -10,8 +10,9 @@ import { AppError, ah, conflict, created, forbidden, notFound, ok, page, parse }
 import { optionalUser, requireUser } from '../../middleware/auth';
 import { refreshDiscoverability } from './entitlement';
 import { recordView, reviewDto, serviceDto } from './cards';
+import { CREDENTIAL_LIMIT } from '@help/domain';
 import {
-  assertCategory, confirmStatus, contactSettings, dashboard, insights, setStatus, setVisibility, ensureSlug, myProviderDto, publicProfile, publishProvider, recompute, requireOwnProvider, unpublishProvider, upsertSkills,
+  assertCategory, confirmStatus, credentialDto, contactSettings, dashboard, insights, setStatus, setVisibility, ensureSlug, myProviderDto, publicProfile, publishProvider, recompute, requireOwnProvider, unpublishProvider, upsertSkills,
 } from './service';
 
 export const providersRouter = Router();
@@ -123,6 +124,42 @@ me.delete('/portfolio/:id', ah(async (req, res) => {
   const { count } = await prisma.portfolioItem.updateMany({ where: { id: String(req.params.id), providerId: p.id, deletedAt: null }, data: { deletedAt: new Date() } });
   if (!count) throw notFound('Portfolio item');
   await recompute(p.id);
+  ok(res, { deleted: true });
+}));
+
+// ---- certificates, medals/awards, achievements (optional showcase) ----
+const monthStart = (ym?: string) => (ym ? new Date(`${ym}-01T00:00:00Z`) : null);
+const credentialData = (b: ReturnType<typeof CredentialSchema.parse>) => ({
+  kind: b.kind, title: b.title, issuer: b.issuer ?? null, issuedOn: monthStart(b.issuedOn), expiresOn: monthStart(b.expiresOn),
+  credentialId: b.credentialId ?? null, credentialUrl: b.credentialUrl ?? null, description: b.description ?? null, mediaUrl: b.mediaUrl ?? null,
+});
+
+me.get('/credentials', ah(async (req, res) => {
+  const p = await requireOwnProvider(req.user!.id);
+  const rows = await prisma.providerCredential.findMany({ where: { providerId: p.id, deletedAt: null }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] });
+  ok(res, rows.map(credentialDto));
+}));
+
+me.post('/credentials', ah(async (req, res) => {
+  const b = parse(CredentialSchema, req.body);
+  const p = await requireOwnProvider(req.user!.id);
+  if ((await prisma.providerCredential.count({ where: { providerId: p.id, deletedAt: null } })) >= CREDENTIAL_LIMIT) throw conflict(`You can add up to ${CREDENTIAL_LIMIT}`, 'LIMIT_REACHED');
+  created(res, credentialDto(await prisma.providerCredential.create({ data: { ...credentialData(b), providerId: p.id } })));
+}));
+
+/** Full replace (the form always sends every field; empty = cleared). */
+me.put('/credentials/:id', ah(async (req, res) => {
+  const b = parse(CredentialSchema, req.body);
+  const p = await requireOwnProvider(req.user!.id);
+  const { count } = await prisma.providerCredential.updateMany({ where: { id: String(req.params.id), providerId: p.id, deletedAt: null }, data: credentialData(b) });
+  if (!count) throw notFound('Item');
+  ok(res, credentialDto(await prisma.providerCredential.findUniqueOrThrow({ where: { id: String(req.params.id) } })));
+}));
+
+me.delete('/credentials/:id', ah(async (req, res) => {
+  const p = await requireOwnProvider(req.user!.id);
+  const { count } = await prisma.providerCredential.updateMany({ where: { id: String(req.params.id), providerId: p.id, deletedAt: null }, data: { deletedAt: new Date() } });
+  if (!count) throw notFound('Item');
   ok(res, { deleted: true });
 }));
 

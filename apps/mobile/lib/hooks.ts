@@ -30,6 +30,9 @@ export function useSaved() {
   return { query: q, isSaved: (id: string) => ids.has(id), toggle };
 }
 
+/** Query key for the signed-in professional's certificates / medals / achievements. */
+export const CREDENTIALS_KEY = ['my-credentials'];
+
 export function useCategories() {
   return useQuery({ queryKey: ['categories'], queryFn: () => api.categories.list(), staleTime: 10 * 60_000 });
 }

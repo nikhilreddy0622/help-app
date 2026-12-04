@@ -1,5 +1,5 @@
-import { missingForPublish, profileCompleteness, slugify, type CompletenessInput } from '@help/domain';
-import type { ContactSettings, PortfolioItem, ProviderDashboard, ProviderInsights, ProviderPublicProfile } from '@help/types';
+import { missingForPublish, profileCompleteness, slugify, sortCredentials, type CompletenessInput } from '@help/domain';
+import type { ContactSettings, CredentialDto, PortfolioItem, ProviderDashboard, ProviderInsights, ProviderPublicProfile } from '@help/types';
 import type { SetStatusInput } from '@help/validation';
 import type { MyProvider } from '@help/api-client';
 import type { Prisma } from '@prisma/client';
@@ -21,6 +21,15 @@ export async function requireOwnProvider(userId: string) {
 const portfolioDto = (i: { id: string; kind: string; url: string; title: string | null; description: string | null }): PortfolioItem => ({
   id: i.id, kind: i.kind, url: i.url, title: i.title, description: i.description,
 });
+
+const ym = (d: Date | null) => (d ? d.toISOString().slice(0, 7) : null);
+type CredentialRow = { id: string; kind: CredentialDto['kind']; title: string; issuer: string | null; issuedOn: Date | null; expiresOn: Date | null; credentialId: string | null; credentialUrl: string | null; description: string | null; mediaUrl: string | null; sortOrder: number };
+export const credentialDto = (c: CredentialRow): CredentialDto => ({
+  id: c.id, kind: c.kind, title: c.title, issuer: c.issuer, issuedOn: ym(c.issuedOn), expiresOn: ym(c.expiresOn),
+  credentialId: c.credentialId, credentialUrl: c.credentialUrl, description: c.description, mediaUrl: c.mediaUrl,
+});
+const credentialsOf = (rows: CredentialRow[]) => sortCredentials(rows.map((r) => ({ ...credentialDto(r), sortOrder: r.sortOrder }))).map(({ sortOrder: _s, ...c }) => c);
+export const credentialInclude = { where: { deletedAt: null }, orderBy: [{ sortOrder: 'asc' as const }, { createdAt: 'asc' as const }] };
 
 function completenessInput(p: {
   avatarUrl: string | null; headline: string | null; bio: string | null; city: string | null; lat: number | null; lng: number | null;
@@ -86,6 +95,7 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
       skills: { include: { skill: true } },
       services: { where: { isActive: true }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
       portfolio: { where: { deletedAt: null }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
+      credentials: credentialInclude,
       verifications: { orderBy: { createdAt: 'desc' } },
       user: { select: { phoneVerified: true } },
       _count: { select: { availability: true } },
@@ -122,6 +132,7 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
     areasServed: p.areasServed,
     services: p.services.map(serviceDto),
     portfolio: p.portfolio.map(portfolioDto),
+    credentials: credentialsOf(p.credentials),
     completeness: Math.round(profileCompleteness(input) * 100) / 100,
     missingForPublish: missing,
     verification: { mobile: p.user.phoneVerified, identity: vstate('IDENTITY', p.identityVerified), qualification: vstate('QUALIFICATION', p.qualificationVerified) },
@@ -137,6 +148,7 @@ export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opt
       ...freshCardInclude(now),
       skills: { include: { skill: true } },
       portfolio: { where: { deletedAt: null }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
+      credentials: credentialInclude,
       reviews: { where: { status: 'VISIBLE' }, orderBy: { createdAt: 'desc' }, take: 5, include: { author: { select: { name: true } } } },
     },
   });
@@ -154,6 +166,7 @@ export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opt
     areasServed: p.areasServed,
     services: p.services.map(serviceDto),
     portfolio: p.portfolio.map(portfolioDto),
+    credentials: credentialsOf(p.credentials),
     workingHours: {
       timezone: p.timezone,
       rules: p.availability.map((r) => ({ weekday: r.weekday, startMinute: r.startMinute, endMinute: r.endMinute })),

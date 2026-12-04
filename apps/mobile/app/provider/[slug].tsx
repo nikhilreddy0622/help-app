@@ -8,6 +8,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { BadgeCheck, ChevronLeft, Copy, Heart, MapPin, MessageCircle, MoreVertical, Phone, Share2, Star } from 'lucide-react-native';
 import type { ProviderPublicProfile, ReviewDto, ServiceOffering } from '@help/types';
 import { Gallery } from '@/components/Gallery';
+import { CredentialsShowcase } from '@/components/credentials/CredentialsShowcase';
 import Map from '@/components/Map';
 import { PresencePill, StatusNote } from '@/components/ui/StatusPill';
 import { Button, BadgeRow, ProPhoto, Card, Chip, EmptyState, ErrorState, Input, Rating, Sheet, Skeleton, T } from '@/components/ui';
@@ -113,6 +114,8 @@ export default function ProviderProfile() {
               <BadgeRow badges={p.badges} qualificationLabel={p.qualifications[0]} />
             </View>
           ) : null}
+
+          <CredentialsShowcase list={p.credentials ?? []} />
 
           <LocationCard p={p} />
 

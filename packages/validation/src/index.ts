@@ -121,6 +121,26 @@ export const PortfolioItemSchema = z.object({
   description: z.string().max(1000).optional(),
 });
 
+// ---------- credentials (certificates, medals/awards, achievements) ----------
+const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a month and year');
+const thisMonth = () => { const d = new Date(); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
+const optText = (max: number) => z.string().trim().max(max).optional().transform((v) => v || undefined);
+export const CredentialSchema = z.object({
+  kind: z.enum(['CERTIFICATE', 'MEDAL', 'ACHIEVEMENT']),
+  title: z.string().trim().min(2, 'Add a title').max(120),
+  issuer: optText(120),
+  issuedOn: yearMonth.optional(),
+  expiresOn: yearMonth.optional(),
+  credentialId: optText(80),
+  credentialUrl: z.string().trim().url('Enter a full link starting with https://').max(500).optional().or(z.literal('').transform(() => undefined)),
+  description: optText(600),
+  mediaUrl: z.string().url().optional(),
+}).superRefine((v, ctx) => {
+  if (v.issuedOn && v.issuedOn > thisMonth()) ctx.addIssue({ code: 'custom', path: ['issuedOn'], message: 'Date cannot be in the future' });
+  if (v.expiresOn && v.kind !== 'CERTIFICATE') ctx.addIssue({ code: 'custom', path: ['expiresOn'], message: 'Only certificates can expire' });
+  if (v.expiresOn && v.issuedOn && v.expiresOn < v.issuedOn) ctx.addIssue({ code: 'custom', path: ['expiresOn'], message: 'Expiry must be after the issue date' });
+});
+
 // ---------- discovery ----------
 export const DiscoverySearchSchema = cursorQuery.extend({
   q: z.string().trim().max(100).optional(),
@@ -320,6 +340,7 @@ export type ProviderLocationInput = z.infer<typeof ProviderLocationSchema>;
 export type ServiceOfferingInput = z.infer<typeof ServiceOfferingSchema>;
 export type AvailabilityInput = z.infer<typeof AvailabilitySchema>;
 export type PortfolioItemInput = z.infer<typeof PortfolioItemSchema>;
+export type CredentialInput = z.input<typeof CredentialSchema>;
 export type DiscoverySearchInput = z.infer<typeof DiscoverySearchSchema>;
 export type SetStatusInput = z.infer<typeof SetStatusSchema>;
 export type ContactSettingsInput = z.infer<typeof ContactSettingsSchema>;

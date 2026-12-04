@@ -85,6 +85,18 @@ _Last updated 2026-11-14. Read this first when resuming._
 - [ ] Not tried on a real phone (airplane mode, background/foreground)
 - [ ] Owner decision: Render free plan sleeps after ~15 min idle (cold start). Paid always-on plan, or a keep-warm ping
 
+## 2026-12-04 certificates, medals and achievements (owner request)
+- [x] New optional `ProviderCredential` table (kind CERTIFICATE / MEDAL / ACHIEVEMENT; title, issuer, issued/expiry month, credential ID, verify link, description, proof photo). Migration `20261204120000_provider_credentials`
+- [x] Shared: `CredentialSchema` (no future dates, only certificates expire, expiry after issue, https links), `CredentialDto`, domain helpers (labels, date line, expired, sort) with tests
+- [x] API: `GET/POST /providers/me/credentials`, `PUT/DELETE /providers/me/credentials/:id` (owner only, limit 30, soft delete); included in `providers/me` and the public profile; wiped on account deletion, included in data export
+- [x] App: "Certificates and awards" row in Your profile → manage screen grouped by type → add/edit form (month picker, proof photo, remove); public profile showcase (top 3, show all, proof viewer, "Show credential" opens in-app)
+- [x] Website: "Certificates and awards" section and tab on the profile page
+- [x] Tested locally: API create/edit/clear/delete, validation, other user blocked; app add flow and public profile render
+- [ ] Editing from the website (pro settings) not built; professionals edit in the app
+- [ ] Self-reported: shown as "added by the professional"; no admin review yet
+- [ ] Needs the next app build (new screens). Production DB gets the migration on the next Render deploy
+- Known: 2 API tests (razorpay webhook in subscriptions.test.ts, conversations.test.ts) were already failing before this change (404 on setup route)
+
 ## Known issues
 - Mobile chat and SSE assume the API behaviour noted above; nothing has run against a live API yet
 - Admin: Payments totals cover loaded rows only; bundle not code-split

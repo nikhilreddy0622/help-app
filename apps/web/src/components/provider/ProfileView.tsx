@@ -13,6 +13,7 @@ import { Button } from '../ui/Button';
 import { ErrorState } from '../ui/States';
 import { PresenceNote, PresencePill } from '../ui/Presence';
 import { Lightbox } from './Lightbox';
+import { Credentials } from './Credentials';
 
 function Stat({ value, label }: { value: React.ReactNode; label: string }) {
   return <div className="flex flex-1 flex-col items-center gap-0.5 px-2 py-1 text-center"><b className="text-lg text-navy">{value}</b><span className="text-xs text-subtle">{label}</span></div>;
@@ -107,7 +108,7 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
         ) : null}
 
         <nav aria-label="Profile sections" className="sticky top-16 z-10 -mx-4 mt-6 flex gap-5 overflow-x-auto border-b border-line bg-canvas px-4 md:mx-0 md:px-0">
-          {[['services', 'Services'], ['about', 'About'], ['availability', 'Working hours'], ['portfolio', 'Portfolio'], ['reviews', 'Reviews']].map(([id, l]) => (
+          {([['services', 'Services'], ['about', 'About'], ...((p.credentials?.length ?? 0) ? [['credentials', 'Certificates']] : []), ['availability', 'Working hours'], ['portfolio', 'Portfolio'], ['reviews', 'Reviews']] as string[][]).map(([id, l]) => (
             <a key={id} href={`#${id}`} className="flex h-11 flex-none items-center border-b-2 border-transparent text-sm font-bold text-subtle hover:border-brand hover:text-ink" style={{ color: '#475569' }}>{l}</a>
           ))}
         </nav>
@@ -128,6 +129,7 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
           {p.qualifications.length > 0 && <p className="mt-4 flex items-start gap-2 text-sm text-subtle"><Briefcase className="mt-0.5 h-4 w-4 flex-none text-navy" aria-hidden />{p.qualifications.join(' · ')}</p>}
           {p.areasServed.length > 0 && <p className="mt-2 text-sm text-subtle">Areas served: {p.areasServed.join(', ')}</p>}
         </section>
+        {(p.credentials?.length ?? 0) > 0 && <section id="credentials" className="scroll-mt-28 pt-7"><SectionTitle>Certificates and awards</SectionTitle><Credentials list={p.credentials} /></section>}
         <section id="availability" className="scroll-mt-28 pt-7"><SectionTitle>Working hours</SectionTitle><WorkingHours p={p} /></section>
         <section id="portfolio" className="scroll-mt-28 pt-7"><SectionTitle>Portfolio</SectionTitle>
           {images.length === 0 ? <EmptyNote>No work photos yet.</EmptyNote> : (
