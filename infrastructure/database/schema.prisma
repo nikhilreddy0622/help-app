@@ -63,6 +63,7 @@ enum IdentityProvider {
   GOOGLE
   PHONE
   EMAIL
+  APPLE
 }
 
 model AuthIdentity {
@@ -71,6 +72,8 @@ model AuthIdentity {
   provider       IdentityProvider
   providerUserId String
   email          String?
+  /// Sign in with Apple refresh token, kept only so it can be revoked when the account is deleted.
+  appleRefreshToken String?
   createdAt      DateTime         @default(now())
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -192,6 +195,15 @@ model ProviderProfile {
   coverUrl              String?
   primaryCategoryId     String?
   experienceYears       Int            @default(0)
+  /// Registration details (private: never in public endpoints).
+  gender                String?
+  currentlyWorking      Boolean?
+  qualificationLevel    String?
+  licenceStatus         String?
+  licenceNumber         String?
+  workSetup             String?
+  /// How they serve: CUSTOMER_LOCATION, WORKPLACE, ONLINE or BOTH (serviceMode is derived from it).
+  serviceDelivery       String?
   languages             String[]       @default([])
   qualifications        String[]       @default([])
   // Location: public shows locality only; lat/lng are approximate service centre, never returned raw.

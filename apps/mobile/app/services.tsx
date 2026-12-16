@@ -1,50 +1,73 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Search } from 'lucide-react-native';
-import { CatIcon } from '@/components/CategoryIcon';
+import { ChevronDown, ChevronRight, Search, X } from 'lucide-react-native';
+import { matchCategories } from '@help/domain';
 import { QueryBoundary, Screen } from '@/components/Screen';
-import { Card, EmptyState, ListSkeleton, T } from '@/components/ui';
+import { EmptyState, ListSkeleton, T } from '@/components/ui';
 import { useCategories } from '@/lib/hooks';
 import { colors } from '@/lib/theme';
 
-export default function AllServices() {
+/**
+ * Every kind of work, A to Z, one short line each. Tap a line to open or close it; only one is open at a time,
+ * so the list never grows out of hand. Typing filters and opens the matches.
+ */
+export default function AllWork() {
   const router = useRouter();
   const q = useCategories();
   const [term, setTerm] = useState('');
-  const t = term.trim().toLowerCase();
-  const rows = useMemo(() => {
+  const [open, setOpen] = useState<string | null>(null);
+  const searching = term.trim().length >= 2;
+
+  const groups = useMemo(() => {
     const all = q.data ?? [];
-    return all.filter((c) => !c.parentId).map((g) => {
-      const subs = all.filter((c) => c.parentId === g.id);
-      const hit = !t || g.name.toLowerCase().includes(t);
-      return { g, subs: hit ? subs : subs.filter((s) => s.name.toLowerCase().includes(t)), show: hit || subs.some((s) => s.name.toLowerCase().includes(t)) };
-    }).filter((r) => r.show);
-  }, [q.data, t]);
+    const list = all.filter((c) => !c.parentId).map((g) => ({ g, subs: all.filter((c) => c.parentId === g.id) })).filter((x) => x.subs.length);
+    if (!searching) return list.sort((a, b) => a.g.name.localeCompare(b.g.name));
+    const hits = new Set(matchCategories(all, term, 40).map((m) => m.item.id));
+    return list
+      .map(({ g, subs }) => ({ g, subs: hits.has(g.id) ? subs : subs.filter((s) => hits.has(s.id)) }))
+      .filter((x) => x.subs.length)
+      .sort((a, b) => a.g.name.localeCompare(b.g.name));
+  }, [q.data, term, searching]);
+
+  const openWork = (id: string, name: string) => router.push({ pathname: '/results', params: { categoryId: id, categoryName: name } });
+
   return (
-    <Screen title="All services" contentStyle={{ padding: 16, gap: 16 }} onRefresh={async () => { await q.refetch(); }}>
-      <View style={{ height: 48, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
-        <Search size={18} color={colors.navy} />
-        <TextInput value={term} onChangeText={setTerm} placeholder="Search services" placeholderTextColor={colors.textMuted} accessibilityLabel="Search services" style={{ flex: 1, height: 48, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
+    <Screen title="All kinds of work" contentStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 16 }} onRefresh={async () => { await q.refetch(); }}>
+      <View style={{ height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
+        <Search size={18} color={colors.text} />
+        <TextInput value={term} onChangeText={setTerm} placeholder="Find a kind of work" placeholderTextColor={colors.textMuted} accessibilityLabel="Find a kind of work"
+          style={{ flex: 1, height: 46, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
+        {term ? <Pressable onPress={() => setTerm('')} accessibilityRole="button" accessibilityLabel="Clear" hitSlop={8}><X size={18} color={colors.textMuted} /></Pressable> : null}
       </View>
-      <QueryBoundary q={q} skeleton={<ListSkeleton count={4} />}>
-        {() => rows.length === 0 ? <EmptyState title="No matching services" body="Try a different word." /> : (
-          <View style={{ gap: 12 }}>
-            {rows.map(({ g, subs }) => (
-              <Card key={g.id} padded={false}>
-                <Pressable onPress={() => router.push(`/category/${g.id}`)} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, backgroundColor: pressed ? colors.surfaceMuted : 'transparent', borderTopLeftRadius: 16, borderTopRightRadius: 16 })}>
-                  <CatIcon name={g.icon} color={colors.navy} size={22} />
-                  <T v="heading" style={{ flex: 1 }}>{g.name}</T>
-                  {g.providerCount != null ? <T v="caption">{g.providerCount}</T> : null}
-                </Pressable>
-                {subs.map((s) => (
-                  <Pressable key={s.id} onPress={() => router.push({ pathname: '/results', params: { categoryId: s.id, categoryName: s.name } })} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', paddingLeft: 50, paddingRight: 16, borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: pressed ? colors.surfaceMuted : 'transparent' })}>
-                    <T style={{ flex: 1 }} color={colors.textSubtle}>{s.name}</T>
-                    {s.providerCount != null ? <T v="caption">{s.providerCount}</T> : null}
+      <QueryBoundary q={q} skeleton={<ListSkeleton count={6} />}>
+        {() => groups.length === 0 ? <EmptyState title="Nothing matches" body="Try a different word, or search for a person by name from Home." /> : (
+          <View>
+            {groups.map(({ g, subs }) => {
+              const expanded = searching || open === g.id;
+              return (
+                <View key={g.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+                  <Pressable onPress={() => !searching && setOpen(expanded ? null : g.id)} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`${g.name}, ${subs.length} kinds of work`}
+                    style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <T weight={600} style={{ flex: 1, fontSize: 16 }}>{g.name}</T>
+                    {g.providerCount ? <T v="caption">{g.providerCount} near you</T> : null}
+                    {searching ? null : <ChevronDown size={18} color={colors.textMuted} style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }} />}
                   </Pressable>
-                ))}
-              </Card>
-            ))}
+                  {expanded ? (
+                    <View style={{ paddingBottom: 8 }}>
+                      {subs.map((s) => (
+                        <Pressable key={s.id} onPress={() => openWork(s.id, s.name)} accessibilityRole="button" accessibilityLabel={s.name}
+                          style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 12, borderRadius: 8, backgroundColor: pressed ? colors.surfaceMuted : 'transparent' })}>
+                          <T style={{ flex: 1 }} color={colors.textSubtle}>{s.name}</T>
+                          {s.providerCount ? <T v="caption">{s.providerCount}</T> : null}
+                          <ChevronRight size={16} color={colors.textMuted} />
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
           </View>
         )}
       </QueryBoundary>

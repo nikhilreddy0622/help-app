@@ -17,6 +17,14 @@ const schema = z.object({
   ACCESS_TOKEN_TTL_SEC: z.coerce.number().default(15 * 60),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(60),
   GOOGLE_CLIENT_IDS: z.string().default(''),
+  /** Optional: only if 'Enhanced push security' is turned on in Expo. */
+  EXPO_ACCESS_TOKEN: z.string().optional(),
+  /** Sign in with Apple: comma-separated audiences (the iOS bundle id). */
+  APPLE_CLIENT_IDS: z.string().default('com.helpbharath.app'),
+  /** Optional, for revoking Apple sign-in on account deletion: Team ID, Key ID and the .p8 key (base64). */
+  APPLE_TEAM_ID: z.string().optional(),
+  APPLE_KEY_ID: z.string().optional(),
+  APPLE_PRIVATE_KEY_B64: z.string().optional(),
   OTP_PROVIDER: z.enum(['console', 'msg91', 'firebase']).default('console'),
   MSG91_AUTH_KEY: z.string().optional(),
   MSG91_TEMPLATE_ID: z.string().optional(),
@@ -66,4 +74,5 @@ function load(): Env {
 
 export const env = load();
 export const isProd = env.NODE_ENV === 'production';
+export const appleClientIds = env.APPLE_CLIENT_IDS.split(',').map((s) => s.trim()).filter(Boolean);
 export const googleClientIds = env.GOOGLE_CLIENT_IDS.split(',').map((s) => s.trim()).filter(Boolean);

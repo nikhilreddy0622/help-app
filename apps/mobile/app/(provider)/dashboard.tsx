@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, BackHandler, Pressable, Switch, View } from 'react-native';
+import { Alert, BackHandler, Platform, Switch, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeftRight, Briefcase, ChevronRight, Zap } from 'lucide-react-native';
+import { Briefcase, ChevronRight, Zap } from 'lucide-react-native';
 import { STATUS_MESSAGE_MAX, updatedAgo } from '@help/domain';
 import type { PresenceStatus, ProviderDashboard } from '@help/types';
 import { DateTimeSheet } from '@/components/DateTimeSheet';
-import { BellButton, QueryBoundary, Screen } from '@/components/Screen';
+import { BellButton, QueryBoundary, Screen, TabHeader } from '@/components/Screen';
+import { ModeSwitch } from '@/components/ModeSwitch';
 import { SubscriptionBanner } from '@/components/SubscriptionBanner';
 import { Button, Card, Chip, Input, ListSkeleton, PresencePill, Segmented, T } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
@@ -28,6 +29,7 @@ function StatusCard({ presence }: { presence: Presence }) {
   const [until, setUntil] = useState<Date | null>(presence.statusUntil ? new Date(presence.statusUntil) : null);
   const [untilKey, setUntilKey] = useState<UntilKey>(presence.statusUntil ? 'pick' : 'none');
   const [picker, setPicker] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(!!presence.statusMessage);
   useEffect(() => { setStatus(presence.status); setMessage(presence.statusMessage ?? ''); setUntil(presence.statusUntil ? new Date(presence.statusUntil) : null); }, [presence.status, presence.statusMessage, presence.statusUntil]);
 
   const apply = (p: Presence) => qc.setQueryData<ProviderDashboard>(['dashboard'], (d) => (d ? { ...d, presence: p } : d));
@@ -72,10 +74,14 @@ function StatusCard({ presence }: { presence: Presence }) {
 
       <Segmented value={status} onChange={setStatus} options={[{ key: 'AVAILABLE', label: 'Available' }, { key: 'BUSY', label: 'Busy' }, { key: 'AWAY', label: 'Away' }]} />
 
-      <Input label="Note for customers (optional)" value={message} onChangeText={setMessage} maxLength={STATUS_MESSAGE_MAX} hint={`${message.length}/${STATUS_MESSAGE_MAX}`} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {SUGGESTIONS.map((s) => <Chip key={s} label={s} onPress={() => setMessage(s)} />)}
-      </View>
+      {noteOpen || message ? (
+        <>
+          <Input label="Note for customers (optional)" value={message} onChangeText={setMessage} maxLength={STATUS_MESSAGE_MAX} hint={`${message.length}/${STATUS_MESSAGE_MAX}`} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {SUGGESTIONS.map((s) => <Chip key={s} label={s} onPress={() => setMessage(s)} />)}
+          </View>
+        </>
+      ) : <Button kind="ghost" size="sm" title="Add a note for customers" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => setNoteOpen(true)} />}
 
       {status !== 'AVAILABLE' ? (
         <View style={{ gap: 8 }}>
@@ -114,25 +120,18 @@ function Stat({ label, value }: { label: string; value: number | string }) {
   );
 }
 
+const MISSING: Record<string, string> = { photo: 'A profile photo', headline: 'What you do', services: 'At least one service with a price', location: 'Your location', availability: 'Your working days and hours' };
+
 export default function Dashboard() {
   const router = useRouter();
   const { me, switchMode } = useSession();
   const q = useQuery({ queryKey: ['dashboard'], queryFn: () => api.providers.dashboard() });
   useFocusEffect(useCallback(() => {
+    if (Platform.OS === 'web') return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { void switchMode('customer'); return true; });
     return () => sub.remove();
   }, [switchMode]));
-  const header = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 20, paddingBottom: 8 }}>
-      <View style={{ flex: 1 }}><T v="caption" weight={600}>Professional dashboard</T><T v="display" numberOfLines={1} style={{ fontSize: 24, lineHeight: 30 }}>{me?.name ?? 'Your work'}</T></View>
-      <Pressable onPress={() => switchMode('customer')} accessibilityRole="button" accessibilityLabel="Switch to customer view" hitSlop={6}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.accent, backgroundColor: pressed ? colors.accent : colors.accentSoft })}>
-        <ArrowLeftRight size={16} color={colors.accentInk} />
-        <T v="label" weight={700} color={colors.accentInk}>Customer view</T>
-      </Pressable>
-      <BellButton />
-    </View>
-  );
+  const header = <TabHeader title="Home" subtitle={me?.name ? `Your work, ${me.name.split(' ')[0]}` : 'Your work'} right={<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><ModeSwitch /><BellButton /></View>} />;
   return (
     <Screen header={header} onRefresh={async () => { await q.refetch(); }} contentStyle={{ padding: 16, gap: 16 }}>
       <QueryBoundary q={q} skeleton={<ListSkeleton count={3} />}>
@@ -147,13 +146,13 @@ export default function Dashboard() {
               <Stat label="Saves" value={d.saves30d} />
             </View>
             <Card style={{ gap: 10 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="heading" color={colors.text}>Profile completeness</T><T v="heading">{d.completeness}%</T></View>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, d.completeness)}%`, height: 8, backgroundColor: colors.teal700 }} /></View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="heading" color={colors.text}>Profile completeness</T><T v="heading">{Math.round(d.completeness * 100)}%</T></View>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, Math.round(d.completeness * 100))}%`, height: 8, backgroundColor: colors.teal700 }} /></View>
               {d.missingForPublish.length ? (
                 <View style={{ gap: 4 }}>
                   <T v="caption">To go live you still need:</T>
-                  {d.missingForPublish.map((m) => <T key={m} v="caption" color={colors.text}>{'•'} {m}</T>)}
-                  <Button kind="ghost" size="sm" title="Complete profile" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => router.push('/p-profile')} />
+                  {d.missingForPublish.map((m) => <T key={m} v="caption" color={colors.text}>{'•'} {MISSING[m] ?? m}</T>)}
+                  <Button kind="ghost" size="sm" title="Continue registration" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => router.push('/onboarding')} />
                 </View>
               ) : <T v="caption">{d.isPublished ? 'Your profile is complete and published.' : 'Your profile is ready to publish.'}</T>}
             </Card>

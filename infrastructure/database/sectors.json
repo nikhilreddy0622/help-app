@@ -1,0 +1,2721 @@
+[
+ {
+  "id": "SEC-01",
+  "name": "Healthcare & Medical",
+  "docName": "Health care and medical service industry",
+  "icon": "heart-pulse",
+  "categories": [
+   {
+    "id": "SEC-01-01",
+    "name": "Doctors & Specialists",
+    "keywords": [
+     "doctor",
+     "physician",
+     "specialist",
+     "gp",
+     "general physician",
+     "paediatrician",
+     "gynaecologist",
+     "cardiologist",
+     "dermatologist",
+     "orthopedic",
+     "ent",
+     "surgeon",
+     "clinic"
+    ]
+   },
+   {
+    "id": "SEC-01-02",
+    "name": "Nursing Services",
+    "keywords": [
+     "nurse",
+     "nursing",
+     "home nurse",
+     "staff nurse",
+     "icu nurse",
+     "injection",
+     "iv drip",
+     "wound dressing"
+    ]
+   },
+   {
+    "id": "SEC-01-03",
+    "name": "Dental Services",
+    "keywords": [
+     "dentist",
+     "dental",
+     "teeth",
+     "root canal",
+     "braces",
+     "orthodontist"
+    ]
+   },
+   {
+    "id": "SEC-01-04",
+    "name": "Diagnostic & Lab Services",
+    "keywords": [
+     "lab",
+     "blood test",
+     "diagnostic",
+     "pathology",
+     "x-ray",
+     "scan",
+     "sample collection",
+     "water testing",
+     "laboratory",
+     "food testing"
+    ]
+   },
+   {
+    "id": "SEC-01-05",
+    "name": "Pharmacy Services",
+    "keywords": [
+     "pharmacy",
+     "pharmacist",
+     "medical shop",
+     "chemist",
+     "medicines"
+    ]
+   },
+   {
+    "id": "SEC-01-06",
+    "name": "Physiotherapy & Rehabilitation",
+    "keywords": [
+     "physiotherapist",
+     "physiotherapy",
+     "physio",
+     "speech therapist",
+     "speech therapy",
+     "occupational therapist",
+     "occupational therapy"
+    ]
+   },
+   {
+    "id": "SEC-01-07",
+    "name": "Home Healthcare",
+    "keywords": [
+     "home care",
+     "patient care",
+     "caretaker",
+     "attendant",
+     "home nursing",
+     "elderly care assistant",
+     "elder care",
+     "senior care",
+     "home nursing support",
+     "senior citizen companion",
+     "companion",
+     "home assistance for persons with disabilities",
+     "disability support"
+    ]
+   },
+   {
+    "id": "SEC-01-08",
+    "name": "Ambulance & Emergency",
+    "keywords": [
+     "ambulance",
+     "emergency",
+     "first aid",
+     "paramedic"
+    ]
+   },
+   {
+    "id": "SEC-01-09",
+    "name": "Eye & Hearing Care",
+    "keywords": [
+     "optometrist",
+     "eye test",
+     "spectacles",
+     "optician",
+     "hearing aid",
+     "audiologist"
+    ]
+   },
+   {
+    "id": "SEC-01-10",
+    "name": "Mental Healthcare",
+    "keywords": [
+     "psychologist",
+     "psychiatrist",
+     "therapist",
+     "counselling",
+     "mental health",
+     "counsellor",
+     "child behavioural therapist",
+     "child therapy",
+     "behaviour",
+     "child development specialist",
+     "child development"
+    ]
+   },
+   {
+    "id": "SEC-01-11",
+    "name": "Nutrition & Diet",
+    "keywords": [
+     "dietitian",
+     "nutrition",
+     "nutrition coach",
+     "diet"
+    ]
+   },
+   {
+    "id": "SEC-01-12",
+    "name": "AYUSH & Alternative Medicine",
+    "keywords": [
+     "ayurveda",
+     "homeopathy",
+     "unani",
+     "siddha",
+     "naturopathy",
+     "acupuncture"
+    ]
+   },
+   {
+    "id": "SEC-01-13",
+    "name": "Hospital Support Staff",
+    "keywords": [
+     "ward boy",
+     "hospital staff",
+     "medical assistant",
+     "mobility equipment service",
+     "wheelchair",
+     "mobility",
+     "accessibility consultant",
+     "accessibility",
+     "inclusive design",
+     "wheelchair repair",
+     "repair",
+     "accessible home modification",
+     "accessible home",
+     "ramps"
+    ]
+   },
+   {
+    "id": "SEC-01-14",
+    "name": "Medical Research & Public Health",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-02",
+  "name": "Legal Services",
+  "docName": "Legal and judicial service",
+  "icon": "scale",
+  "categories": [
+   {
+    "id": "SEC-02-01",
+    "name": "Lawyers & Advocates",
+    "keywords": [
+     "lawyer",
+     "advocate",
+     "vakil",
+     "court case",
+     "legal"
+    ]
+   },
+   {
+    "id": "SEC-02-02",
+    "name": "Legal Consultants & Advisors",
+    "keywords": [
+     "trademark consultant",
+     "trademark",
+     "ip",
+     "patent consultant",
+     "patent"
+    ]
+   },
+   {
+    "id": "SEC-02-03",
+    "name": "Legal Documentation & Registration",
+    "keywords": [
+     "document writer",
+     "documents",
+     "drafting",
+     "document scanning and digitisation",
+     "document scanning",
+     "digitisation",
+     "document digitisation"
+    ]
+   },
+   {
+    "id": "SEC-02-04",
+    "name": "Property & Registration Legal Services",
+    "keywords": [
+     "property lawyer",
+     "real estate law"
+    ]
+   },
+   {
+    "id": "SEC-02-05",
+    "name": "Family & Matrimonial Legal Services",
+    "keywords": [
+     "family lawyer"
+    ]
+   },
+   {
+    "id": "SEC-02-06",
+    "name": "Criminal & Civil Legal Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-02-07",
+    "name": "Corporate & Business Legal Services",
+    "keywords": [
+     "corporate lawyer",
+     "corporate law",
+     "asset recovery service",
+     "asset recovery",
+     "business due diligence",
+     "due diligence",
+     "verification"
+    ]
+   },
+   {
+    "id": "SEC-02-08",
+    "name": "Notary & Affidavit Services",
+    "keywords": [
+     "notary",
+     "affidavit",
+     "attestation",
+     "notary service"
+    ]
+   },
+   {
+    "id": "SEC-02-09",
+    "name": "Mediation & Arbitration",
+    "keywords": []
+   },
+   {
+    "id": "SEC-02-10",
+    "name": "Investigation & Forensic Services",
+    "keywords": [
+     "private investigator",
+     "investigation",
+     "detective",
+     "employee background verification",
+     "background check",
+     "verification"
+    ]
+   },
+   {
+    "id": "SEC-02-11",
+    "name": "Government Legal Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-02-12",
+    "name": "Court & Legal Support Services",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-03",
+  "name": "IT & Software",
+  "docName": "IT software",
+  "icon": "monitor",
+  "categories": [
+   {
+    "id": "SEC-03-01",
+    "name": "Software Developers & Programmers",
+    "keywords": [
+     "developer",
+     "programmer",
+     "coder",
+     "software engineer",
+     "software developer",
+     "ar/vr developer",
+     "ar",
+     "vr",
+     "metaverse"
+    ]
+   },
+   {
+    "id": "SEC-03-02",
+    "name": "IT Consultants & Technical Advisors",
+    "keywords": [
+     "gis consultant",
+     "gis",
+     "mapping"
+    ]
+   },
+   {
+    "id": "SEC-03-03",
+    "name": "Website, E-commerce & Digital Development",
+    "keywords": [
+     "website developer",
+     "website",
+     "web developer",
+     "wordpress developer",
+     "wordpress",
+     "e-commerce developer",
+     "ecommerce",
+     "online store"
+    ]
+   },
+   {
+    "id": "SEC-03-04",
+    "name": "Mobile Apps & Software Solutions",
+    "keywords": [
+     "mobile app developer",
+     "app developer",
+     "mobile",
+     "billing software setup",
+     "billing",
+     "software"
+    ]
+   },
+   {
+    "id": "SEC-03-05",
+    "name": "Artificial Intelligence, Data Science & Analytics",
+    "keywords": [
+     "data analyst",
+     "analytics",
+     "ai developer",
+     "ai",
+     "artificial intelligence",
+     "ai data annotation",
+     "data annotation",
+     "ai automation consultant",
+     "ai automation",
+     "robotics integrator",
+     "robotics",
+     "automation",
+     "industrial iot consultant",
+     "iot",
+     "industrial"
+    ]
+   },
+   {
+    "id": "SEC-03-06",
+    "name": "Cybersecurity & Information Security",
+    "keywords": [
+     "cybersecurity consultant",
+     "cybersecurity",
+     "security"
+    ]
+   },
+   {
+    "id": "SEC-03-07",
+    "name": "Cloud Computing, Networking & Infrastructure",
+    "keywords": [
+     "cloud engineer",
+     "cloud",
+     "aws",
+     "azure",
+     "network technician",
+     "network",
+     "wifi",
+     "lan",
+     "broadband installation",
+     "broadband",
+     "internet",
+     "fibre optic installation",
+     "fiber",
+     "lan and network cabling",
+     "networking",
+     "dth / satellite dish installation",
+     "dth",
+     "satellite",
+     "wifi setup and troubleshooting",
+     "router",
+     "smart home network setup",
+     "home network",
+     "telecom tower maintenance",
+     "telecom tower",
+     "structured cabling",
+     "data centre cabling",
+     "data center",
+     "cabling",
+     "radio communication setup",
+     "radio",
+     "communication"
+    ]
+   },
+   {
+    "id": "SEC-03-08",
+    "name": "UI/UX, Graphic Design & Digital Creative Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-03-09",
+    "name": "Software Testing & Quality Assurance",
+    "keywords": []
+   },
+   {
+    "id": "SEC-03-10",
+    "name": "IT Training, Education & Technical Coaching",
+    "keywords": []
+   },
+   {
+    "id": "SEC-03-11",
+    "name": "IT Hardware, Repair & Technical Support",
+    "keywords": [
+     "computer repair technician",
+     "computer repair",
+     "laptop repair technician",
+     "laptop repair",
+     "mobile phone repair",
+     "mobile repair",
+     "smartphone",
+     "pos installation and support",
+     "pos",
+     "billing"
+    ]
+   },
+   {
+    "id": "SEC-03-12",
+    "name": "IT Management, Operations & Support Staff",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-04",
+  "name": "Accounting & Taxation",
+  "docName": "Finance accounting and taxation",
+  "icon": "file-check",
+  "categories": [
+   {
+    "id": "SEC-04-01",
+    "name": "Chartered Accountants & CA Services",
+    "keywords": [
+     "ca",
+     "chartered accountant",
+     "ca firm",
+     "accountant",
+     "accounts"
+    ]
+   },
+   {
+    "id": "SEC-04-02",
+    "name": "Accounting & Bookkeeping Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-04-03",
+    "name": "Taxation & GST Consulting Services",
+    "keywords": [
+     "income tax",
+     "itr",
+     "gst",
+     "tax filing",
+     "tax consultant",
+     "tax",
+     "gst consultant"
+    ]
+   },
+   {
+    "id": "SEC-04-04",
+    "name": "Auditing & Assurance Services",
+    "keywords": [
+     "auditor",
+     "audit"
+    ]
+   },
+   {
+    "id": "SEC-04-05",
+    "name": "Company Secretary & Corporate Compliance Services",
+    "keywords": [
+     "cs",
+     "company secretary",
+     "roc filing",
+     "compliance"
+    ]
+   },
+   {
+    "id": "SEC-04-06",
+    "name": "Cost Accounting & Management Accounting Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-04-07",
+    "name": "Financial Planning & Advisory Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-04-08",
+    "name": "Investment & Wealth Management Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-04-09",
+    "name": "Banking & Loan Consulting Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-04-10",
+    "name": "Insurance & Risk Management Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-04-11",
+    "name": "Payroll & Business Financial Management Services",
+    "keywords": [
+     "payroll service",
+     "payroll",
+     "salary processing"
+    ]
+   },
+   {
+    "id": "SEC-04-12",
+    "name": "Financial Analysis, Forensic Accounting & Consultancy Services",
+    "keywords": [
+     "business consultant",
+     "startup consultant",
+     "startup",
+     "business",
+     "import-export consultant",
+     "import export",
+     "trade"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-05",
+  "name": "Education & Teaching",
+  "docName": "Education teaching industry",
+  "icon": "graduation-cap",
+  "categories": [
+   {
+    "id": "SEC-05-01",
+    "name": "Schools & Primary Education Services",
+    "keywords": [
+     "school",
+     "primary teacher"
+    ]
+   },
+   {
+    "id": "SEC-05-02",
+    "name": "Higher Secondary & Intermediate Education Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-05-03",
+    "name": "Colleges & University Education Services",
+    "keywords": [
+     "academic research support",
+     "research",
+     "academic",
+     "thesis and dissertation editing",
+     "thesis",
+     "dissertation"
+    ]
+   },
+   {
+    "id": "SEC-05-04",
+    "name": "Coaching Centres & Competitive Exam Preparation",
+    "keywords": [
+     "coaching",
+     "exam preparation",
+     "upsc",
+     "neet",
+     "jee",
+     "upsc coaching",
+     "civil services",
+     "ssc coaching",
+     "ssc",
+     "government exams",
+     "banking exam coaching",
+     "banking",
+     "ibps",
+     "sbi",
+     "jee coaching",
+     "engineering entrance",
+     "neet coaching",
+     "medical entrance"
+    ]
+   },
+   {
+    "id": "SEC-05-05",
+    "name": "Private Tutors & Home Tuition Services",
+    "keywords": [
+     "tutor",
+     "tuition",
+     "home tutor",
+     "teacher",
+     "maths tutor",
+     "mathematics tutor",
+     "mathematics",
+     "science tutor",
+     "physics tutor",
+     "chemistry tutor",
+     "biology tutor"
+    ]
+   },
+   {
+    "id": "SEC-05-06",
+    "name": "Online Education & E-Learning Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-05-07",
+    "name": "Professional Courses & Skill Development Training",
+    "keywords": [
+     "guitar teacher",
+     "guitar",
+     "music",
+     "piano teacher",
+     "piano",
+     "vocal music teacher",
+     "singing",
+     "vocal",
+     "drawing teacher",
+     "drawing",
+     "art",
+     "chess coach",
+     "chess",
+     "coach",
+     "swimming pool cleaning",
+     "pool cleaning",
+     "cricket coach",
+     "football coach",
+     "tennis coach",
+     "swimming instructor",
+     "swimming coach",
+     "martial arts instructor",
+     "martial arts",
+     "karate"
+    ]
+   },
+   {
+    "id": "SEC-05-08",
+    "name": "Technical, IT & Computer Training Services",
+    "keywords": [
+     "coding instructor",
+     "coding",
+     "programming",
+     "computer trainer",
+     "computer",
+     "it training"
+    ]
+   },
+   {
+    "id": "SEC-05-09",
+    "name": "Vocational & Industrial Training Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-05-10",
+    "name": "Language Learning & Communication Training",
+    "keywords": [
+     "english language tutor",
+     "english teacher",
+     "spoken english",
+     "hindi language tutor",
+     "hindi teacher",
+     "telugu language tutor",
+     "telugu teacher"
+    ]
+   },
+   {
+    "id": "SEC-05-11",
+    "name": "Special Education & Inclusive Learning Services",
+    "keywords": [
+     "special education tutor",
+     "special education",
+     "accessibility audit"
+    ]
+   },
+   {
+    "id": "SEC-05-12",
+    "name": "Educational Counselling, Career Guidance & Study Abroad Services",
+    "keywords": [
+     "career counsellor",
+     "career counselling"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-06",
+  "name": "Construction & Infrastructure",
+  "docName": "construction building and infrastructure service",
+  "icon": "hard-hat",
+  "categories": [
+   {
+    "id": "SEC-06-01",
+    "name": "Civil Engineering & Structural Services",
+    "keywords": [
+     "structural engineer",
+     "land surveyor",
+     "land survey",
+     "surveyor",
+     "geospatial surveying",
+     "gis",
+     "surveying",
+     "quantity surveyor",
+     "boq",
+     "land development contractor",
+     "land development",
+     "drone land surveying",
+     "drone survey",
+     "mapping",
+     "mining surveyor",
+     "mining survey"
+    ]
+   },
+   {
+    "id": "SEC-06-02",
+    "name": "Architecture & Building Design Services",
+    "keywords": [
+     "architect",
+     "building design",
+     "cad drafting",
+     "cad",
+     "drafting",
+     "bim services",
+     "bim",
+     "building information",
+     "architectural lighting design",
+     "lighting design",
+     "acoustic consultant",
+     "acoustics",
+     "soundproofing"
+    ]
+   },
+   {
+    "id": "SEC-06-03",
+    "name": "Building Construction & Contracting Services",
+    "keywords": [
+     "civil contractor",
+     "construction",
+     "home renovation contractor",
+     "renovation",
+     "remodeling"
+    ]
+   },
+   {
+    "id": "SEC-06-04",
+    "name": "Masonry, Concrete & Foundation Works",
+    "keywords": [
+     "mason",
+     "brickwork"
+    ]
+   },
+   {
+    "id": "SEC-06-05",
+    "name": "Electrical Installation & Maintenance Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-06-06",
+    "name": "Plumbing, Water & Sanitation Services",
+    "keywords": [
+     "water pipeline contractor",
+     "water pipeline",
+     "sewer maintenance",
+     "sewer",
+     "drainage",
+     "drain cleaning and jetting",
+     "drain cleaning",
+     "jetting",
+     "rainwater harvesting installation",
+     "rainwater harvesting",
+     "sewage treatment plant maintenance",
+     "stp",
+     "wastewater"
+    ]
+   },
+   {
+    "id": "SEC-06-07",
+    "name": "Interior Design, Painting & Finishing Services",
+    "keywords": [
+     "tile installation",
+     "tiles",
+     "flooring",
+     "marble and granite work",
+     "marble",
+     "granite",
+     "false ceiling installation",
+     "false ceiling",
+     "pop",
+     "building waterproofing",
+     "waterproofing",
+     "terrace",
+     "roof repair and installation",
+     "roofing",
+     "roof repair",
+     "interior designer",
+     "interior design",
+     "modular kitchen installation",
+     "modular kitchen",
+     "proofreader",
+     "proofreading",
+     "editing"
+    ]
+   },
+   {
+    "id": "SEC-06-08",
+    "name": "HVAC, Air Conditioning & Fire Safety Services",
+    "keywords": [
+     "access control installation",
+     "biometric",
+     "access control",
+     "fire extinguisher service",
+     "fire extinguisher",
+     "safety",
+     "fire alarm installation",
+     "fire alarm",
+     "fire damage restoration",
+     "fire damage",
+     "restoration"
+    ]
+   },
+   {
+    "id": "SEC-06-09",
+    "name": "Roads, Highways & Infrastructure Construction",
+    "keywords": [
+     "road construction contractor",
+     "road construction",
+     "streetlight installation",
+     "streetlights",
+     "electrical",
+     "drainage construction",
+     "drainage",
+     "infrastructure"
+    ]
+   },
+   {
+    "id": "SEC-06-10",
+    "name": "Heavy Machinery, Equipment & Transportation Services",
+    "keywords": [
+     "welding and fabrication",
+     "welding",
+     "fabrication",
+     "jcb / excavator services",
+     "jcb",
+     "excavator",
+     "crane rental and operation",
+     "crane",
+     "lifting",
+     "construction equipment rental",
+     "equipment rental",
+     "industrial fabrication",
+     "metalwork",
+     "cnc machining",
+     "cnc",
+     "machining",
+     "industrial welding",
+     "industrial automation",
+     "plc",
+     "automation",
+     "robotics technician",
+     "robotics",
+     "factory machinery maintenance",
+     "machine maintenance",
+     "equipment calibration",
+     "calibration",
+     "instruments",
+     "industrial equipment calibration",
+     "industrial",
+     "drilling contractor",
+     "drilling",
+     "borewell"
+    ]
+   },
+   {
+    "id": "SEC-06-11",
+    "name": "Construction Materials & Supply Services",
+    "keywords": [
+     "stone quarry services",
+     "quarry",
+     "stone",
+     "stone crushing plant service",
+     "crusher"
+    ]
+   },
+   {
+    "id": "SEC-06-12",
+    "name": "Construction Labour, Inspection & Maintenance Services",
+    "keywords": [
+     "industrial safety consultant",
+     "safety",
+     "ehs",
+     "quality inspection service",
+     "quality control",
+     "inspection",
+     "technical inspection",
+     "testing",
+     "garment quality inspection",
+     "garment quality",
+     "heritage building restoration",
+     "heritage restoration",
+     "non-destructive testing",
+     "ndt",
+     "welding inspection",
+     "electrical safety inspection",
+     "electrical safety",
+     "pressure testing",
+     "pressure test",
+     "water damage restoration",
+     "water damage",
+     "restoration",
+     "flood cleanup service",
+     "flood cleanup",
+     "emergency repair service",
+     "emergency repair"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-07",
+  "name": "Home Services & Repair",
+  "docName": "home service repair and maintenance industry",
+  "icon": "home",
+  "categories": [
+   {
+    "id": "SEC-07-01",
+    "name": "Home Cleaning & Housekeeping Services",
+    "keywords": [
+     "maid",
+     "cleaner",
+     "cleaning",
+     "housekeeping",
+     "bai",
+     "house cleaning",
+     "home cleaning",
+     "deep cleaning",
+     "home",
+     "sofa cleaning",
+     "sofa",
+     "upholstery cleaning",
+     "carpet cleaning",
+     "carpet",
+     "water tank cleaning",
+     "office cleaning",
+     "factory cleaning",
+     "industrial cleaning",
+     "facade cleaning",
+     "high rise"
+    ]
+   },
+   {
+    "id": "SEC-07-02",
+    "name": "Plumbing & Water Repair Services",
+    "keywords": [
+     "plumber",
+     "plumbing",
+     "water leak detection and repair",
+     "leak",
+     "pipe repair",
+     "bathroom plumbing",
+     "bathroom",
+     "kitchen plumbing",
+     "kitchen",
+     "sink",
+     "water pump installation and repair",
+     "pump",
+     "motor",
+     "water",
+     "ro water purifier service",
+     "ro",
+     "water purifier",
+     "geyser repair",
+     "geyser",
+     "water heater"
+    ]
+   },
+   {
+    "id": "SEC-07-03",
+    "name": "Electrical & Home Wiring Services",
+    "keywords": [
+     "electrician",
+     "electrical repair",
+     "switch and socket repair",
+     "switch",
+     "socket",
+     "wiring"
+    ]
+   },
+   {
+    "id": "SEC-07-04",
+    "name": "AC, Refrigerator & Appliance Repair Services",
+    "keywords": [
+     "ac repair and servicing",
+     "ac",
+     "air conditioner",
+     "refrigerator repair",
+     "fridge",
+     "refrigerator",
+     "washing machine repair",
+     "washing machine",
+     "tv repair",
+     "television",
+     "tv",
+     "car ac service",
+     "car ac",
+     "ac repair",
+     "printer repair",
+     "camera repair",
+     "speaker and audio repair",
+     "speaker repair",
+     "audio",
+     "gaming console repair",
+     "playstation",
+     "xbox repair",
+     "commercial hvac maintenance",
+     "hvac",
+     "commercial ac"
+    ]
+   },
+   {
+    "id": "SEC-07-05",
+    "name": "Carpentry, Furniture & Woodwork Services",
+    "keywords": [
+     "carpenter",
+     "woodwork",
+     "furniture repair",
+     "furniture",
+     "repair",
+     "custom furniture",
+     "wood",
+     "door and window repair",
+     "door",
+     "window"
+    ]
+   },
+   {
+    "id": "SEC-07-06",
+    "name": "Painting, Interior & Home Decoration Services",
+    "keywords": [
+     "interior house painting",
+     "painting",
+     "interior",
+     "exterior house painting",
+     "exterior"
+    ]
+   },
+   {
+    "id": "SEC-07-07",
+    "name": "Pest Control & Disinfection Services",
+    "keywords": [
+     "general pest control",
+     "pest control",
+     "insects",
+     "termite treatment",
+     "termite",
+     "anti termite"
+    ]
+   },
+   {
+    "id": "SEC-07-08",
+    "name": "Security, CCTV & Home Automation Services",
+    "keywords": [
+     "security guard",
+     "cctv installation",
+     "cctv",
+     "surveillance",
+     "home automation installer",
+     "smart home",
+     "automation",
+     "smart lock installation",
+     "smart lock",
+     "security",
+     "home theatre installation",
+     "home theatre",
+     "audio"
+    ]
+   },
+   {
+    "id": "SEC-07-09",
+    "name": "Laundry, Ironing & Dry Cleaning Services",
+    "keywords": [
+     "laundry service",
+     "laundry",
+     "washing",
+     "dry cleaning"
+    ]
+   },
+   {
+    "id": "SEC-07-10",
+    "name": "Gardening, Landscaping & Outdoor Services",
+    "keywords": [
+     "gardener",
+     "garden maintenance",
+     "landscape designer",
+     "landscaping",
+     "garden design",
+     "tree cutting service",
+     "tree cutting",
+     "arborist",
+     "solar panel cleaning and maintenance",
+     "solar maintenance"
+    ]
+   },
+   {
+    "id": "SEC-07-11",
+    "name": "Home Shifting, Delivery & Household Assistance",
+    "keywords": [
+     "personal assistant",
+     "errand service",
+     "errands",
+     "personal service",
+     "funeral arrangement service",
+     "funeral",
+     "funeral services",
+     "hearse service",
+     "hearse",
+     "funeral transport",
+     "memorial service organiser",
+     "memorial",
+     "ceremony",
+     "cremation assistance",
+     "cremation",
+     "funeral arrangement",
+     "memorial decoration and service"
+    ]
+   },
+   {
+    "id": "SEC-07-12",
+    "name": "Domestic Help, Caretaking & Home Maintenance Services",
+    "keywords": [
+     "domestic help",
+     "cook maid",
+     "caretaker",
+     "handyman",
+     "housekeeper",
+     "housekeeping",
+     "babysitter",
+     "childcare",
+     "nanny"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-08",
+  "name": "Digital Media & Creators",
+  "docName": "Digital Media, Content Creation & Influencer Marketing Industry",
+  "icon": "radio",
+  "categories": [
+   {
+    "id": "SEC-08-01",
+    "name": "Content Creators & Influencers",
+    "keywords": []
+   },
+   {
+    "id": "SEC-08-02",
+    "name": "Social Media Management",
+    "keywords": []
+   },
+   {
+    "id": "SEC-08-03",
+    "name": "Brand Promotion & Advertising",
+    "keywords": []
+   },
+   {
+    "id": "SEC-08-04",
+    "name": "Product Reviews & UGC Creation",
+    "keywords": []
+   },
+   {
+    "id": "SEC-08-05",
+    "name": "Video Production & Editing",
+    "keywords": [
+     "voice-over artist",
+     "voice over",
+     "narration",
+     "corporate video production",
+     "corporate video",
+     "audio engineer",
+     "recording",
+     "dubbing artist",
+     "dubbing",
+     "voice",
+     "music producer",
+     "studio"
+    ]
+   },
+   {
+    "id": "SEC-08-06",
+    "name": "Photography & Videography",
+    "keywords": []
+   },
+   {
+    "id": "SEC-08-07",
+    "name": "Affiliate Marketing",
+    "keywords": []
+   },
+   {
+    "id": "SEC-08-08",
+    "name": "Podcasting & Live Streaming",
+    "keywords": [
+     "dj",
+     "music",
+     "live band",
+     "live music",
+     "band",
+     "singer",
+     "live performer",
+     "anchor / emcee",
+     "anchor",
+     "emcee",
+     "magician",
+     "magic",
+     "podcast production",
+     "podcast",
+     "production",
+     "live streaming service",
+     "live stream",
+     "webcast"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-09",
+  "name": "Agriculture & Farming",
+  "docName": "Agriculture & Farming Services Industry",
+  "icon": "sprout",
+  "categories": [
+   {
+    "id": "SEC-09-01",
+    "name": "Crop Farming & Cultivation Services",
+    "keywords": [
+     "agricultural labourer",
+     "farm labour",
+     "agriculture",
+     "tractor operator",
+     "greenhouse installation",
+     "greenhouse",
+     "polyhouse",
+     "organic farming consultant",
+     "organic farming"
+    ]
+   },
+   {
+    "id": "SEC-09-02",
+    "name": "Agricultural Consultants & Experts",
+    "keywords": [
+     "agricultural consultant",
+     "agriculture consultant",
+     "hydroponics consultant",
+     "hydroponics",
+     "soil testing",
+     "agriculture"
+    ]
+   },
+   {
+    "id": "SEC-09-03",
+    "name": "Seeds, Fertilizers & Pesticide Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-09-04",
+    "name": "Irrigation & Water Management Services",
+    "keywords": [
+     "drip irrigation installation",
+     "drip irrigation",
+     "sprinkler installation",
+     "sprinkler irrigation"
+    ]
+   },
+   {
+    "id": "SEC-09-05",
+    "name": "Agricultural Machinery & Equipment Services",
+    "keywords": [
+     "agricultural machinery rental",
+     "tractor rental",
+     "farm equipment",
+     "agricultural drone spraying",
+     "agri drone",
+     "spraying",
+     "agricultural drone operator"
+    ]
+   },
+   {
+    "id": "SEC-09-06",
+    "name": "Dairy Farming & Milk Production Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-09-07",
+    "name": "Poultry Farming & Egg Production Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-09-08",
+    "name": "Livestock & Animal Husbandry Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-09-09",
+    "name": "Veterinary & Animal Healthcare Services",
+    "keywords": [
+     "vet",
+     "veterinarian",
+     "animal doctor",
+     "dog doctor"
+    ]
+   },
+   {
+    "id": "SEC-09-10",
+    "name": "Fisheries & Aquaculture Services",
+    "keywords": [
+     "fish farming consultant",
+     "aquaculture",
+     "fish farming",
+     "shrimp farming consultant",
+     "shrimp farming",
+     "fishing equipment repair",
+     "fishing",
+     "nets",
+     "equipment"
+    ]
+   },
+   {
+    "id": "SEC-09-11",
+    "name": "Horticulture, Nursery & Plantation Services",
+    "keywords": [
+     "gardening and horticulture service",
+     "gardener",
+     "horticulture",
+     "plant nursery",
+     "plants",
+     "nursery"
+    ]
+   },
+   {
+    "id": "SEC-09-12",
+    "name": "Agricultural Storage, Processing & Trading Services",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-10",
+  "name": "Photography & Creative",
+  "docName": "Photography & Creative Services Industry",
+  "icon": "camera",
+  "categories": [
+   {
+    "id": "SEC-10-01",
+    "name": "Photography Services",
+    "keywords": [
+     "wedding photographer",
+     "wedding photography",
+     "event photographer",
+     "event photography",
+     "product photographer",
+     "product photography"
+    ]
+   },
+   {
+    "id": "SEC-10-02",
+    "name": "Videography & Cinematography Services",
+    "keywords": [
+     "videographer",
+     "videography",
+     "video",
+     "drone photography",
+     "drone",
+     "aerial photography"
+    ]
+   },
+   {
+    "id": "SEC-10-03",
+    "name": "Graphic Design Services",
+    "keywords": [
+     "graphic designer",
+     "graphic design",
+     "logo designer",
+     "logo design"
+    ]
+   },
+   {
+    "id": "SEC-10-04",
+    "name": "UI/UX & Digital Design Services",
+    "keywords": [
+     "ui/ux designer",
+     "ui ux",
+     "design"
+    ]
+   },
+   {
+    "id": "SEC-10-05",
+    "name": "Illustration & Digital Art Services",
+    "keywords": [
+     "3d artist",
+     "3d design",
+     "rendering"
+    ]
+   },
+   {
+    "id": "SEC-10-06",
+    "name": "Traditional Art & Painting Services",
+    "keywords": [
+     "traditional artist",
+     "traditional art",
+     "crafts",
+     "traditional metal artisan",
+     "metal craft",
+     "artisan",
+     "art conservation"
+    ]
+   },
+   {
+    "id": "SEC-10-07",
+    "name": "Animation & Motion Graphics Services",
+    "keywords": [
+     "2d animator",
+     "2d animation"
+    ]
+   },
+   {
+    "id": "SEC-10-08",
+    "name": "Video & Photo Editing Services",
+    "keywords": [
+     "video editor",
+     "video editing"
+    ]
+   },
+   {
+    "id": "SEC-10-09",
+    "name": "Interior, Decoration & Creative Design",
+    "keywords": [
+     "wedding planner",
+     "event planner",
+     "event management",
+     "event decorator",
+     "decoration",
+     "event decor",
+     "exhibition stall design",
+     "exhibition",
+     "stall",
+     "conference organiser",
+     "conference",
+     "event"
+    ]
+   },
+   {
+    "id": "SEC-10-10",
+    "name": "Fashion & Jewellery Design Services",
+    "keywords": [
+     "tailor",
+     "stitching",
+     "clothing alteration",
+     "alteration",
+     "tailoring",
+     "embroidery service",
+     "embroidery",
+     "fashion designer",
+     "bridal wear designer",
+     "bridal",
+     "wedding dress",
+     "garment stitching contractor",
+     "garment stitching",
+     "industrial embroidery",
+     "textile",
+     "fabric dyeing service",
+     "fabric dyeing"
+    ]
+   },
+   {
+    "id": "SEC-10-11",
+    "name": "Craft, Handmade & Custom Art Services",
+    "keywords": [
+     "potter",
+     "pottery",
+     "ceramics",
+     "wood carver",
+     "wood carving",
+     "artisan",
+     "handloom weaver",
+     "handloom",
+     "weaving",
+     "bamboo artisan",
+     "bamboo",
+     "handicraft",
+     "sculptor",
+     "sculpture",
+     "statue",
+     "3d printing service",
+     "3d printing",
+     "prototype",
+     "laser cutting and engraving",
+     "laser cutting",
+     "engraving",
+     "product prototyping",
+     "product design",
+     "blacksmith",
+     "metalwork",
+     "leather craftsman",
+     "leather",
+     "stone carver",
+     "stone carving",
+     "potter and ceramic artisan",
+     "handloom artisan",
+     "3d scanning service",
+     "3d scanning",
+     "digitization"
+    ]
+   },
+   {
+    "id": "SEC-10-12",
+    "name": "Printing, Branding & Creative Production Services",
+    "keywords": [
+     "promotional merchandise",
+     "merchandise",
+     "branding",
+     "fabric printing",
+     "textile printing",
+     "label printing",
+     "labels",
+     "printing",
+     "barcode printing and setup",
+     "barcode"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-11",
+  "name": "Transportation",
+  "docName": "Transportation Services Industry",
+  "icon": "truck",
+  "categories": [
+   {
+    "id": "SEC-11-01",
+    "name": "Passenger Transportation Services",
+    "keywords": [
+     "driver",
+     "cab",
+     "taxi",
+     "car with driver",
+     "auto",
+     "personal driver",
+     "chauffeur",
+     "tourist driver"
+    ]
+   },
+   {
+    "id": "SEC-11-02",
+    "name": "Goods & Cargo Transportation Services",
+    "keywords": [
+     "mini truck service",
+     "mini truck",
+     "goods transport",
+     "lorry transportation",
+     "lorry",
+     "freight",
+     "vehicle transportation",
+     "car transport",
+     "bike transport"
+    ]
+   },
+   {
+    "id": "SEC-11-03",
+    "name": "Local Delivery & Courier Services",
+    "keywords": [
+     "local courier",
+     "courier",
+     "parcel",
+     "last-mile delivery",
+     "delivery",
+     "last mile"
+    ]
+   },
+   {
+    "id": "SEC-11-04",
+    "name": "Packers, Movers & Relocation Services",
+    "keywords": [
+     "packers",
+     "movers",
+     "packers and movers",
+     "shifting",
+     "relocation",
+     "packers movers",
+     "house shifting",
+     "home relocation",
+     "office relocation",
+     "office shifting",
+     "loading and unloading",
+     "loading",
+     "unloading",
+     "labour"
+    ]
+   },
+   {
+    "id": "SEC-11-05",
+    "name": "Logistics & Supply Chain Services",
+    "keywords": [
+     "e-commerce fulfilment",
+     "fulfilment",
+     "ecommerce",
+     "industrial packaging",
+     "packaging",
+     "packing",
+     "inventory counting service",
+     "inventory",
+     "stock counting",
+     "corrugated box manufacturing",
+     "boxes",
+     "corrugated",
+     "wooden pallet manufacturing",
+     "pallets",
+     "wooden packaging",
+     "shrink wrapping",
+     "shrink wrap"
+    ]
+   },
+   {
+    "id": "SEC-11-06",
+    "name": "Warehouse & Storage Services",
+    "keywords": [
+     "warehousing",
+     "warehouse",
+     "storage",
+     "self-storage",
+     "cold storage",
+     "refrigeration"
+    ]
+   },
+   {
+    "id": "SEC-11-07",
+    "name": "Commercial & Industrial Transportation Services",
+    "keywords": [
+     "commercial driver",
+     "driver",
+     "truck",
+     "commercial"
+    ]
+   },
+   {
+    "id": "SEC-11-08",
+    "name": "Public Transportation Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-11-09",
+    "name": "Air Transportation & Aviation Services",
+    "keywords": [
+     "drone infrastructure inspection",
+     "drone inspection",
+     "drone repair and maintenance",
+     "drone repair"
+    ]
+   },
+   {
+    "id": "SEC-11-10",
+    "name": "Marine, Shipping & Water Transportation Services",
+    "keywords": [
+     "boat repair",
+     "marine"
+    ]
+   },
+   {
+    "id": "SEC-11-11",
+    "name": "Vehicle Rental & Leasing Services",
+    "keywords": [
+     "sound system rental",
+     "sound system",
+     "pa",
+     "stage and lighting rental",
+     "stage",
+     "lighting",
+     "tent and shamiana rental",
+     "tent",
+     "shamiana",
+     "car rental",
+     "bike rental",
+     "camera rental",
+     "projector rental",
+     "sound equipment rental",
+     "sound rental",
+     "generator rental",
+     "furniture rental"
+    ]
+   },
+   {
+    "id": "SEC-11-12",
+    "name": "Transport Support, Safety & Roadside Services",
+    "keywords": [
+     "car mechanic",
+     "automobile",
+     "bike mechanic",
+     "motorcycle",
+     "auto electrician",
+     "car denting and painting",
+     "denting",
+     "painting",
+     "car detailing",
+     "polishing",
+     "tyre replacement",
+     "tyres",
+     "tyre shop",
+     "wheel alignment and balancing",
+     "wheel alignment",
+     "vehicle battery service",
+     "car battery",
+     "bike battery",
+     "vehicle towing",
+     "towing",
+     "breakdown",
+     "roadside assistance",
+     "used vehicle inspection",
+     "vehicle inspection",
+     "ev battery service",
+     "ev battery",
+     "electric vehicle"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-12",
+  "name": "Beauty & Personal Care",
+  "docName": "Beauty & Personal Care Industry",
+  "icon": "scissors",
+  "categories": [
+   {
+    "id": "SEC-12-01",
+    "name": "Hair Cutting & Hair Styling Services",
+    "keywords": [
+     "barber",
+     "haircut",
+     "hair stylist",
+     "salon"
+    ]
+   },
+   {
+    "id": "SEC-12-02",
+    "name": "Makeup & Bridal Beauty Services",
+    "keywords": [
+     "makeup",
+     "makeup artist",
+     "bridal makeup",
+     "beautician",
+     "bridal makeup artist",
+     "party makeup artist",
+     "party makeup",
+     "beauty services"
+    ]
+   },
+   {
+    "id": "SEC-12-03",
+    "name": "Skincare & Facial Services",
+    "keywords": [
+     "facial and skincare professional",
+     "facial",
+     "skincare"
+    ]
+   },
+   {
+    "id": "SEC-12-04",
+    "name": "Nail Care & Nail Art Services",
+    "keywords": [
+     "nail artist",
+     "nail art",
+     "manicure"
+    ]
+   },
+   {
+    "id": "SEC-12-05",
+    "name": "Body Care & Spa Services",
+    "keywords": [
+     "spa",
+     "massage",
+     "personal trainer",
+     "fitness",
+     "yoga instructor",
+     "yoga",
+     "instructor",
+     "zumba instructor",
+     "zumba",
+     "meditation instructor",
+     "meditation",
+     "mindfulness"
+    ]
+   },
+   {
+    "id": "SEC-12-06",
+    "name": "Hair & Skin Treatment Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-12-07",
+    "name": "Hair Removal & Grooming Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-12-08",
+    "name": "Tattoo, Piercing & Permanent Makeup Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-12-09",
+    "name": "Men's Grooming & Salon Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-12-10",
+    "name": "Personal Styling & Image Consulting",
+    "keywords": [
+     "mehendi",
+     "henna",
+     "saree draping",
+     "stylist",
+     "mehendi artist",
+     "saree draping service"
+    ]
+   },
+   {
+    "id": "SEC-12-11",
+    "name": "Beauty Training & Professional Courses",
+    "keywords": []
+   },
+   {
+    "id": "SEC-12-12",
+    "name": "Beauty Products & Salon Services",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-13",
+  "name": "Real Estate & Property",
+  "docName": "Real Estate & Property Services Industry",
+  "icon": "key-round",
+  "categories": [
+   {
+    "id": "SEC-13-01",
+    "name": "Property Buying & Selling Services",
+    "keywords": [
+     "real estate agent",
+     "property agent",
+     "broker"
+    ]
+   },
+   {
+    "id": "SEC-13-02",
+    "name": "Rental & Leasing Services",
+    "keywords": [
+     "rental property agent",
+     "rental",
+     "property"
+    ]
+   },
+   {
+    "id": "SEC-13-03",
+    "name": "Residential Property Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-13-04",
+    "name": "Commercial & Industrial Property Services",
+    "keywords": [
+     "commercial property consultant",
+     "commercial real estate"
+    ]
+   },
+   {
+    "id": "SEC-13-05",
+    "name": "Land, Plot & Agricultural Property Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-13-06",
+    "name": "Real Estate Developers & Builders",
+    "keywords": []
+   },
+   {
+    "id": "SEC-13-07",
+    "name": "Property Management & Maintenance Services",
+    "keywords": [
+     "property management",
+     "facility management",
+     "fm",
+     "parking management",
+     "parking",
+     "management"
+    ]
+   },
+   {
+    "id": "SEC-13-08",
+    "name": "Property Legal & Documentation Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-13-09",
+    "name": "Property Valuation & Inspection Services",
+    "keywords": [
+     "home inspection",
+     "property",
+     "property valuer",
+     "property valuation"
+    ]
+   },
+   {
+    "id": "SEC-13-10",
+    "name": "Real Estate Investment & Financial Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-13-11",
+    "name": "Property Marketing & Advertising Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-13-12",
+    "name": "Property Architecture, Design & Planning Services",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-14",
+  "name": "Food & Catering",
+  "docName": "Food & Catering Services Industry",
+  "icon": "chef-hat",
+  "categories": [
+   {
+    "id": "SEC-14-01",
+    "name": "Restaurants & Dining Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-14-02",
+    "name": "Catering & Event Food Services",
+    "keywords": [
+     "event caterer",
+     "catering",
+     "food",
+     "wedding caterer",
+     "wedding catering",
+     "corporate caterer",
+     "corporate catering"
+    ]
+   },
+   {
+    "id": "SEC-14-03",
+    "name": "Home Cooking & Personal Chef Services",
+    "keywords": [
+     "cook",
+     "chef",
+     "home cook",
+     "rasoiya",
+     "home chef",
+     "cooking",
+     "personal cook",
+     "home cooking"
+    ]
+   },
+   {
+    "id": "SEC-14-04",
+    "name": "Bakery & Cake Services",
+    "keywords": [
+     "cake maker",
+     "cakes",
+     "bakery",
+     "home baker",
+     "home bakery"
+    ]
+   },
+   {
+    "id": "SEC-14-05",
+    "name": "Street Food & Fast Food Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-14-06",
+    "name": "Tiffin, Meal & Subscription Services",
+    "keywords": [
+     "tiffin service",
+     "tiffin",
+     "meals"
+    ]
+   },
+   {
+    "id": "SEC-14-07",
+    "name": "Snacks, Sweets & Desserts Services",
+    "keywords": [
+     "sweet maker",
+     "sweets",
+     "mithai"
+    ]
+   },
+   {
+    "id": "SEC-14-08",
+    "name": "Juice, Beverages & Café Services",
+    "keywords": [
+     "juice and beverage service",
+     "juice",
+     "beverages"
+    ]
+   },
+   {
+    "id": "SEC-14-09",
+    "name": "Food Delivery & Takeaway Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-14-10",
+    "name": "Food Supply & Wholesale Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-14-11",
+    "name": "Food Processing & Manufacturing Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-14-12",
+    "name": "Food Safety, Nutrition & Kitchen Support Services",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-15",
+  "name": "Pet & Animal Care",
+  "docName": "Pet & Animal Services Industry",
+  "icon": "paw-print",
+  "categories": [
+   {
+    "id": "SEC-15-01",
+    "name": "Veterinary & Animal Healthcare Services",
+    "keywords": [
+     "vet",
+     "veterinarian",
+     "animal doctor",
+     "dog doctor",
+     "veterinary doctor",
+     "veterinary"
+    ]
+   },
+   {
+    "id": "SEC-15-02",
+    "name": "Pet Grooming & Cleaning Services",
+    "keywords": [
+     "dog",
+     "dog grooming",
+     "cat grooming",
+     "pet groomer",
+     "pet grooming"
+    ]
+   },
+   {
+    "id": "SEC-15-03",
+    "name": "Pet Boarding & Daycare Services",
+    "keywords": [
+     "pet boarding"
+    ]
+   },
+   {
+    "id": "SEC-15-04",
+    "name": "Pet Training & Behaviour Services",
+    "keywords": [
+     "dog trainer",
+     "dog training",
+     "puppy training"
+    ]
+   },
+   {
+    "id": "SEC-15-05",
+    "name": "Pet Walking & Home Care Services",
+    "keywords": [
+     "dog walker",
+     "pet sitter",
+     "pet walker",
+     "dog walking",
+     "pet sitting"
+    ]
+   },
+   {
+    "id": "SEC-15-06",
+    "name": "Pet Food & Nutrition Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-15-07",
+    "name": "Pet Sales, Adoption & Breeding Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-15-08",
+    "name": "Pet Accessories & Products Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-15-09",
+    "name": "Pet Photography & Creative Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-15-10",
+    "name": "Pet Transportation & Relocation Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-15-11",
+    "name": "Farm Animal & Livestock Care Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-15-12",
+    "name": "Aquarium, Birds & Other Animal Services",
+    "keywords": [
+     "aquarium maintenance",
+     "aquarium",
+     "fish tank"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "SEC-16",
+  "name": "Digital Marketing",
+  "docName": "Digital Marketing & Advertising Industry",
+  "icon": "megaphone",
+  "categories": [
+   {
+    "id": "SEC-16-01",
+    "name": "Social Media Marketing Services",
+    "keywords": [
+     "social media manager",
+     "social media",
+     "instagram",
+     "social media designer",
+     "social media design"
+    ]
+   },
+   {
+    "id": "SEC-16-02",
+    "name": "Search Engine Optimization (SEO) Services",
+    "keywords": [
+     "seo specialist",
+     "seo",
+     "search optimization"
+    ]
+   },
+   {
+    "id": "SEC-16-03",
+    "name": "Paid Advertising & PPC Services",
+    "keywords": [
+     "google ads specialist",
+     "google ads",
+     "ppc"
+    ]
+   },
+   {
+    "id": "SEC-16-04",
+    "name": "Content Marketing & Copywriting Services",
+    "keywords": [
+     "content writer",
+     "copywriter",
+     "translator",
+     "translation",
+     "interpreter",
+     "sign language interpreter",
+     "sign language",
+     "technical writer",
+     "technical writing",
+     "transcription service",
+     "transcription",
+     "sign language service"
+    ]
+   },
+   {
+    "id": "SEC-16-05",
+    "name": "Influencer & Creator Marketing Services",
+    "keywords": [
+     "influencer marketing agency",
+     "influencer",
+     "marketing"
+    ]
+   },
+   {
+    "id": "SEC-16-06",
+    "name": "Video & Social Media Marketing Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-16-07",
+    "name": "Website & E-commerce Marketing Services",
+    "keywords": [
+     "online store setup",
+     "ecommerce",
+     "online store",
+     "product listing service",
+     "product listing",
+     "marketplace",
+     "digital catalogue creation",
+     "catalogue",
+     "product catalogue"
+    ]
+   },
+   {
+    "id": "SEC-16-08",
+    "name": "Email & WhatsApp Marketing Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-16-09",
+    "name": "Branding & Business Promotion Services",
+    "keywords": [
+     "brand consultant",
+     "branding",
+     "brand strategy",
+     "corporate gifting",
+     "corporate gifts"
+    ]
+   },
+   {
+    "id": "SEC-16-10",
+    "name": "Lead Generation & Sales Marketing Services",
+    "keywords": [
+     "lead generation specialist",
+     "leads",
+     "lead generation"
+    ]
+   },
+   {
+    "id": "SEC-16-11",
+    "name": "Marketing Analytics & Strategy Services",
+    "keywords": [
+     "market research service",
+     "market research",
+     "field survey service",
+     "field survey",
+     "data collection"
+    ]
+   },
+   {
+    "id": "SEC-16-12",
+    "name": "Online Advertising & Creative Agencies",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-17",
+  "name": "Finance & Insurance",
+  "docName": "Finance & Insurance Services Industry",
+  "icon": "landmark",
+  "categories": [
+   {
+    "id": "SEC-17-01",
+    "name": "Banking & Financial Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-17-02",
+    "name": "Loans & Credit Services",
+    "keywords": [
+     "loan consultant",
+     "loan",
+     "finance"
+    ]
+   },
+   {
+    "id": "SEC-17-03",
+    "name": "Insurance Services",
+    "keywords": [
+     "insurance agent",
+     "insurance",
+     "agent",
+     "insurance claim assistance",
+     "insurance claim",
+     "damage assessment",
+     "surveyor"
+    ]
+   },
+   {
+    "id": "SEC-17-04",
+    "name": "Investment & Wealth Management Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-17-05",
+    "name": "Accounting & Bookkeeping Services",
+    "keywords": [
+     "bookkeeper",
+     "bookkeeping",
+     "accounts"
+    ]
+   },
+   {
+    "id": "SEC-17-06",
+    "name": "Taxation & GST Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-17-07",
+    "name": "Auditing & Compliance Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-17-08",
+    "name": "Financial Planning & Advisory Services",
+    "keywords": [
+     "investment advisor",
+     "investment",
+     "financial planning",
+     "financial planner"
+    ]
+   },
+   {
+    "id": "SEC-17-09",
+    "name": "Company Registration & Corporate Finance Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-17-10",
+    "name": "Stock Market & Trading Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-17-11",
+    "name": "Pension, Retirement & Social Security Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-17-12",
+    "name": "Financial Technology & Payment Services",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-18",
+  "name": "Jobs & Careers",
+  "docName": "Jobs & Career Services Industry",
+  "icon": "target",
+  "categories": [
+   {
+    "id": "SEC-18-01",
+    "name": "Job Placement & Employment Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-18-02",
+    "name": "Recruitment & Staffing Services",
+    "keywords": [
+     "recruitment agency",
+     "recruitment",
+     "jobs",
+     "job consultant"
+    ]
+   },
+   {
+    "id": "SEC-18-03",
+    "name": "Career Guidance & Counselling Services",
+    "keywords": [
+     "career counsellor",
+     "career counselling"
+    ]
+   },
+   {
+    "id": "SEC-18-04",
+    "name": "Resume, CV & Professional Profile Services",
+    "keywords": [
+     "resume writer",
+     "resume",
+     "cv"
+    ]
+   },
+   {
+    "id": "SEC-18-05",
+    "name": "Interview & Job Preparation Services",
+    "keywords": [
+     "resume and interview coach",
+     "resume",
+     "interview",
+     "interview coach",
+     "interview preparation"
+    ]
+   },
+   {
+    "id": "SEC-18-06",
+    "name": "Corporate Training & Employee Development",
+    "keywords": [
+     "corporate trainer",
+     "corporate training",
+     "soft skills trainer",
+     "soft skills",
+     "communication"
+    ]
+   },
+   {
+    "id": "SEC-18-07",
+    "name": "Overseas Jobs & Immigration Employment Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-18-08",
+    "name": "Freelancing & Remote Work Services",
+    "keywords": [
+     "virtual assistant",
+     "office assistant",
+     "receptionist service",
+     "receptionist",
+     "data entry service",
+     "data entry",
+     "telecalling service",
+     "telecalling",
+     "call centre"
+    ]
+   },
+   {
+    "id": "SEC-18-09",
+    "name": "Temporary, Part-Time & Contract Employment",
+    "keywords": [
+     "hotel housekeeping",
+     "restaurant staffing",
+     "restaurant staff",
+     "front desk staffing",
+     "hotel reception",
+     "banquet staffing",
+     "banquet",
+     "event staff",
+     "kitchen staffing",
+     "kitchen staff",
+     "cooks"
+    ]
+   },
+   {
+    "id": "SEC-18-10",
+    "name": "HR & Employee Management Services",
+    "keywords": [
+     "hr consultant",
+     "hr",
+     "human resources"
+    ]
+   },
+   {
+    "id": "SEC-18-11",
+    "name": "Skill Assessment & Certification Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-18-12",
+    "name": "Internship, Apprenticeship & Graduate Employment",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-19",
+  "name": "Travel & Tourism",
+  "docName": "Travel & Tourism Services Industry",
+  "icon": "luggage",
+  "categories": [
+   {
+    "id": "SEC-19-01",
+    "name": "Travel Agencies & Tour Operators",
+    "keywords": [
+     "travel agent",
+     "booking",
+     "tour operator"
+    ]
+   },
+   {
+    "id": "SEC-19-02",
+    "name": "Travel Planning & Consultation Services",
+    "keywords": [
+     "travel planner",
+     "travel planning"
+    ]
+   },
+   {
+    "id": "SEC-19-03",
+    "name": "Flight & Air Travel Booking Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-19-04",
+    "name": "Train, Bus & Cruise Booking Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-19-05",
+    "name": "Visa, Passport & Travel Documentation Services",
+    "keywords": [
+     "visa consultant",
+     "visa",
+     "immigration"
+    ]
+   },
+   {
+    "id": "SEC-19-06",
+    "name": "Domestic & International Tour Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-19-07",
+    "name": "Adventure & Outdoor Tourism Services",
+    "keywords": [
+     "adventure activity instructor",
+     "adventure",
+     "outdoor"
+    ]
+   },
+   {
+    "id": "SEC-19-08",
+    "name": "Religious, Cultural & Heritage Tourism Services",
+    "keywords": [
+     "priest / purohit",
+     "priest",
+     "puja",
+     "religious tutor",
+     "religious teacher",
+     "astrologer",
+     "astrology",
+     "horoscope",
+     "vastu consultant",
+     "vastu",
+     "consultant",
+     "museum consultant",
+     "museum",
+     "heritage"
+    ]
+   },
+   {
+    "id": "SEC-19-09",
+    "name": "Local Tour Guides & Sightseeing Services",
+    "keywords": [
+     "local tour guide",
+     "tour guide",
+     "trekking guide",
+     "trekking",
+     "guide"
+    ]
+   },
+   {
+    "id": "SEC-19-10",
+    "name": "Travel Insurance & Assistance Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-19-11",
+    "name": "Corporate, Educational & Special Travel Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-19-12",
+    "name": "Speciality & Experience-Based Tourism Services",
+    "keywords": []
+   }
+  ]
+ },
+ {
+  "id": "SEC-20",
+  "name": "Energy & Renewables",
+  "docName": "Energy & Renewable Energy Services Industry",
+  "icon": "sun",
+  "categories": [
+   {
+    "id": "SEC-20-01",
+    "name": "Solar Energy Installation & Services",
+    "keywords": [
+     "solar",
+     "solar panel",
+     "rooftop solar",
+     "solar panel installation",
+     "solar maintenance"
+    ]
+   },
+   {
+    "id": "SEC-20-02",
+    "name": "Wind Energy Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-20-03",
+    "name": "Electrical Installation & Power Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-20-04",
+    "name": "Power Generation Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-20-05",
+    "name": "Battery & Energy Storage Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-20-06",
+    "name": "Inverter, UPS & Backup Power Services",
+    "keywords": [
+     "fan installation and repair",
+     "fan",
+     "ceiling fan",
+     "repair",
+     "lighting installation",
+     "lights",
+     "led",
+     "lighting",
+     "inverter installation and repair",
+     "inverter",
+     "backup power",
+     "ups and inverter repair",
+     "ups",
+     "inverter repair"
+    ]
+   },
+   {
+    "id": "SEC-20-07",
+    "name": "Electricity Distribution & Transmission Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-20-08",
+    "name": "Electric Vehicle Charging & Energy Services",
+    "keywords": [
+     "ev charging installation",
+     "ev charger",
+     "charging station",
+     "ev charging station installation",
+     "ev charging"
+    ]
+   },
+   {
+    "id": "SEC-20-09",
+    "name": "Energy Auditing & Efficiency Services",
+    "keywords": [
+     "environmental consultant",
+     "environment",
+     "compliance",
+     "energy auditor",
+     "energy audit",
+     "efficiency"
+    ]
+   },
+   {
+    "id": "SEC-20-10",
+    "name": "Biomass, Biogas & Waste-to-Energy Services",
+    "keywords": [
+     "waste collection",
+     "garbage",
+     "e-waste recycling",
+     "e-waste",
+     "recycling",
+     "scrap collection",
+     "scrap",
+     "composting service",
+     "composting",
+     "organic waste",
+     "biogas plant installation",
+     "biogas",
+     "renewable energy"
+    ]
+   },
+   {
+    "id": "SEC-20-11",
+    "name": "Hydropower & Water Energy Services",
+    "keywords": []
+   },
+   {
+    "id": "SEC-20-12",
+    "name": "Energy Equipment, Supply & Consultancy Services",
+    "keywords": []
+   }
+  ]
+ }
+]

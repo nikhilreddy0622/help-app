@@ -95,8 +95,104 @@ _Last updated 2026-11-14. Read this first when resuming._
 - [ ] Editing from the website (pro settings) not built; professionals edit in the app
 - [ ] Self-reported: shown as "added by the professional"; no admin review yet
 - [ ] Needs the next app build (new screens). Production DB gets the migration on the next Render deploy
-- Known: 2 API tests (razorpay webhook in subscriptions.test.ts, conversations.test.ts) were already failing before this change (404 on setup route)
+- Note: the 2 API tests that failed earlier pass now; the test database just needed the latest migrations
 
 ## Known issues
 - Mobile chat and SSE assume the API behaviour noted above; nothing has run against a live API yet
 - Admin: Payments totals cover loaded rows only; bundle not code-split
+
+## 2026-12-05 iOS app (owner request: separate iPhone app)
+- [x] `apps/ios` (`@help/ios`): separate copy of the Expo app; same API and shared packages. Bundle `com.helpbharath.app`, iPhone only, portrait, privacy manifest, permission texts, no camera/mic/background location, export compliance set, eas.json (simulator/preview/production + submit)
+- [x] Sign in with Apple: app button (Apple's own) + `POST /auth/apple` (JWKS-verified identity token, same email-linking rules as Google); `APPLE` identity + `appleRefreshToken`, migration `20261205090000_apple_sign_in`; Apple sign-in revoked on account deletion (needs APPLE_TEAM_ID/KEY_ID/PRIVATE_KEY_B64)
+- [x] iPhone push: app registers Expo push tokens; API sends `ExponentPushToken[...]` via Expo push service, FCM tokens via firebase-admin as before
+- [x] No payments on iOS (Apple 3.1.1): Razorpay, plan picker, prices, payment history and refund policy removed; setup ends with "Review → Finish setup"; plan screen shows status only
+- [x] Phone sign-in hidden on iOS (SMS not live); Google button only when GOOGLE_IOS_URL_SCHEME is set at build time
+- [x] Chat ⋯ menu: report chat / block user (Apple 1.2), iOS app only
+- [x] Privacy policy lists Apple and Expo
+- [x] App Store kit in `docs/app-store/` (listing, App Store Connect answers, owner steps, 7 screenshots at 6.9" and 6.5", icon)
+- [x] Tested: all typechecks pass, API 33/33 tests pass (incl. Apple sign-in), iOS screens checked in the browser preview against the local DB
+- [ ] Not built or run on a real iPhone yet (needs the Apple Developer account + EAS build); Apple button, push and Apple revoke only work on device
+- [ ] Owner: Render env vars, Apple keys, App Store Connect app, EAS build + TestFlight (see docs/app-store/OWNER_STEPS.md)
+- Known: features added to `apps/mobile` must be copied to `apps/ios` by hand
+
+## 2026-12-14 redesign: people-first home, search, new look (owner request; Android app + website, iOS later)
+- [x] New look: brick red (#B8432E, like painted shop signboards) on white with warm neutrals; replaces teal and an interim Airbnb-like coral. Shared tokens in `packages/ui-tokens` (old `teal*` names kept, now brick shades). Lighter headings (no 800 weights), hairline-bordered cards, 12px buttons, 16px cards
+- [x] Android Discover and category results (owner, 2026-12-14): round search box with a round filter button beside it (opens the full filters sheet; count badge when filters are on); no location pill, title, filter chips, result count or List/Map view.
+- [x] Location fix (Android): PIN code and "Use current location" now look up the place through our API (`/discovery/geocode`, `/discovery/reverse-geocode`, OpenStreetMap) with the phone geocoder as fallback, so the pill shows the area name (e.g. PIN 560038 -> Indiranagar) instead of "Current location". New `api.discovery.geocodePin`. GPS path not testable in the web preview; check on a phone Green availability ring/dot removed from all photos. Home sectors: first 12 as a 3-per-row grid that scrolls with the page, then "More sectors": the remaining ones in a sideways strip two tiles high (arrow opens the A–Z list)
+- [x] Android home (owner, 2026-12-14): sectors only, no profiles. Pinned search + location, then "All sectors": a 3-per-row grid of every sector with its symbol on a soft tile and the name below; sectors with people near you first, then A to Z; tap opens the sector. "Browse all kinds of work" (A–Z list) below. Profiles live on Discover. (Briefly tried rows of people on home; reverted.) `GET /discovery/faces` now also returns public id, experienceYears, availableNow and verified (test updated; still no phone/email/address). iOS and website home are unchanged; they ignore the extra fields
+- [x] Android app (2026-12-14, owner sent an Instagram follower-list example): people now show as rows — round photo (green ring when available now), name + verified tick, "Plumber since 2024", ★ rating · distance, Message button (sign-in first) and save heart; long-press adds to Compare. Horizontal strips use the same round photo with a Message button; Register preview matches. iOS and website still use the earlier photo card
+- [x] One person card everywhere (app + website), owner picked the "photo card": square photo with "● Available" tag, heart and Compare on the photo; name + rating; "Plumber since 2024"; distance · price. Two per row in lists; home work tiles use the same shape (photo of someone nearby). Same photo style, quiet rating (★ 4.5 (2) / "New on help"), identity line "Electrician since 2012" (`workSince` in `@help/domain`)
+- [x] Home (app + website): search and location pinned at the top; up to 6 rows of work that has people near you; each tile shows the faces of nearby people who do it (new public `GET /discovery/faces`, name/photo/slug only); one "Browse all kinds of work" link to an A–Z list that opens one group at a time. Banners, "What do you need today?", top rated, blog and FAQ removed from home
+- [x] Smart search (`matchCategories` / `directCategory` / `nameMatches` in `@help/domain`): a work name ("plumber", "physio", "tutor") opens that work directly; names show under "People". App: new full-screen `/search`; Discover tab suggests matching work; website: suggestions dropdown on home and /search
+- [x] App tabs: Home · Discover · Register · Messages · Profile. Jobs board moved to Profile (stack screen with back); notifications bell on Messages; Profile has Notifications row
+- [x] Register page rebuilt around a preview of the person's own card; signed-out Messages and Profile show real people near you instead of a lone sentence
+- [x] Tests: domain 27/27 (incl. search + identity), API 35/35 (incl. faces endpoint); all typechecks pass. Checked in the app web preview and website preview against the local demo DB
+- [x] iOS app (`apps/ios`) updated to the same redesign (copied the changed screens and components; Apple sign-in, Apple push and no-payments differences kept). iOS typecheck passes; checked in the iOS web preview (welcome, Discover). `apps/ios/.env.local` was added for the local preview: delete it before any iOS build
+- [ ] "Cardiologist" and other doctor specialities are not in the catalogue (Health & Wellness has physio, dietitian, counsellor…); adding doctors is an owner decision
+- [ ] App icon, splash and store screenshots still use the old navy/teal mark; regenerate after the look is approved
+- [ ] Needs a new Android build and a website + API deploy (faces endpoint). Remove `apps/mobile/.env.local` before building
+
+## 2026-12-16 professional registration (owner PDF), no verification, auto location (Android app only)
+Done (local DB only; typecheck, tests and preview walk all run):
+- Registration rebuilt to the owner's PDF: intro screen, then Basic info, Your work, Profile, Location and hours, Prices, Go live. The PDF's Step 5 (verification) is skipped by owner decision.
+  - New private fields on ProviderProfile: gender, currentlyWorking, qualificationLevel, licenceStatus, licenceNumber, workSetup, serviceDelivery.
+    - Migration `20261216090000_provider_registration_details`.
+    - Owner-only (`/providers/me` → `details`); never in public endpoints.
+  - Options and rules live in `packages/domain/src/registration.ts`: experience buckets, qualifications, licence, work setup, service mode, tasks per kind of work, regulated-work check.
+  - Regulated work (doctor, nurse, commercial driver…) hides "Not applicable"; nothing pre-selects "Yes".
+  - "Others" in the profession picker (choose the closest sector, then type the work).
+  - Online-only professionals skip the address; they are placed by PIN.
+  - Per-day hours are supported; existing hours with breaks are kept unless changed.
+  - Profile photo is compulsory, from the camera or the gallery (camera permission added to `app.json`). About yourself is limited to 300 characters. Work-sample photos are optional.
+  - The plan step keeps the existing subscription flow, with the same plans for everyone.
+- Publishing now also needs a profile photo (`missingForPublish` → `photo`). The test helper adds a photo.
+- Verification UI removed from the app:
+  - Ticks on cards and tiles.
+  - "Verified by help" on the profile.
+  - The Compare row and the "Verified only" filter.
+  - The verification edit row.
+  - Plan feature lines mentioning verification.
+  - The backend is untouched.
+- Location is auto-detected on app open (like Urban Company). Permission is asked once. A place the person picked themselves is never overwritten. If refused, the app stays on the default city.
+- Professional mode now looks like customer mode:
+  - Same `TabHeader`.
+  - The same "Customer / Professional" pill in the header.
+  - Tabs: Home, Insights, My page, Messages, Profile.
+  - The status note is folded away.
+  - The info banner uses the brand tint.
+- Dashboard "still needed" items now read in plain words and link to "Continue registration".
+- Checks: mobile tsc clean · domain 26/26 · API 35/35 · registration walked end to end in the mobile-web preview (stopped before payment).
+
+Remaining / known issues:
+- Deploy the API and run the migration **before** releasing this app version, or Android saves of the new fields fail.
+- Remove `apps/mobile/.env.local` and `apps/ios/.env.local` before any build.
+- Work samples are photos only. Video needs signed video upload support on the server.
+- Gallery and camera upload was not tried in the preview, to avoid writing test images to the real Cloudinary account. Test on a device.
+- GPS auto-detect can't be tested in the web preview. Test on a device.
+- Dev-only warning `ROUTE_NAMES_CHANGED` on mode switch. It existed before this change and does not appear in production.
+- The sector and category catalog is being replaced separately from the owner's new docx. Task suggestions match loosely by name and need no change.
+- iOS and website are not changed (owner: Android only for now).
+
+## 2026-12-16 — New business sectors and categories (owner document "sectors and categories 3")
+- DONE: `infrastructure/database/sectors.json`: 20 sectors with short names for the Home tiles and 238 categories exactly as in the document (overlapping sectors kept as written).
+- DONE: `infrastructure/database/sectors-legacy.json`: each of the 455 old catalog services (and 45 old seed slugs) maps to its closest new category. Old service names and keywords become search words on the new category, plus everyday words like doctor, nurse, CA, maid, packers and vet.
+- DONE: `services/api/src/scripts/import-sectors.ts`: idempotent import that moves professionals, offerings, jobs and live requests, then hides the old categories (`isActive=false`, never deleted).
+- Local demo DB: 20 sectors and 238 categories active, 510 old entries hidden, all 32 demo professionals on active categories, a second run changes nothing.
+- Verified: the API tests pass (35/35). The Home grid and sector pages show the new catalog in the mobile-web preview. Everyday words resolve to the right category (checked with `directCategory`).
+- PENDING (needs owner OK): run the import on production after the API deploy:
+  `pnpm --filter @help/api exec tsx --env-file-if-exists=.env src/scripts/import-sectors.ts --dry`, then without `--dry`.
+- Known issues:
+  - The test DB still uses the old seed catalog (tests only need a category).
+  - `seed.ts` still creates the old seed groups. Run `import-sectors.ts` after any reseed.
+  - The website reads categories from the API, so it shows the new sectors automatically, but icons not in its icon map fall back to a default (website not touched, per owner).
+
+## 2026-12-16 — Live rollout
+- DONE (live DB, owner approved): new sectors imported. 20 sectors and 238 categories are active, 511 old ones are hidden, and all 44 live professionals are on active categories. "Mechanic" and "Teacher" were corrected by hand.
+- DONE (live DB): migrations `20261205090000_apple_sign_in` and `20261216090000_provider_registration_details` applied.
+- DONE: screen pass in the mobile-web preview (customer tabs, search, sector, profile, PIN, sign-in, professional tabs, chat, edit sections).
+- FIXED: dashboard completeness showed 1% instead of 100%.
+- FIXED: two "Notifications" rows on Profile; one is now "Notification settings".
+- FIXED: the web preview lost its sign-in on reload (it now uses localStorage on web only).
+- FIXED: registration redirected to sign-in before the session had loaded.
+- IN PROGRESS: EAS production build 07c632de (version code bumped automatically). Submit to Play only after the API is deployed (push to main, then Render).
+- Note: the build archive is 274 MB. Add an `.easignore` (marketing.zip, .gemini, apps/web, apps/ios) to speed up uploads.

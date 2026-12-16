@@ -4,11 +4,12 @@ import { colors, font } from '@/lib/theme';
 
 type Variant = 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption' | 'micro' | 'overline';
 type Weight = 400 | 500 | 600 | 700 | 800;
-const family: Record<Weight, string> = { 400: 'Inter_400Regular', 500: 'Inter_500Medium', 600: 'Inter_600SemiBold', 700: 'Inter_700Bold', 800: 'Inter_800ExtraBold' };
+// 2026-12: calmer type. Hierarchy comes from size and colour; 700/800 render one step lighter app-wide.
+const family: Record<Weight, string> = { 400: 'Inter_400Regular', 500: 'Inter_500Medium', 600: 'Inter_600SemiBold', 700: 'Inter_600SemiBold', 800: 'Inter_700Bold' };
 
 const base: Record<Variant, TextStyle> = {
-  display: { fontFamily: family[800], fontSize: font.display.size, lineHeight: font.display.lineHeight, letterSpacing: font.display.letterSpacing, color: colors.text },
-  title: { fontFamily: family[800], fontSize: font.title.size, lineHeight: font.title.lineHeight, letterSpacing: font.title.letterSpacing, color: colors.text },
+  display: { fontFamily: family[600], fontSize: font.display.size, lineHeight: font.display.lineHeight, letterSpacing: font.display.letterSpacing, color: colors.text },
+  title: { fontFamily: family[600], fontSize: font.title.size, lineHeight: font.title.lineHeight, letterSpacing: font.title.letterSpacing, color: colors.text },
   heading: { fontFamily: family[700], fontSize: font.heading.size, lineHeight: font.heading.lineHeight, color: colors.text },
   body: { fontFamily: family[400], fontSize: font.body.size, lineHeight: font.body.lineHeight, color: colors.text },
   label: { fontFamily: family[600], fontSize: font.label.size, lineHeight: font.label.lineHeight, color: colors.text },

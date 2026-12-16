@@ -1,68 +1,86 @@
-import React, { useCallback } from 'react';
-import { setStatusBarStyle } from 'expo-status-bar';
+import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { CalendarClock, MessageCircle, TrendingUp, Wallet } from 'lucide-react-native';
-import { Button, T } from '@/components/ui';
+import { useRouter } from 'expo-router';
+import { Button, RoundPhoto, T } from '@/components/ui';
+import { NearbyPeople } from '@/components/NearbyPeople';
 import { useSession } from '@/lib/session';
-import { colors, shadowSm, tilePalette } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 
-const BENEFITS = [
-  { icon: TrendingUp, title: 'Get discovered', body: 'Show up when people nearby search for what you do.' },
-  { icon: MessageCircle, title: 'Chats, not cold calls', body: 'Customers message you in the app. Share your number only if you want.' },
-  { icon: CalendarClock, title: 'You set the pace', body: 'Mark yourself available, busy or away, and change it anytime.' },
-  { icon: Wallet, title: 'Keep what you earn', body: 'No commission on your work. One simple membership.' },
+const FACTS = [
+  ['Found by people nearby', 'You show up when someone near you searches your name or your work.'],
+  ['Messages, not cold calls', 'People write to you in the app. Share your number only if you want.'],
+  ['Your pace', 'Mark yourself available, busy or away, and change it anytime.'],
+  ['No commission', 'Whatever you earn from the work is yours.'],
 ] as const;
-const STEPS = ['You', 'Location', 'Prices', 'Go live'];
+const STEPS = ['Basic info', 'Your work', 'Photo and about you', 'Location and hours', 'Prices', 'Go live'];
+
+/** The identity card a person gets on help, previewed with their own name. This is the screen's one rich moment. */
+/** Preview of the person's own row, drawn exactly like people appear in Discover. */
+function CardPreview({ name }: { name: string }) {
+  return (
+    <View style={{ marginHorizontal: 20, borderRadius: 16, backgroundColor: colors.surfaceMuted, padding: 16 }}>
+      <View style={{ backgroundColor: colors.white, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: colors.border }} pointerEvents="none">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
+          <RoundPhoto p={{ displayName: name, avatarUrl: null, availableNow: true }} size={58} />
+          <View style={{ flex: 1, gap: 1 }}>
+            <T weight={600} numberOfLines={1} style={{ fontSize: 15, lineHeight: 20 }}>{name}</T>
+            <T numberOfLines={1} color={colors.textSubtle} style={{ fontSize: 14, lineHeight: 18 }}>Your work since {new Date().getFullYear() - 6}</T>
+            <T v="caption" numberOfLines={1}>New · 2 km</T>
+          </View>
+          <View style={{ height: 34, paddingHorizontal: 14, borderRadius: 10, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' }}>
+            <T weight={600} color={colors.white} style={{ fontSize: 14, lineHeight: 18 }}>Message</T>
+          </View>
+        </View>
+      </View>
+      <T v="caption" align="center" style={{ marginTop: 10 }}>How people near you will see you</T>
+    </View>
+  );
+}
 
 export default function Register() {
   const router = useRouter();
   const { me, switchMode } = useSession();
   const isPro = !!me?.hasProviderProfile;
-  useFocusEffect(useCallback(() => { setStatusBarStyle('light'); return () => setStatusBarStyle('dark'); }, []));
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <View style={{ backgroundColor: colors.navy, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
-          <SafeAreaView edges={['top']} style={{ padding: 22, paddingTop: 18, gap: 10 }}>
-            <View style={{ alignSelf: 'flex-start', backgroundColor: colors.accent, paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: 'center' }}>
-              <T v="micro" weight={800} color={colors.accentInk}>FOR PROFESSIONALS</T>
-            </View>
-            <T v="display" color="#fff" style={{ fontSize: 30, lineHeight: 36 }}>Grow your work on help</T>
-            <T color="#C9D3E6">Join the local pros customers already trust. Free to list, live in 4 short steps.</T>
-            <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-              {STEPS.map((s, i) => (
-                <View key={s} style={{ flex: 1, gap: 6 }}>
-                  <View style={{ height: 4, borderRadius: 2, backgroundColor: i === 0 ? colors.accent : 'rgba(255,255,255,0.25)' }} />
-                  <T v="micro" color="#C9D3E6" numberOfLines={1}>{s}</T>
-                </View>
-              ))}
-            </View>
-          </SafeAreaView>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.white }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 40, gap: 28, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 8 }}>
+          <T v="display" style={{ fontSize: 28, lineHeight: 34 }}>Show people the work you do</T>
+          <T color={colors.textSubtle} style={{ fontSize: 16, lineHeight: 23 }}>A free page with your name, your work and how long you have done it. People nearby find you and message you.</T>
         </View>
 
-        <View style={{ padding: 16, gap: 12 }}>
-          {BENEFITS.map((b, i) => {
-            const t = tilePalette[i % tilePalette.length]!;
-            return (
-              <View key={b.title} style={[{ flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.white, borderRadius: 20, padding: 16 }, shadowSm]}>
-                <View style={{ width: 50, height: 50, borderRadius: 16, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}><b.icon size={24} color={t.fg} /></View>
-                <View style={{ flex: 1, gap: 2 }}><T v="heading">{b.title}</T><T v="caption">{b.body}</T></View>
-              </View>
-            );
-          })}
-          <View style={{ gap: 8, marginTop: 8 }}>
-            {isPro ? (
-              <Button size="lg" title="Go to your professional area" onPress={() => void switchMode('provider')} />
-            ) : (
-              <Button size="lg" title="Register as a professional" onPress={() => router.push('/onboarding')} />
-            )}
-            <T v="caption" align="center">About 5 minutes · free to list · you are in control</T>
-          </View>
+        <CardPreview name={me?.name?.trim() || 'Your name'} />
+
+        <View style={{ paddingHorizontal: 20, gap: 12 }}>
+          {isPro
+            ? <Button size="lg" title="Go to your professional area" onPress={() => void switchMode('provider')} />
+            : <Button size="lg" title="Create your page" onPress={() => router.push('/onboarding')} />}
+          <T v="caption" align="center">About 5 minutes · free to list</T>
         </View>
+
+        <View style={{ paddingHorizontal: 20 }}>
+          <T v="heading" style={{ fontSize: 19, lineHeight: 24, marginBottom: 4 }}>Six short steps</T>
+          {STEPS.map((s, i) => (
+            <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48, borderBottomWidth: i < STEPS.length - 1 ? 1 : 0, borderBottomColor: colors.divider }}>
+              <T weight={600} color={colors.brand} style={{ width: 20, fontVariant: ['tabular-nums'] }}>{i + 1}</T>
+              <T>{s}</T>
+            </View>
+          ))}
+        </View>
+
+        <View style={{ paddingHorizontal: 20, gap: 20 }}>
+          {FACTS.map(([title, body]) => (
+            <View key={title} style={{ gap: 4 }}>
+              <T v="heading">{title}</T>
+              <T color={colors.textSubtle}>{body}</T>
+            </View>
+          ))}
+        </View>
+
+        <NearbyPeople title="Already on help near you" />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

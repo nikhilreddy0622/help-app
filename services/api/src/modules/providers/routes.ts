@@ -46,6 +46,9 @@ me.post('/', ah(async (req, res) => {
       experienceYears: b.experienceYears,
       languages: b.languages,
       qualifications: b.qualifications,
+      gender: b.gender, currentlyWorking: b.currentlyWorking, qualificationLevel: b.qualificationLevel,
+      licenceStatus: b.licenceStatus, licenceNumber: b.licenceNumber, workSetup: b.workSetup, serviceDelivery: b.serviceDelivery,
+      ...(b.serviceDelivery ? { serviceMode: b.serviceDelivery === 'ONLINE' ? 'REMOTE' as const : 'ONSITE' as const } : {}),
       mobileVerified: user.phoneVerified,
     },
   });
@@ -58,7 +61,7 @@ me.patch('/', ah(async (req, res) => {
   const b = parse(ProviderBasicsSchema.partial(), req.body);
   const p = await requireOwnProvider(req.user!.id);
   if (b.primaryCategoryId) await assertCategory(b.primaryCategoryId);
-  await prisma.providerProfile.update({ where: { id: p.id }, data: b });
+  await prisma.providerProfile.update({ where: { id: p.id }, data: { ...b, ...(b.serviceDelivery ? { serviceMode: b.serviceDelivery === 'ONLINE' ? 'REMOTE' as const : 'ONSITE' as const } : {}) } });
   if (b.avatarUrl) await prisma.user.update({ where: { id: req.user!.id }, data: { avatarUrl: b.avatarUrl } });
   await ensureSlug(p.id);
   await recompute(p.id);

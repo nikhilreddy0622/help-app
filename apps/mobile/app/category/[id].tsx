@@ -55,7 +55,7 @@ export default function CategoryScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingTop: 10 }}>
             <View style={{ flex: 1, gap: 4 }}>
               <T v="display" style={{ fontSize: 26, lineHeight: 31 }}>{group?.name ?? 'Services'}</T>
-              <T weight={600} color={tone.fg}>{all.length} services{group?.providerCount ? ` · ${group.providerCount} pros near you` : ''}</T>
+              <T weight={600} color={tone.fg}>{all.length} {all.length === 1 ? 'kind of work' : 'kinds of work'}{group?.providerCount ? ` · ${group.providerCount} ${group.providerCount === 1 ? 'person' : 'people'} near you` : ''}</T>
             </View>
             <View style={{ width: 76, height: 76, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center' }}>
               <CatIcon name={group?.icon} size={38} color={tone.fg} />

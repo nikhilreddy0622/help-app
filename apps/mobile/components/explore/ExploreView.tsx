@@ -3,31 +3,32 @@ import { FlatList, Pressable, RefreshControl, ScrollView, TextInput, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import Map from '@/components/Map';
 import { ChevronLeft, SearchX, Search, SlidersHorizontal, X } from 'lucide-react-native';
 import type { DiscoverySearchInput } from '@help/validation';
-import { Button, Card, Chip, EmptyState, ErrorState, Input, ListSkeleton, ProviderCard, Segmented, Sheet, T } from '@/components/ui';
+import { matchCategories } from '@help/domain';
+import { Button, Chip, EmptyState, ErrorState, Input, ListSkeleton, ProviderCard, Sheet, T } from '@/components/ui';
 import { CountDot } from '@/components/Screen';
+import { formatINR } from '@/lib/format';
 import { api } from '@/lib/api';
 import { useLocation } from '@/lib/location';
 import { useCompare } from '@/lib/compare';
 import { CompareBar } from '@/components/CompareBar';
 import { useSession } from '@/lib/session';
-import { useSaved } from '@/lib/hooks';
-import { colors, shadowSm } from '@/lib/theme';
-import { formatINR } from '@/lib/format';
+import { useCategories, useSaved } from '@/lib/hooks';
+import { colors, shadowMd } from '@/lib/theme';
 
 interface Filters {
   radiusKm: number; minRating?: number; minExperience?: number; maxPriceRupees?: number;
   availableNow: boolean; verifiedOnly: boolean; language?: string; serviceMode?: 'ONSITE' | 'REMOTE';
   sort: 'relevance' | 'distance' | 'rating' | 'price';
 }
-const DEFAULTS: Filters = { radiusKm: 10, availableNow: false, verifiedOnly: false, sort: 'relevance' };
 const LANGS = ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Marathi', 'Bengali'];
 
 function count(f: Filters): number {
   return [f.radiusKm !== 10, f.minRating, f.minExperience, f.maxPriceRupees, f.availableNow, f.verifiedOnly, f.language, f.serviceMode, f.sort !== 'relevance'].filter(Boolean).length;
 }
+const DEFAULTS: Filters = { radiusKm: 10, availableNow: false, verifiedOnly: false, sort: 'relevance' };
+
 
 /** Search + filters + list/map. In the Explore tab, or standalone as category results (with a back button). */
 export default function Explore({ standalone }: { standalone?: boolean }) {
@@ -41,10 +42,13 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
   const [filters, setFilters] = useState<Filters>({ ...DEFAULTS, availableNow: params.availableNow === '1', sort: (['distance', 'rating', 'price'] as const).find((k) => k === params.sort) ?? 'relevance' });
   const [categoryId, setCategoryId] = useState<string | undefined>(params.categoryId);
   const [categoryName, setCategoryName] = useState<string | undefined>(params.categoryName);
+  const [sheet, setSheet] = useState(false);
   const { signedIn } = useSession();
   const recent = useQuery({ queryKey: ['recent-searches'], queryFn: () => api.users.recentSearches(), enabled: signedIn });
-  const [view, setView] = useState<'list' | 'map'>('list');
-  const [sheet, setSheet] = useState(false);
+  const cats = useCategories();
+  // Typed words that name a service become one-tap suggestions ("plumb" -> Plumber).
+  const suggestions = useMemo(() => (categoryId ? [] : matchCategories(cats.data ?? [], text, 4).filter((m) => m.item.parentId)), [cats.data, text, categoryId]);
+  const pickCategory = (id: string, name: string) => { setCategoryId(id); setCategoryName(name); setText(''); setQuery(''); };
 
   React.useEffect(() => { const t = setTimeout(() => setQuery(text.trim()), 350); return () => clearTimeout(t); }, [text]);
 
@@ -66,20 +70,8 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
     getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
   });
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
-  const more = !!q.hasNextPage;
   const n = count(filters);
-  const set = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }));
 
-  const chips = (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-      {categoryId ? <Chip selected label={categoryName ?? 'Category'} icon={<X size={14} color={colors.teal800} />} onPress={() => { setCategoryId(undefined); setCategoryName(undefined); }} /> : null}
-      <Chip selected={filters.radiusKm !== 10} label={`Within ${filters.radiusKm} km`} onPress={() => setSheet(true)} />
-      <Chip selected={filters.availableNow} label="Available now" onPress={() => set({ availableNow: !filters.availableNow })} />
-      <Chip selected={filters.minRating === 4} label={'4★ & up'} onPress={() => set({ minRating: filters.minRating === 4 ? undefined : 4 })} />
-      <Chip selected={filters.verifiedOnly} label="Verified" onPress={() => set({ verifiedOnly: !filters.verifiedOnly })} />
-      <Chip selected={!!filters.maxPriceRupees} label="Price" onPress={() => setSheet(true)} />
-    </ScrollView>
-  );
 
   const renderItem = useCallback(({ item }: { item: (typeof items)[number] }) => (
     <ProviderCard p={item} onPress={() => router.push(`/provider/${item.slug}`)} saved={saved.isSaved(item.id)} onToggleSave={() => saved.toggle(item.id)} compared={cmp.has(item.id)} onToggleCompare={() => cmp.toggle(item)} />
@@ -87,79 +79,51 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={standalone ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}>
-      <View style={[{ backgroundColor: colors.white, paddingTop: 8, paddingBottom: 12, gap: 12, borderBottomLeftRadius: 20, borderBottomRightRadius: 20, zIndex: 2 }, shadowSm]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: standalone ? 6 : 16 }}>
-          {standalone ? <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={26} color={colors.text} /></Pressable> : null}
-          <T v="title" numberOfLines={1} style={{ flex: 1, fontSize: 22 }}>{standalone ? (categoryName ?? (filters.sort === 'rating' ? 'Top rated near you' : 'Professionals')) : 'Explore'}</T>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 8 }}>
-          <View style={{ width: 8 }} />
-          <View style={{ flex: 1, height: 48, borderRadius: 14, backgroundColor: colors.surfaceMuted, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }}>
-            <Search size={19} color={colors.brand} strokeWidth={2.5} />
+      {/* Same top bar as Home: one round search box and the area. No filters: this is about people, not a service catalogue. */}
+      <View style={{ backgroundColor: colors.white, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.divider, zIndex: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {standalone ? <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} style={{ width: 40, height: 40, marginLeft: -8, alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={26} color={colors.text} /></Pressable> : null}
+          <View style={[{ flex: 1, height: 58, borderRadius: 29, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, borderWidth: 1, borderColor: colors.border }, shadowMd]}>
+            <View style={{ flexShrink: 0 }}><Search size={20} color={colors.text} strokeWidth={2.5} /></View>
             <TextInput
-              value={text} onChangeText={setText} placeholder={categoryName ? `Search in ${categoryName}` : 'Search services or names'} placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel="Search"
-              style={{ flex: 1, height: 48, fontFamily: 'Inter_500Medium', fontSize: 15, color: colors.text }}
+              value={text} onChangeText={setText} placeholder={categoryName ? `Search in ${categoryName}` : 'Search people or their work'} placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel="Search"
+              style={{ flex: 1, minWidth: 0, height: 56, fontFamily: 'Inter_500Medium', fontSize: 15, color: colors.text }}
             />
+            {text ? <Pressable onPress={() => setText('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search"><X size={18} color={colors.textMuted} /></Pressable> : null}
           </View>
-          <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`All filters${n ? `, ${n} applied` : ''}`} style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: n ? colors.tealTint : colors.surfaceMuted, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
+          <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`Filters${n ? `, ${n} applied` : ''}`}
+            style={({ pressed }) => [{ width: 58, height: 58, borderRadius: 29, borderWidth: 1, borderColor: n ? colors.brand : colors.border, backgroundColor: pressed ? colors.surfaceMuted : n ? colors.tealTint : colors.white, alignItems: 'center', justifyContent: 'center' }, shadowMd]}>
             <SlidersHorizontal size={20} color={n ? colors.brand : colors.text} />
             {n ? <CountDot n={n} /> : null}
           </Pressable>
         </View>
-        {chips}
-        {!text && recent.data?.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
+        {categoryId ? (
+          <View style={{ flexDirection: 'row' }}>
+            <Chip selected label={categoryName ?? 'Category'} icon={<X size={14} color={colors.teal800} />} onPress={() => (standalone ? router.back() : (setCategoryId(undefined), setCategoryName(undefined)))} />
+          </View>
+        ) : null}
+        {suggestions.length ? (
+          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+            {suggestions.map(({ item }) => <Chip key={item.id} label={item.name} icon={<Search size={13} color={colors.text} />} onPress={() => pickCategory(item.id, item.name)} />)}
+          </ScrollView>
+        ) : !text && recent.data?.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
             <T v="caption">Recent</T>
             {recent.data.slice(0, 6).map((r) => <Chip key={r.id} label={r.query} onPress={() => { setText(r.query); setQuery(r.query); }} />)}
           </ScrollView>
         ) : null}
       </View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingBottom: 8 }}>
-        <T v="caption" style={{ flex: 1 }}>
-          {!q.data ? (q.isError ? "Couldn't load results" : 'Searching…') : <><T v="caption" weight={600} color={colors.text}>{items.length}{more ? '+' : ''} professional{items.length === 1 ? '' : 's'}</T> {'·'} {filters.sort === 'relevance' ? 'best match' : filters.sort}</>}
-        </T>
-        <View style={{ width: 140 }}>
-          <Segmented compact value={view} onChange={setView} options={[{ key: 'list', label: 'List' }, { key: 'map', label: 'Map' }]} />
-        </View>
-      </View>
-
-      {view === 'list' ? (
-        !q.data ? (q.isError ? <ErrorState what="results" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton />) : (
+      {!q.data ? (q.isError ? <ErrorState what="results" error={q.error} onRetry={() => q.refetch()} /> : <ListSkeleton />) : (
           <FlatList
             data={items} keyExtractor={(p) => p.id} renderItem={renderItem}
-            contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 12, flexGrow: 1, width: '100%', maxWidth: 720, alignSelf: 'center' }}
+            contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 4, flexGrow: 1, width: '100%', maxWidth: 720, alignSelf: 'center' }}
             refreshControl={<RefreshControl refreshing={q.isRefetching && !q.isFetchingNextPage} onRefresh={async () => { await q.refetch(); }} tintColor={colors.teal700} />}
             onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }} onEndReachedThreshold={0.5}
             ListFooterComponent={q.isFetchingNextPage ? <ListSkeleton count={1} /> : undefined}
-            ListEmptyComponent={<EmptyState icon={<SearchX size={28} color={colors.textMuted} />} title="No professionals found" body="Try a wider distance, remove a filter, or search a different service." actionLabel={n ? 'Clear filters' : undefined} onAction={() => setFilters(DEFAULTS)} />}
+            ListEmptyComponent={<EmptyState icon={<SearchX size={28} color={colors.textMuted} />} title="No professionals found" body="Try another name or kind of work, or fewer filters." actionLabel={n ? 'Clear filters' : undefined} onAction={() => setFilters(DEFAULTS)} />}
           />
-        )
-      ) : (
-        <View style={{ flex: 1 }}>
-          {/* Pins use the ~1 km approximate area; exact locations stay private. */}
-          <Map
-            style={{ flex: 1 }}
-            center={{ lat: loc.coords.lat, lng: loc.coords.lng }}
-            radiusKm={filters.radiusKm}
-            zoom={12}
-            fitPins
-            pins={items.filter((p) => p.area).map((p) => ({ ...p.area!, id: p.slug, title: p.displayName, subtitle: [p.categoryName, p.distanceKm != null ? `${p.distanceKm} km away` : null].filter(Boolean).join(' · ') }))}
-            onOpen={(slug) => router.push(`/provider/${slug}`)}
-          />
-          {!q.data ? null : items.length === 0 ? (
-            <View style={{ position: 'absolute', bottom: 16, left: 16, right: 16 }}>
-              <Card><T color={colors.textMuted}>No professionals in this area. Try a wider distance.</T></Card>
-            </View>
-          ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ position: 'absolute', bottom: 12, left: 0, right: 0 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }} snapToInterval={290} decelerationRate="fast">
-              {items.slice(0, 20).map((p) => (
-                <View key={p.id} style={{ width: 280 }}><ProviderCard p={p} onPress={() => router.push(`/provider/${p.slug}`)} /></View>
-              ))}
-            </ScrollView>
-          )}
-        </View>
-      )}
+        )}
 
       <CompareBar />
       <FilterSheet visible={sheet} onClose={() => setSheet(false)} value={filters} onApply={(f) => { setFilters(f); setSheet(false); }} />
@@ -200,7 +164,6 @@ function FilterSheet({ visible, onClose, value, onApply }: { visible: boolean; o
         <T v="overline">Availability and trust</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip label="Available now" selected={f.availableNow} onPress={() => set({ availableNow: !f.availableNow })} />
-        <Chip label="Verified only" selected={f.verifiedOnly} onPress={() => set({ verifiedOnly: !f.verifiedOnly })} />
         </View>
       </View>
       <Opt label="Language" value={f.language} onChange={(k) => set({ language: k })} options={[{ key: undefined, label: 'Any' }, ...LANGS.map((l) => ({ key: l as string | undefined, label: l }))]} />

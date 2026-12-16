@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, View } from 'react-native';
+import { Alert, BackHandler, Platform, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Screen } from '@/components/Screen';
@@ -7,21 +7,25 @@ import { BrandLoader } from '@/components/Logo';
 import { Button, ErrorState, Stepper, T } from '@/components/ui';
 import { Ctx, EMPTY_DRAFT, type Draft } from '@/components/onboarding/ctx';
 import { StepAbout, StepWhere, StepYou } from '@/components/onboarding/setup';
+import { RegisterIntro, StepBasic, StepDetails, StepPlace, StepProfile } from '@/components/onboarding/register';
 import { StepAvailability, StepPlan, StepPortfolio, StepPricing, StepVerification } from '@/components/onboarding/steps2';
 import { api, kv, setKv } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
 
-/** First-time setup is four short steps. Everything else (intro, hours, photos, verification) is edited later from the profile. */
+/** Professional registration (owner PDF, 2026-12-16). Verification is left out for now. */
 const SETUP = [
-  { key: 'you', title: 'About you', hint: 'Who you are and what you do' },
-  { key: 'where', title: 'Where and when', hint: 'So nearby customers can find you' },
-  { key: 'services', title: 'Services and prices', hint: 'What you offer and from how much' },
-  { key: 'plan', title: 'Go live', hint: 'Check your profile and choose a plan' },
+  { key: 'basic', title: 'Basic info', hint: 'Who you are and what you do' },
+  { key: 'details', title: 'Your work', hint: 'Services, qualification and how you work' },
+  { key: 'profile', title: 'Profile', hint: 'Photo, languages and a few lines about you' },
+  { key: 'place', title: 'Location and hours', hint: 'Where you serve and when you are available' },
+  { key: 'services', title: 'Prices', hint: 'What you charge for your main services' },
+  { key: 'plan', title: 'Go live', hint: 'Choose a plan to appear in search' },
 ] as const;
 
-export type Section = 'you' | 'where' | 'services' | 'plan' | 'about' | 'hours' | 'portfolio' | 'verification';
+export type Section = 'basic' | 'details' | 'profile' | 'place' | 'you' | 'where' | 'services' | 'plan' | 'about' | 'hours' | 'portfolio' | 'verification';
 const EDIT_TITLES: Record<Section, string> = {
+  basic: 'Basic info', details: 'Your work', profile: 'Photo and about you', place: 'Location and hours',
   you: 'Name, photo and profession', where: 'Location and radius', services: 'Services and prices', plan: 'Plan',
   about: 'Intro, skills and languages', hours: 'Working hours', portfolio: 'Work photos', verification: 'Verification',
 };
@@ -31,9 +35,11 @@ export default function Onboarding() {
   const isEdit = edit === '1';
   const router = useRouter();
   const qc = useQueryClient();
-  const { me, refreshMe, switchMode, requireAuth } = useSession();
+  const { ready, me, refreshMe, switchMode, requireAuth } = useSession();
   const startIdx = Math.max(0, SETUP.findIndex((x) => x.key === s0));
   const [step, setStep] = useState(isEdit ? 0 : startIdx);
+  // New professionals see the intro first; anyone resuming goes straight to their step.
+  const [intro, setIntro] = useState(!isEdit && !s0);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [hydrated, setHydrated] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -41,7 +47,7 @@ export default function Onboarding() {
   const register = useCallback((fn: (() => Promise<boolean>) | null) => { save.current = fn; }, []);
   const mine = useQuery({ queryKey: ['my-provider'], queryFn: () => api.providers.mine(), enabled: !!me });
 
-  useEffect(() => { if (!me) requireAuth(); }, [me, requireAuth]);
+  useEffect(() => { if (ready && !me) requireAuth(); }, [ready, me, requireAuth]);
 
   // Hydrate from the server profile, else from the locally saved draft.
   useEffect(() => {
@@ -49,7 +55,10 @@ export default function Onboarding() {
     (async () => {
       const p = mine.data;
       if (p) {
-        setDraft({ displayName: p.displayName, headline: p.headline ?? '', avatarUrl: p.avatarUrl ?? undefined, primaryCategoryId: p.primaryCategoryId ?? undefined, experienceYears: p.experienceYears, bio: p.bio ?? '', qualifications: p.qualifications, languages: p.languages, skills: p.skills });
+        setDraft({ displayName: p.displayName, headline: p.headline ?? '', avatarUrl: p.avatarUrl ?? undefined, primaryCategoryId: p.primaryCategoryId ?? undefined, experienceYears: p.experienceYears, bio: p.bio ?? '', qualifications: p.qualifications, languages: p.languages, skills: p.skills,
+          gender: (p.details?.gender ?? undefined) as Draft['gender'], currentlyWorking: p.details?.currentlyWorking ?? undefined, qualificationLevel: p.details?.qualificationLevel ?? undefined,
+          licenceStatus: p.details?.licenceStatus ?? undefined, licenceNumber: p.details?.licenceNumber ?? '', workSetup: p.details?.workSetup ?? undefined,
+          serviceDelivery: (p.details?.serviceDelivery ?? (p.serviceMode === 'REMOTE' ? 'ONLINE' : undefined)) as Draft['serviceDelivery'] });
       } else {
         const raw = await kv('help.onboardDraft');
         if (raw) { try { setDraft({ ...EMPTY_DRAFT, ...(JSON.parse(raw) as Draft) }); } catch { /* ignore */ } }
@@ -66,10 +75,11 @@ export default function Onboarding() {
   const exit = useCallback(() => Alert.alert('Leave setup?', 'Your progress is saved. Continue any time from your profile.', [{ text: 'Stay', style: 'cancel' }, { text: 'Leave', onPress: () => router.back() }]), [router]);
   const back = useCallback(() => {
     if (isEdit) return false;
+    if (intro) { router.back(); return true; }
     if (step > 0) setStep(step - 1); else exit();
     return true;
-  }, [step, isEdit, exit]);
-  useEffect(() => { const sub = BackHandler.addEventListener('hardwareBackPress', back); return () => sub.remove(); }, [back]);
+  }, [step, isEdit, exit, intro, router]);
+  useEffect(() => { if (Platform.OS === 'web') return; const sub = BackHandler.addEventListener('hardwareBackPress', back); return () => sub.remove(); }, [back]);
 
   const finish = async () => { await setKv('help.onboardDraft', null); await refreshMe(); await switchMode('provider'); };
 
@@ -89,9 +99,19 @@ export default function Onboarding() {
 
   const section: Section = isEdit ? (s0 ?? 'you') : SETUP[step]!.key;
   const body = {
+    basic: <StepBasic />, details: <StepDetails />, profile: <StepProfile />, place: <StepPlace />,
     you: <StepYou />, where: <StepWhere />, services: <StepPricing />, plan: <StepPlan onDone={finish} onLater={finish} />,
     about: <StepAbout />, hours: <StepAvailability />, portfolio: <StepPortfolio />, verification: <StepVerification />,
   }[section];
+  if (intro && !isEdit && step === 0 && !mine.data) {
+    return (
+      <Ctx.Provider value={{ provider: null, draft, patchDraft, refresh, register, go: setStep }}>
+        <Screen title="Become a professional" onBack={() => router.back()} contentStyle={{ padding: 20, paddingBottom: 40 }}>
+          <RegisterIntro onStart={() => setIntro(false)} />
+        </Screen>
+      </Ctx.Provider>
+    );
+  }
   const noFooter = section === 'plan' || ((section === 'portfolio' || section === 'verification') && isEdit);
   return (
     <Ctx.Provider value={{ provider: mine.data ?? null, draft, patchDraft, refresh, register, go: setStep }}>

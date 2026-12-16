@@ -1,9 +1,11 @@
 import { OAuth2Client } from 'google-auth-library';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 import type { Me } from '@help/types';
-import { googleClientIds } from '../../config/env';
+import { appleClientIds, googleClientIds } from '../../config/env';
 import { prisma } from '../../lib/core';
 import { AppError, conflict, notFound, unauthorized, unavailable } from '../../lib/http';
 import { queueEmail } from '../../integrations/email';
+import { appleRefreshTokenFor } from '../../integrations/apple';
 
 const google = new OAuth2Client();
 
@@ -19,6 +21,53 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleProfil
   } catch {
     throw unauthorized('Google sign-in could not be verified');
   }
+}
+
+export interface AppleProfile { sub: string; email: string | null; emailVerified: boolean }
+const appleKeys = createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys'), { cooldownDuration: 60_000, cacheMaxAge: 6 * 3600_000 });
+
+/** Verifies a Sign in with Apple identity token (RS256, issuer Apple, audience = our bundle id). */
+export async function verifyAppleIdentityToken(identityToken: string): Promise<AppleProfile> {
+  if (!appleClientIds.length) throw unavailable('Apple sign-in');
+  try {
+    const { payload } = await jwtVerify(identityToken, appleKeys, { issuer: 'https://appleid.apple.com', audience: appleClientIds, algorithms: ['RS256'] });
+    if (!payload.sub) throw new Error('no sub');
+    const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : null;
+    const verified = payload.email_verified === true || payload.email_verified === 'true';
+    return { sub: payload.sub, email, emailVerified: !!email && verified };
+  } catch {
+    throw unauthorized('Apple sign-in could not be verified');
+  }
+}
+
+/** Same linking rules as Google: only a verified email that matches a verified account is linked. */
+export async function upsertAppleUser(a: AppleProfile, name?: string, authorizationCode?: string): Promise<string> {
+  const refresh = await appleRefreshTokenFor(authorizationCode);
+  const identity = await prisma.authIdentity.findUnique({ where: { provider_providerUserId: { provider: 'APPLE', providerUserId: a.sub } } });
+  if (identity) {
+    if (refresh) await prisma.authIdentity.update({ where: { id: identity.id }, data: { appleRefreshToken: refresh } });
+    if (name) await prisma.user.updateMany({ where: { id: identity.userId, name: null }, data: { name } });
+    return identity.userId;
+  }
+  if (a.email && a.emailVerified) {
+    const existing = await prisma.user.findUnique({ where: { email: a.email } });
+    if (existing) {
+      if (!existing.emailVerified) throw conflict('An account with this email exists. Sign in with email first, then you can use Apple next time.', 'LINK_REQUIRED');
+      await prisma.authIdentity.create({ data: { userId: existing.id, provider: 'APPLE', providerUserId: a.sub, email: a.email, appleRefreshToken: refresh } });
+      if (name && !existing.name) await prisma.user.update({ where: { id: existing.id }, data: { name } });
+      return existing.id;
+    }
+  }
+  const user = await prisma.user.create({
+    data: {
+      name: name || null,
+      email: a.emailVerified ? a.email : null,
+      emailVerified: a.emailVerified,
+      identities: { create: { provider: 'APPLE', providerUserId: a.sub, email: a.email, appleRefreshToken: refresh } },
+    },
+  });
+  await sendWelcome(user.id, user.email, user.name);
+  return user.id;
 }
 
 /**
@@ -108,7 +157,7 @@ export async function getMe(userId: string): Promise<Me> {
     hasProviderProfile: !!u.provider,
     providerId: u.provider?.id ?? null,
     emailVerified: u.emailVerified,
-    linked: { google: u.identities.some((i) => i.provider === 'GOOGLE'), phone: u.identities.some((i) => i.provider === 'PHONE'), email: u.identities.some((i) => i.provider === 'EMAIL') },
+    linked: { google: u.identities.some((i) => i.provider === 'GOOGLE'), phone: u.identities.some((i) => i.provider === 'PHONE'), email: u.identities.some((i) => i.provider === 'EMAIL'), apple: u.identities.some((i) => i.provider === 'APPLE') },
   };
 }
 

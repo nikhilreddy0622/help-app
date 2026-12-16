@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import {
   EmailOtpRequestSchema,
   EmailOtpVerifySchema,
+  AppleLoginSchema,
   GoogleLoginSchema,
   LinkEmailSchema,
   LinkGoogleSchema,
@@ -16,7 +17,7 @@ import { prisma } from '../../lib/core';
 import { ah, notFound, ok, parse } from '../../lib/http';
 import { requireUser } from '../../middleware/auth';
 import { requestOtp, verifyOtp } from './otp';
-import { getMe, linkEmail, linkGoogle, linkPhone, upsertEmailUser, upsertGoogleUser, upsertPhoneUser, verifyGoogleIdToken } from './service';
+import { getMe, linkEmail, linkGoogle, linkPhone, upsertAppleUser, upsertEmailUser, upsertGoogleUser, upsertPhoneUser, verifyAppleIdentityToken, verifyGoogleIdToken } from './service';
 import { issueSession, rotateRefresh } from './tokens';
 
 export const authRouter = Router();
@@ -66,6 +67,14 @@ authRouter.post('/google', strict, ah(async (req, res) => {
   const body = parse(GoogleLoginSchema, req.body);
   const profile = await verifyGoogleIdToken(body.idToken);
   const userId = await upsertGoogleUser(profile);
+  const tokens = await issueSession(userId, meta(req, body.platform, body.deviceName));
+  ok(res, { tokens, me: await getMe(userId) });
+}));
+
+authRouter.post('/apple', strict, ah(async (req, res) => {
+  const body = parse(AppleLoginSchema, req.body);
+  const profile = await verifyAppleIdentityToken(body.identityToken);
+  const userId = await upsertAppleUser(profile, body.name, body.authorizationCode);
   const tokens = await issueSession(userId, meta(req, body.platform, body.deviceName));
   ok(res, { tokens, me: await getMe(userId) });
 }));

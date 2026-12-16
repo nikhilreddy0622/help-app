@@ -5,13 +5,13 @@ import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BadgeCheck, ChevronLeft, Copy, Heart, MapPin, MessageCircle, MoreVertical, Phone, Share2, Star } from 'lucide-react-native';
+import { ChevronLeft, Copy, Heart, MapPin, MessageCircle, MoreVertical, Phone, Share2, Star } from 'lucide-react-native';
 import type { ProviderPublicProfile, ReviewDto, ServiceOffering } from '@help/types';
 import { Gallery } from '@/components/Gallery';
 import { CredentialsShowcase } from '@/components/credentials/CredentialsShowcase';
 import Map from '@/components/Map';
 import { PresencePill, StatusNote } from '@/components/ui/StatusPill';
-import { Button, BadgeRow, ProPhoto, Card, Chip, EmptyState, ErrorState, Input, Rating, Sheet, Skeleton, T } from '@/components/ui';
+import { Button, ProPhoto, Card, Chip, EmptyState, ErrorState, Input, Rating, Sheet, Skeleton, T } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { useSaved } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
@@ -83,7 +83,6 @@ export default function ProviderProfile() {
               <View style={{ flex: 1, gap: 6, justifyContent: 'center' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <T v="title" numberOfLines={2} style={{ flexShrink: 1, fontSize: 21, lineHeight: 26 }}>{p.displayName}</T>
-                  {p.badges.identity ? <BadgeCheck size={20} color={colors.brand} accessibilityLabel="ID verified" /> : null}
                 </View>
                 <View style={{ alignSelf: 'flex-start', backgroundColor: tone.bg, paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: 'center' }}>
                   <T v="micro" weight={700} color={tone.fg} numberOfLines={1}>{p.categoryName}</T>
@@ -103,15 +102,8 @@ export default function ProviderProfile() {
           {p.preview ? (
             <View style={{ backgroundColor: colors.accentSoft, borderRadius: 20, padding: 16, gap: 10 }}>
               <T v="heading" color={colors.accentInk}>Preview of your profile</T>
-              <T v="caption" color="#7A5A14">This is how customers will see you. You are not shown in search yet. Choose a plan to go live.</T>
+              <T v="caption" color="#8F3322">This is how customers will see you. You are not shown in search yet. Choose a plan to go live.</T>
               <Button kind="dark" size="sm" title="Choose a plan" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/onboarding?section=plan&edit=1')} />
-            </View>
-          ) : null}
-
-          {(p.badges.mobile || p.badges.identity || p.badges.qualification) ? (
-            <View style={[{ backgroundColor: colors.white, borderRadius: 20, padding: 14, gap: 10 }, shadowSm]}>
-              <T v="label" color={colors.textMuted}>Verified by help</T>
-              <BadgeRow badges={p.badges} qualificationLabel={p.qualifications[0]} />
             </View>
           ) : null}
 

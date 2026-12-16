@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, LayoutDashboard, MessageCircle, Settings, UserRound } from 'lucide-react-native';
+import { BarChart3, Home, IdCard, MessageCircle, UserRound } from 'lucide-react-native';
 import { ModeTabs } from '@/components/TabBar';
 import { useRealtime } from '@/lib/realtime';
 
@@ -10,11 +10,12 @@ export default function ProviderTabs() {
       mode="provider"
       redirect="/"
       tabs={[
-        { name: 'dashboard', title: 'Dashboard', icon: (p) => <LayoutDashboard {...p} /> },
-        { name: 'p-messages', title: 'Messages', icon: (p) => <MessageCircle {...p} />, badge: unread.byCategory.MESSAGES },
+        // Same shape as customer mode: Home first, Messages and Profile in the same places.
+        { name: 'dashboard', title: 'Home', icon: (p) => <Home {...p} /> },
         { name: 'insights', title: 'Insights', icon: (p) => <BarChart3 {...p} /> },
-        { name: 'p-profile', title: 'Profile', icon: (p) => <UserRound {...p} /> },
-        { name: 'p-settings', title: 'Settings', icon: (p) => <Settings {...p} /> },
+        { name: 'p-profile', title: 'My page', icon: (p) => <IdCard {...p} /> },
+        { name: 'p-messages', title: 'Messages', icon: (p) => <MessageCircle {...p} />, badge: unread.byCategory.MESSAGES },
+        { name: 'p-settings', title: 'Profile', icon: (p) => <UserRound {...p} /> },
       ]}
     />
   );

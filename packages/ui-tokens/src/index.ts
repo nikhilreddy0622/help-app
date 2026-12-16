@@ -1,30 +1,31 @@
 /**
- * Design tokens shared by mobile (RN) and web. Source: approved design canvas.
- * Teal/green 700 shades are used for text & filled buttons (WCAG AA); PRD
- * originals (#0D9488, #16A34A) for icons/accents only.
+ * Design tokens shared by mobile (RN) and web.
+ * 2026-12 retheme (owner request): Indian market-street character. Brick red like hand-painted shop signboards,
+ * warm paper neutrals, white surfaces with hairline borders. The `teal*` names are kept so screens restyle without
+ * code changes; they now hold brick shades. brand (#B8432E) is 5.4:1 on white, safe for text and filled buttons.
  */
 export const colors = {
-  navy: '#13233F',
-  teal: '#0E9384',
-  teal700: '#0B7A6E',
-  teal800: '#075E55',
-  tealTint: '#E7F5F2',
-  tealSoft: '#CDEDE6',
-  brand: '#0B7A6E',
-  brandDeep: '#06574F',
-  accent: '#FFC21A',
-  accentSoft: '#FFF4CC',
-  accentInk: '#5C4300',
+  navy: '#1F1B16',
+  teal: '#C9573F',
+  teal700: '#B8432E',
+  teal800: '#8F3322',
+  tealTint: '#FBEFEA',
+  tealSoft: '#F3D9CF',
+  brand: '#B8432E',
+  brandDeep: '#8F3322',
+  accent: '#F3D9CF',
+  accentSoft: '#FBEFEA',
+  accentInk: '#6E2416',
   rating: '#1A8F47',
-  bg: '#F4F5F7',
+  bg: '#FFFFFF',
   card: '#FFFFFF',
-  text: '#121722',
-  textMuted: '#6B7280',
-  textSubtle: '#3F4652',
-  border: '#E6E8EC',
-  borderStrong: '#CFD3DA',
-  divider: '#EEF0F3',
-  surfaceMuted: '#F1F3F5',
+  text: '#1F1B16',
+  textMuted: '#7B7266',
+  textSubtle: '#5E554A',
+  border: '#EAE4DA',
+  borderStrong: '#D9D1C4',
+  divider: '#F0EBE3',
+  surfaceMuted: '#F5F1EA',
   success: '#15803D',
   successBg: '#E2F6E9',
   successFg: '#14632F',
@@ -39,16 +40,14 @@ export const colors = {
   white: '#FFFFFF',
 } as const;
 
-/** Colour-coded category tiles (Blinkit/Swiggy style): soft background + matching ink. */
+/** Earthy pairs for initials avatars and small markers: soft background + matching ink. */
 export const tilePalette = [
-  { bg: '#E3F4EF', fg: '#0B6E61' },
-  { bg: '#FFF1D6', fg: '#9A5B00' },
-  { bg: '#E6EEFF', fg: '#2B4FB3' },
-  { bg: '#FDE7EC', fg: '#B0284C' },
-  { bg: '#EAF6DC', fg: '#3F7A12' },
-  { bg: '#F1E8FD', fg: '#6A3BB8' },
-  { bg: '#FFE9DF', fg: '#B5461A' },
-  { bg: '#E0F4FA', fg: '#0F6F8C' },
+  { bg: '#F3E4D7', fg: '#7A3F1D' }, // clay
+  { bg: '#F2E7CC', fg: '#6B5412' }, // turmeric
+  { bg: '#E3E8DA', fg: '#3F5328' }, // neem
+  { bg: '#E1E4EC', fg: '#38435E' }, // slate
+  { bg: '#F1DEDA', fg: '#7E2F24' }, // brick
+  { bg: '#EAE2D8', fg: '#57493A' }, // jute
 ] as const;
 export const tileColor = (key: string) => {
   let h = 0;
@@ -57,8 +56,8 @@ export const tileColor = (key: string) => {
 };
 
 export const space = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 } as const;
-/** control 12 · card 16 · sheet 24. Pills only for chips and status. */
-export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
+/** control 8-12 · card 16 · sheet 20. Pills only for chips and status. */
+export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
 export const font = {
   family: 'Inter',
   display: { size: 26, weight: '800', lineHeight: 32, letterSpacing: -0.6 },

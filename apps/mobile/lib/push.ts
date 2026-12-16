@@ -27,7 +27,7 @@ export function configureNotifications() {
       Notifications.setNotificationChannelAsync(c.id, {
         name: c.name,
         importance: c.importance,
-        lightColor: '#0F766E',
+        lightColor: '#B8432E',
         vibrationPattern: c.importance === Notifications.AndroidImportance.LOW ? undefined : [0, 200, 100, 200],
       }).catch(() => undefined);
     }

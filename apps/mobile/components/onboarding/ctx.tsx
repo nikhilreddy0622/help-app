@@ -4,8 +4,13 @@ import type { MyProvider } from '@help/api-client';
 export interface Draft {
   displayName: string; headline: string; avatarUrl?: string;
   primaryCategoryId?: string; experienceYears: number; bio: string; qualifications: string[]; languages: string[]; skills: string[];
+  /** Registration details (private). */
+  gender?: 'MALE' | 'FEMALE' | 'OTHER'; currentlyWorking?: boolean; qualificationLevel?: string; licenceStatus?: string; licenceNumber: string;
+  workSetup?: string; serviceDelivery?: 'CUSTOMER_LOCATION' | 'WORKPLACE' | 'ONLINE' | 'BOTH';
+  /** Picked "Others": primaryCategoryId is the closest sector and the headline says what they do. */
+  otherWork?: boolean;
 }
-export const EMPTY_DRAFT: Draft = { displayName: '', headline: '', experienceYears: 0, bio: '', qualifications: [], languages: [], skills: [] };
+export const EMPTY_DRAFT: Draft = { displayName: '', headline: '', experienceYears: 0, bio: '', qualifications: [], languages: [], skills: [], licenceNumber: '' };
 
 export interface StepCtx {
   provider: MyProvider | null;

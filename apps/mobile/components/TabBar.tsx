@@ -18,9 +18,9 @@ export function ModeTabs({ mode, tabs, redirect, hidden = [] }: { mode: Mode; ta
         headerShown: false,
         animation: 'none',
         tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: '#8A909A',
+        tabBarInactiveTintColor: '#717171',
         tabBarLabelStyle: { fontFamily: 'Inter_600SemiBold', fontSize: 11, marginTop: 2 },
-        tabBarStyle: { backgroundColor: colors.white, borderTopWidth: 0, minHeight: 64, paddingTop: 6, elevation: 16, shadowColor: '#0B1220', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -2 } },
+        tabBarStyle: { backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border, minHeight: 64, paddingTop: 6, elevation: 0, shadowOpacity: 0 },
         tabBarBadgeStyle: { backgroundColor: colors.danger, color: '#fff', fontSize: 10 },
       }}
     >
@@ -30,8 +30,8 @@ export function ModeTabs({ mode, tabs, redirect, hidden = [] }: { mode: Mode; ta
           name={t.name}
           options={{
             title: t.title,
-            tabBarIcon: ({ color, size, focused }) => (
-              <View style={{ width: 48, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? colors.tealTint : 'transparent' }}>
+            tabBarIcon: ({ color, size }) => (
+              <View style={{ width: 48, height: 30, alignItems: 'center', justifyContent: 'center' }}>
                 {t.icon({ color: String(color), size: Math.min(size, 22) })}
               </View>
             ),

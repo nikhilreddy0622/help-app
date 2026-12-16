@@ -62,7 +62,7 @@ export async function makeProvider(opts: { lat: number; lng: number; subscribed?
   const s = await loginPhone();
   const cat = await anyCategory();
   const basics = await api().post(`${V1}/providers/me`).set(s.auth).send({
-    displayName: opts.name ?? `Test Pro ${rand(5)}`, headline: 'Reliable plumbing', primaryCategoryId: cat.id, experienceYears: 5,
+    displayName: opts.name ?? `Test Pro ${rand(5)}`, headline: 'Reliable plumbing', primaryCategoryId: cat.id, experienceYears: 5, avatarUrl: 'https://example.com/test-avatar.jpg',
   }).expect(201);
   await api().put(`${V1}/providers/me/location`).set(s.auth).send({
     city: 'Testville', pinCode: '560001', locality: 'Test Nagar', lat: opts.lat, lng: opts.lng, serviceRadiusKm: 10, serviceMode: 'ONSITE', areasServed: [],

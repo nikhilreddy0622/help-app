@@ -4,3 +4,6 @@ export * from './ranking';
 export * from './misc';
 export * from './legal';
 export * from './credentials';
+export * from './search';
+export * from './identity';
+export * from './registration';

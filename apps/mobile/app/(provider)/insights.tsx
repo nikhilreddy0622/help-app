@@ -3,7 +3,8 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Rect } from 'react-native-svg';
 import { useQuery } from '@tanstack/react-query';
-import { QueryBoundary } from '@/components/Screen';
+import { QueryBoundary, TabHeader } from '@/components/Screen';
+import { ModeSwitch } from '@/components/ModeSwitch';
 import { Card, EmptyState, ListSkeleton, Segmented, T } from '@/components/ui';
 import { api } from '@/lib/api';
 import { colors } from '@/lib/theme';
@@ -31,8 +32,8 @@ export default function Insights() {
   const fmt = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
-        <T v="display" style={{ fontSize: 26, lineHeight: 32 }}>Insights</T>
+      <TabHeader title="Insights" subtitle="How people find you" right={<ModeSwitch />} />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
         <Segmented value={days} onChange={setDays} options={[{ key: 7, label: '7 days' }, { key: 30, label: '30 days' }, { key: 90, label: '90 days' }]} />
         <QueryBoundary q={q} skeleton={<ListSkeleton count={3} />}>
           {(d) => {

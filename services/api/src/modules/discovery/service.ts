@@ -187,3 +187,27 @@ export async function homeFeed(lat: number, lng: number) {
   recordImpressions([...new Set(items)]).catch(() => undefined);
   return { categories: await listCategories(), availableNow, topRated, recentlyActive };
 }
+
+/**
+ * Up to 3 faces per kind of work within 25 km, for the home tiles. People with a photo come first, then by rating.
+ * Only public fields (name, photo, slug) leave the server.
+ */
+export async function workFaces(lat: number, lng: number) {
+  const now = new Date();
+  const cands = await candidates({ lat, lng, radiusKm: 25, limit: 20, sort: 'relevance' });
+  if (!cands.length) return {};
+  const rows = await prisma.providerProfile.findMany({
+    where: { id: { in: cands.map((c) => c.id) }, primaryCategoryId: { not: null } },
+    include: freshCardInclude(now),
+  });
+  rows.sort((a, b) => Number(!!b.avatarUrl) - Number(!!a.avatarUrl) || (b.ratingAvg ?? 0) - (a.ratingAvg ?? 0) || b.ratingCount - a.ratingCount);
+  // Public card fields only (no phone, email or address).
+  type Face = { id: string; slug: string; displayName: string; avatarUrl: string | null; experienceYears: number | null; availableNow: boolean; verified: boolean };
+  const out: Record<string, { count: number; people: Face[] }> = {};
+  for (const r of rows) {
+    const e = (out[r.primaryCategoryId!] ??= { count: 0, people: [] });
+    e.count++;
+    if (e.people.length < 3) e.people.push({ id: r.id, slug: r.slug, displayName: r.displayName, avatarUrl: r.avatarUrl, experienceYears: r.experienceYears ?? null, availableNow: presenceOf(r, now).availableNow, verified: !!r.identityVerified });
+  }
+  return out;
+}

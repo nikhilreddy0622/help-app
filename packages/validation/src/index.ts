@@ -37,6 +37,14 @@ export const GoogleLoginSchema = z.object({
   deviceName: z.string().max(80).optional(),
   platform: Platform.default('web'),
 });
+export const AppleLoginSchema = z.object({
+  identityToken: z.string().min(20).max(4000),
+  authorizationCode: z.string().max(1000).optional(),
+  /** Apple sends the name only on the very first sign-in, to the device, not in the token. */
+  name: z.string().trim().max(80).optional(),
+  deviceName: z.string().max(80).optional(),
+  platform: Platform.default('ios'),
+});
 export const EmailOtpRequestSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
 export const EmailOtpVerifySchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -67,6 +75,11 @@ export const UpdateMeSchema = z.object({
 export const PushTokenSchema = z.object({ token: z.string().min(10), platform: Platform });
 
 // ---------- provider profile / onboarding ----------
+export const Gender = z.enum(['MALE', 'FEMALE', 'OTHER']);
+export const QualificationLevel = z.enum(['EXPERIENCE', 'SCHOOL', 'ITI_DIPLOMA', 'GRADUATE', 'POSTGRADUATE', 'MEDICAL_NURSING', 'OTHER']);
+export const LicenceStatus = z.enum(['YES', 'NO', 'APPLIED', 'NOT_APPLICABLE']);
+export const WorkSetup = z.enum(['CLINIC_HOSPITAL', 'SHOP_WORKSHOP', 'COMPANY_EMPLOYEE', 'INDEPENDENT']);
+export const ServiceDelivery = z.enum(['CUSTOMER_LOCATION', 'WORKPLACE', 'ONLINE', 'BOTH']);
 export const ProviderBasicsSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
   headline: z.string().trim().min(3).max(100),
@@ -77,6 +90,14 @@ export const ProviderBasicsSchema = z.object({
   qualifications: z.array(z.string().max(120)).max(20).default([]),
   avatarUrl: z.string().url().optional(),
   coverUrl: z.string().url().optional(),
+  // Registration details (private).
+  gender: Gender.optional(),
+  currentlyWorking: z.boolean().optional(),
+  qualificationLevel: QualificationLevel.optional(),
+  licenceStatus: LicenceStatus.optional(),
+  licenceNumber: z.string().trim().max(60).optional(),
+  workSetup: WorkSetup.optional(),
+  serviceDelivery: ServiceDelivery.optional(),
 });
 export const ProviderSkillsSchema = z.object({ skills: z.array(z.string().trim().min(2).max(40)).max(30) });
 export const ProviderLocationSchema = z.object({
@@ -334,6 +355,7 @@ export const JobSearchSchema = cursorQuery.extend({
 // Inferred input types
 export type OtpVerifyInput = z.infer<typeof OtpVerifySchema>;
 export type GoogleLoginInput = z.infer<typeof GoogleLoginSchema>;
+export type AppleLoginInput = z.infer<typeof AppleLoginSchema>;
 export type UpdateMeInput = z.infer<typeof UpdateMeSchema>;
 export type ProviderBasicsInput = z.infer<typeof ProviderBasicsSchema>;
 export type ProviderLocationInput = z.infer<typeof ProviderLocationSchema>;

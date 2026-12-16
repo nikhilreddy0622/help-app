@@ -11,7 +11,7 @@ import { formatDateTime } from '@/lib/format';
 import { colors } from '@/lib/theme';
 
 export const TICKET_STATUS: Record<TicketStatus, [string, string, string]> = {
-  OPEN: ['Open', colors.infoBg, colors.infoFg], WAITING_ON_USER: ['Reply needed', colors.warningBg, colors.warningFg],
+  OPEN: ['Open', colors.accentSoft, colors.accentInk], WAITING_ON_USER: ['Reply needed', colors.warningBg, colors.warningFg],
   RESOLVED: ['Resolved', colors.successBg, colors.successFg], CLOSED: ['Closed', colors.surfaceMuted, '#334155'],
 };
 

@@ -135,6 +135,7 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
     credentials: credentialsOf(p.credentials),
     completeness: Math.round(profileCompleteness(input) * 100) / 100,
     missingForPublish: missing,
+    details: { gender: p.gender, currentlyWorking: p.currentlyWorking, qualificationLevel: p.qualificationLevel, licenceStatus: p.licenceStatus, licenceNumber: p.licenceNumber, workSetup: p.workSetup, serviceDelivery: p.serviceDelivery },
     verification: { mobile: p.user.phoneVerified, identity: vstate('IDENTITY', p.identityVerified), qualification: vstate('QUALIFICATION', p.qualificationVerified) },
   };
 }

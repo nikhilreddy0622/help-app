@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Briefcase, MapPin, Search, SearchX } from 'lucide-react-native';
 import type { JobType } from '@help/types';
-import { TabHeader } from '@/components/Screen';
+import { Header } from '@/components/Screen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, Chip, EmptyState, ErrorState, ListSkeleton, T } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -30,8 +30,8 @@ export default function Jobs() {
   const items = useMemo(() => q.data?.pages.flatMap((p) => p.items) ?? [], [q.data]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-      <TabHeader title="Jobs near you" subtitle={loc.place ? `Work posted by pros around ${loc.label.split(',')[0]}` : 'Work posted by pros near you'} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
+      <Header title="Jobs near you" subtitle={loc.place ? `Work posted by pros around ${loc.label.split(',')[0]}` : 'Work posted by pros near you'} />
       <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 10 }}>
         <View style={{ height: 50, borderRadius: 14, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border }}>
           <Search size={19} color={colors.brand} strokeWidth={2.5} />

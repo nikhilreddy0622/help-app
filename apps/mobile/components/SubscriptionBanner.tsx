@@ -16,11 +16,11 @@ export function SubscriptionBanner({ sub, onPress }: { sub: SubscriptionDto | nu
   if (!tone) return null;
   const warn = tone === 'warn';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${body}`} style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: 14, backgroundColor: warn ? colors.warningBg : colors.infoBg }}>
-      {warn ? <AlertTriangle size={20} color={colors.warningFg} /> : <Info size={20} color={colors.infoFg} />}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${body}`} style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: 14, backgroundColor: warn ? colors.warningBg : colors.accentSoft }}>
+      {warn ? <AlertTriangle size={20} color={colors.warningFg} /> : <Info size={20} color={colors.accentInk} />}
       <View style={{ flex: 1, gap: 2 }}>
-        <T v="label" weight={600} color={warn ? colors.warningFg : colors.infoFg}>{title}</T>
-        <T v="caption" color={warn ? colors.warningFg : colors.infoFg}>{body}</T>
+        <T v="label" weight={600} color={warn ? colors.warningFg : colors.accentInk}>{title}</T>
+        <T v="caption" color={warn ? colors.warningFg : colors.accentInk}>{body}</T>
       </View>
     </Pressable>
   );

@@ -5,11 +5,12 @@ import { geocode, reverseGeocode } from '../../integrations/geocode';
 import { ah, ok, parse } from '../../lib/http';
 import { optionalUser } from '../../middleware/auth';
 import { ttlCache } from '../../lib/ttlCache';
-import { homeFeed, listCategories, searchProviders } from './service';
+import { homeFeed, listCategories, searchProviders, workFaces } from './service';
 
 // Categories and the home feed change rarely; cache briefly to avoid DB round trips on every page view.
 export const categoriesCache = ttlCache<Awaited<ReturnType<typeof listCategories>>>(60_000);
 const homeCache = ttlCache<Awaited<ReturnType<typeof homeFeed>>>(30_000);
+const facesCache = ttlCache<Awaited<ReturnType<typeof workFaces>>>(60_000);
 
 export const discoveryRouter = Router();
 export const categoriesRouter = Router();
@@ -23,6 +24,12 @@ discoveryRouter.get('/search', optionalUser, ah(async (req, res) => {
   const q = parse(DiscoverySearchSchema, req.query);
   const { items, nextCursor } = await searchProviders(q, req.user?.id);
   ok(res, items, { nextCursor });
+}));
+
+discoveryRouter.get('/faces', ah(async (req, res) => {
+  const q = parse(z.object({ lat, lng }), req.query);
+  res.set('Cache-Control', 'public, max-age=60');
+  ok(res, await facesCache.get(`${q.lat.toFixed(2)},${q.lng.toFixed(2)}`, () => workFaces(q.lat, q.lng)));
 }));
 
 discoveryRouter.get('/home', ah(async (req, res) => {

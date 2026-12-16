@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, RefreshControl } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Heart } from 'lucide-react-native';
@@ -26,7 +26,7 @@ export default function Saved() {
         <FlatList
           data={q.data.items} keyExtractor={(p) => p.id}
           renderItem={({ item }) => <ProviderCard p={item} saved onToggleSave={() => s.toggle(item.id)} compared={cmp.has(item.id)} onToggleCompare={() => cmp.toggle(item)} onPress={() => router.push(`/provider/${item.slug}`)} />}
-          contentContainerStyle={{ padding: 16, gap: 12, flexGrow: 1, width: '100%', maxWidth: 720, alignSelf: 'center' }}
+          contentContainerStyle={{ padding: 16, gap: 4, flexGrow: 1, width: '100%', maxWidth: 720, alignSelf: 'center' }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={async () => { await q.refetch(); }} tintColor={colors.teal700} />}
           ListEmptyComponent={<EmptyState icon={<Heart size={28} color={colors.textMuted} />} title="Nothing saved yet" body="Tap the heart on a profile to save it here." actionLabel="Explore professionals" onAction={() => router.push('/explore')} />}
         />

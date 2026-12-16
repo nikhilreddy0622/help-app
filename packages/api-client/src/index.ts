@@ -52,6 +52,8 @@ export interface MyProvider {
   city: string | null; pinCode: string | null; locality: string | null; lat: number | null; lng: number | null;
   serviceRadiusKm: number; serviceMode: 'ONSITE' | 'REMOTE' | 'BOTH'; areasServed: string[];
   services: ServiceOffering[]; portfolio: PortfolioItem[]; credentials: CredentialDto[]; completeness: number; missingForPublish: string[];
+  /** Private registration details (only the owner sees these). */
+  details: { gender: string | null; currentlyWorking: boolean | null; qualificationLevel: string | null; licenceStatus: string | null; licenceNumber: string | null; workSetup: string | null; serviceDelivery: string | null };
   verification: { mobile: boolean; identity: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED'; qualification: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' };
 }
 export interface AvailabilityDto {
@@ -59,6 +61,9 @@ export interface AvailabilityDto {
   rules: { weekday: number; startMinute: number; endMinute: number }[];
   exceptions: { id: string; startsAt: string; endsAt: string; reason: string | null }[];
 }
+/** Faces of nearby people per kind of work (home tiles). Public data only: name, photo, profile slug. */
+export interface WorkFace { id: string; slug: string; displayName: string; avatarUrl: string | null; experienceYears: number | null; availableNow: boolean; verified: boolean }
+export interface WorkFaces { [categoryId: string]: { count: number; people: WorkFace[] } }
 export interface HomeFeed { categories: Category[]; availableNow: ProviderCard[]; topRated: ProviderCard[]; recentlyActive: ProviderCard[] }
 export interface UploadSignature { uploadUrl: string; fields: Record<string, string>; publicUrlBase: string; maxBytes: number }
 export interface ReverseGeocodeResult { city: string | null; pinCode: string | null; locality: string | null; state: string | null; label: string | null }
@@ -144,6 +149,7 @@ export function createApiClient(opts: ClientOptions) {
       requestOtp: (phone: string) => post<{ resendAfterSec: number }>('/auth/otp/request', { phone }),
       verifyOtp: (b: { phone: string; code: string; platform: 'web' | 'android' | 'ios'; deviceName?: string }) => post<{ tokens: AuthTokens; me: Me }>('/auth/otp/verify', b),
       google: (b: { idToken: string; platform: 'web' | 'android' | 'ios'; deviceName?: string }) => post<{ tokens: AuthTokens; me: Me }>('/auth/google', b),
+      apple: (b: { identityToken: string; authorizationCode?: string; name?: string; platform: 'web' | 'android' | 'ios'; deviceName?: string }) => post<{ tokens: AuthTokens; me: Me }>('/auth/apple', b),
       /** Email OTP: sign-in/sign-up and the "can't access my phone" recovery path. */
       requestEmailOtp: (email: string) => post<{ resendAfterSec: number }>('/auth/email/request', { email }),
       verifyEmailOtp: (b: { email: string; code: string; platform: 'web' | 'android' | 'ios'; deviceName?: string }) => post<{ tokens: AuthTokens; me: Me }>('/auth/email/verify', b),
@@ -172,7 +178,10 @@ export function createApiClient(opts: ClientOptions) {
     discovery: {
       search: (q: Partial<DiscoverySearchInput> & { lat: number; lng: number }) => paged<ProviderCard>('/discovery/search', q as Query),
       home: (q: { lat: number; lng: number }) => get<HomeFeed>('/discovery/home', q),
+      faces: (q: { lat: number; lng: number }) => get<WorkFaces>('/discovery/faces', q),
       reverseGeocode: (q: { lat: number; lng: number }) => get<ReverseGeocodeResult>('/discovery/reverse-geocode', q),
+      /** PIN code -> approximate coordinates. */
+      geocodePin: (pin: string) => get<{ lat: number; lng: number }>('/discovery/geocode', { pin }),
     },
     // Job board: provider hiring posts. The app's role ends at the phone reveal — no applications or chat.
     jobs: {

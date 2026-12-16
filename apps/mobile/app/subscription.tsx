@@ -11,7 +11,7 @@ import { formatDate, formatINR } from '@/lib/format';
 import { colors } from '@/lib/theme';
 
 const STATUS: Record<SubscriptionStatus, [string, string, string]> = {
-  INCOMPLETE: ['Not started', colors.surfaceMuted, '#334155'], PENDING: ['Confirming', colors.infoBg, colors.infoFg], ACTIVE: ['Active', colors.successBg, colors.successFg],
+  INCOMPLETE: ['Not started', colors.surfaceMuted, '#334155'], PENDING: ['Confirming', colors.accentSoft, colors.accentInk], ACTIVE: ['Active', colors.successBg, colors.successFg],
   PAST_DUE: ['Payment due', colors.warningBg, colors.warningFg], CANCELLED: ['Cancelled', colors.surfaceMuted, '#334155'], EXPIRED: ['Expired', colors.surfaceMuted, '#334155'], HALTED: ['Paused', colors.dangerBg, colors.danger],
 };
 
@@ -44,7 +44,7 @@ export default function Subscription() {
               </View>
               <T v="title">{formatINR(s.plan.pricePaise)}<T v="caption"> / {s.plan.interval === 'MONTHLY' ? 'month' : 'year'}</T></T>
               {s.currentPeriodEnd ? <T color={colors.textSubtle}>{s.cancelAtPeriodEnd ? 'Paid through' : 'Renews on'} {formatDate(s.currentPeriodEnd)}</T> : null}
-              {s.plan.features.map((f) => <T key={f} v="caption">{'•'} {f}</T>)}
+              {s.plan.features.filter((f) => !/verif/i.test(f)).map((f) => <T key={f} v="caption">{'•'} {f}</T>)}
             </Card>
             {s.status === 'ACTIVE' && !s.cancelAtPeriodEnd ? <Button kind="danger" title="Cancel renewal" loading={cancel.isPending} onPress={() => confirmCancel(s.currentPeriodEnd)} /> : null}
             {s.cancelAtPeriodEnd && s.entitled ? <T v="caption">Renewal is off. Your profile stays live until {formatDate(s.currentPeriodEnd)}.</T> : null}

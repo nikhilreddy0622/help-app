@@ -20,7 +20,7 @@ export interface Me {
   hasProviderProfile: boolean;
   providerId: string | null;
   emailVerified: boolean;
-  linked: { google: boolean; phone: boolean; email: boolean };
+  linked: { google: boolean; phone: boolean; email: boolean; apple?: boolean };
 }
 
 export interface Category { id: string; name: string; slug: string; icon: string | null; /** null = top-level group (Home Services, Education…); otherwise the group it belongs to. */ parentId: string | null; providerCount?: number; supportsLiveRequest?: boolean; /** Heading inside its group, e.g. "Electrical". */ subgroup?: string | null; keywords?: string[] }

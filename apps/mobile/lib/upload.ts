@@ -16,6 +16,15 @@ export async function pickImage(opts?: { multiple?: boolean; aspect?: [number, n
   return res.assets.map((a) => ({ uri: a.uri, mime: a.mimeType === 'image/png' ? 'image/png' : a.mimeType === 'image/webp' ? 'image/webp' : 'image/jpeg' }));
 }
 
+/** Take a photo with the camera. Returns [] if cancelled. */
+export async function takePhoto(opts?: { aspect?: [number, number] }): Promise<{ uri: string; mime: string }[]> {
+  const perm = await ImagePicker.requestCameraPermissionsAsync();
+  if (!perm.granted) throw new Error('Allow camera access in Settings to take a photo.');
+  const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8, allowsEditing: !!opts?.aspect, aspect: opts?.aspect, cameraType: ImagePicker.CameraType.front });
+  if (res.canceled) return [];
+  return res.assets.map((a) => ({ uri: a.uri, mime: a.mimeType === 'image/png' ? 'image/png' : 'image/jpeg' }));
+}
+
 // expo/fetch (the global fetch on this SDK) rejects React Native's {uri,name,type} form parts,
 // but XMLHttpRequest streams them from disk natively.
 function postForm(url: string, form: FormData): Promise<{ status: number; body: string }> {

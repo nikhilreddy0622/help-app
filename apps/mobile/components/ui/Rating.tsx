@@ -6,17 +6,13 @@ import { T } from './Text';
 
 const STAR = '#F5A623';
 
-/** Green rating badge (food-app style). "New" when there are no reviews yet. */
+/** One quiet rating style everywhere: a dark star, the score and the count. "New" when there are no reviews yet. */
 export function Rating({ avg, count, showCount = true }: { avg: number | null; count: number; showCount?: boolean }) {
-  if (avg == null || count === 0) {
-    return <View style={{ height: 22, paddingHorizontal: 8, borderRadius: 6, backgroundColor: colors.accentSoft, justifyContent: 'center' }}><T v="micro" color={colors.accentInk}>New</T></View>;
-  }
+  if (avg == null || count === 0) return <T v="caption" color={colors.textMuted}>New on help</T>;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }} accessible accessibilityLabel={`Rated ${avg.toFixed(1)} from ${count} reviews`}>
-      <View style={{ height: 22, paddingHorizontal: 6, borderRadius: 6, backgroundColor: colors.rating, flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-        <T v="micro" color="#fff" weight={700}>{avg.toFixed(1)}</T>
-        <Star size={11} color="#fff" fill="#fff" />
-      </View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`Rated ${avg.toFixed(1)} from ${count} reviews`}>
+      <Star size={13} color={colors.text} fill={colors.text} />
+      <T v="caption" weight={600} color={colors.text} style={{ fontVariant: ['tabular-nums'] }}>{avg.toFixed(1)}</T>
       {showCount ? <T v="caption">({count})</T> : null}
     </View>
   );

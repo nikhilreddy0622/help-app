@@ -41,7 +41,7 @@ export default function NewTicket() {
 
   return (
     <Screen title="Contact support" keyboard footer={<>{err ? <T v="caption" color={colors.danger} align="center">{err}</T> : null}<Button size="lg" title="Send to support" loading={busy} onPress={submit} /></>} contentStyle={{ padding: 16, gap: 20 }}>
-      {providerId ? <View style={{ backgroundColor: colors.infoBg, borderRadius: 12, padding: 12 }}><T v="caption" color={colors.infoFg}>This ticket will be linked to the professional so we can look into it.</T></View> : null}
+      {providerId ? <View style={{ backgroundColor: colors.accentSoft, borderRadius: 12, padding: 12 }}><T v="caption" color={colors.accentInk}>This ticket will be linked to the professional so we can look into it.</T></View> : null}
       <View style={{ gap: 8 }}>
         <T v="overline">Topic</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{CATS.map(([k, l]) => <Chip key={k} label={l} selected={category === k} onPress={() => setCategory(k)} />)}</View>

@@ -95,3 +95,28 @@ describe('email OTP', () => {
     expect(viaEmail.userId).toBe(s.userId);
   });
 });
+
+describe('Sign in with Apple', () => {
+  t('rejects a token that is not signed by Apple', async () => {
+    await api().post(`${V1}/auth/apple`).send({ identityToken: 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.bad-signature-bad', platform: 'ios' }).expect(401);
+  });
+
+  t('creates the account once, fills the name later, and links a verified email account', async () => {
+    const { upsertAppleUser } = await import('../src/modules/auth/service');
+    const sub = `apple-${Date.now()}`;
+    const relay = `${sub}@privaterelay.appleid.com`;
+    const id1 = await upsertAppleUser({ sub, email: relay, emailVerified: true });
+    const id2 = await upsertAppleUser({ sub, email: null, emailVerified: false }, 'Test Person');
+    expect(id2).toBe(id1);
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: id1 } });
+    expect(u.name).toBe('Test Person');
+    expect(u.email).toBe(relay);
+
+    const email = uniqueEmail();
+    const existing = await loginEmail(email);
+    const linked = await upsertAppleUser({ sub: `${sub}-b`, email, emailVerified: true });
+    expect(linked).toBe(existing.userId);
+    const me = await api().get(`${V1}/auth/me`).set(existing.auth).expect(200);
+    expect(me.body.data.linked.apple).toBe(true);
+  });
+});

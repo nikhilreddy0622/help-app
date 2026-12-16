@@ -22,6 +22,7 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.POST_NOTIFICATIONS",
+        "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
       ],
       "blockedPermissions": [
@@ -57,7 +58,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Photos are used for your profile, portfolio and requests."
+          "photosPermission": "Photos are used for your profile, portfolio and requests.",
+          "cameraPermission": "The camera is used to take your profile photo and photos of your work."
         }
       ],
       "@react-native-google-signin/google-signin",
@@ -65,7 +67,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#0F766E"
+          "color": "#B8432E"
         }
       ]
     ],

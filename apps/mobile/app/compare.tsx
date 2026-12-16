@@ -2,7 +2,6 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueries } from '@tanstack/react-query';
-import { Badge } from '@/components/ui/Badge';
 import { Screen } from '@/components/Screen';
 import { Avatar, AvailabilityPill, Button, EmptyState, Rating, Skeleton, T } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -27,13 +26,6 @@ export default function Compare() {
     { label: 'Status', cell: (i) => <View style={{ gap: 4, alignItems: 'center' }}><AvailabilityPill p={items[i]!} /><T v="caption" align="center" style={{ fontSize: 12 }}>{items[i]!.statusMessage ?? ''}</T></View> },
     { label: 'Member since', cell: (i) => (results[i]?.isPending ? <Skeleton w={40} h={14} /> : <T>{full[i] ? new Date(full[i]!.memberSince).getFullYear() : '—'}</T>) },
     { label: 'Reply time', cell: (i) => (results[i]?.isPending ? <Skeleton w={50} h={14} /> : <T>{full[i]?.responseMinutes != null ? `~${full[i]!.responseMinutes} min` : '—'}</T>) },
-    { label: 'Verified', cell: (i) => (
-      <View style={{ gap: 6 }}>
-        {items[i]!.badges.mobile ? <Badge kind="mobile" /> : null}
-        {items[i]!.badges.identity ? <Badge kind="identity" /> : null}
-        {items[i]!.badges.qualification ? <Badge kind="qualification" /> : null}
-        {!items[i]!.badges.mobile && !items[i]!.badges.identity && !items[i]!.badges.qualification ? <T color={colors.textMuted}>None yet</T> : null}
-      </View>) },
   ];
   return (
     <Screen title="Compare" scroll={false}>

@@ -1,8 +1,10 @@
 import { prisma } from '../../lib/core';
+import { revokeAppleToken } from '../../integrations/apple';
 
 /** DPDP: soft-delete + anonymise PII, revoke sessions, hide provider profile. */
 export async function deleteAccount(userId: string) {
   const now = new Date();
+  const apple = await prisma.authIdentity.findMany({ where: { userId, provider: 'APPLE', appleRefreshToken: { not: null } }, select: { appleRefreshToken: true } });
   await prisma.$transaction(async (tx) => {
     await tx.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
     await tx.authIdentity.deleteMany({ where: { userId } });
@@ -32,6 +34,8 @@ export async function deleteAccount(userId: string) {
       data: { status: 'DELETED', deletedAt: now, name: 'Deleted user', email: null, emailVerified: false, phone: null, phoneVerified: false, avatarUrl: null, city: null, lat: null, lng: null },
     });
   });
+  // Apple requires revoking Sign in with Apple when the account is deleted.
+  await Promise.all(apple.map((a) => revokeAppleToken(a.appleRefreshToken!)));
 }
 
 /** DPDP right of access: everything we hold about the user as JSON. */

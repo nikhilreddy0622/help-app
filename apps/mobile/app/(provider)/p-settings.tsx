@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Phone, Zap, Bell, ChevronRight, FileText, LifeBuoy, Link2, LogOut, Monitor, Receipt, RefreshCw, ShieldCheck, PencilLine } from 'lucide-react-native';
-import { Group, Row } from '@/components/Screen';
+import { Group, Row, TabHeader } from '@/components/Screen';
+import { ModeSwitch } from '@/components/ModeSwitch';
 import { Button, T } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
@@ -22,8 +23,8 @@ export default function ProviderSettings() {
   const planValue = sub.data === undefined ? (sub.isError ? '' : '…') : !s ? 'No plan' : `${s.plan.name}${s.currentPeriodEnd ? ` · ${s.cancelAtPeriodEnd ? 'ends' : 'renews'} ${formatDate(s.currentPeriodEnd)}` : ''}`;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
-        <T v="display" style={{ fontSize: 26, lineHeight: 32, paddingTop: 4 }}>Settings</T>
+      <TabHeader title="Profile" subtitle="Plan, account and settings" right={<ModeSwitch />} />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
         <Group>
           <Row icon={ic(RefreshCw)} label="Subscription and plan" value={planValue} right={chev} onPress={() => router.push('/subscription')} />
           <Row icon={ic(Receipt)} label="Payment history" right={chev} onPress={() => router.push('/payments')} />

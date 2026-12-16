@@ -246,7 +246,7 @@ export function StepPlan({ onDone, onLater }: { onDone: () => void; onLater?: ()
           return (
             <Pressable key={pl.id} onPress={() => setPlanId(pl.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} style={{ borderRadius: 16, borderWidth: on ? 2 : 1, borderColor: on ? colors.teal700 : colors.border, backgroundColor: on ? colors.tealTint : colors.white, padding: on ? 15 : 16, gap: 6 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="heading" color={colors.text}>{pl.name}</T><T v="heading">{formatINR(pl.pricePaise)}<T v="caption"> / {pl.interval === 'MONTHLY' ? 'month' : 'year'}</T></T></View>
-              {pl.features.map((f) => <T key={f} v="caption">{'•'} {f}</T>)}
+              {pl.features.filter((f) => !/verif/i.test(f)).map((f) => <T key={f} v="caption">{'•'} {f}</T>)}
             </Pressable>
           );
         })}

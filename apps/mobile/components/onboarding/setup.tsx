@@ -16,8 +16,9 @@ import { useRegisterSave, useStep } from './ctx';
 const EXPERIENCE: [string, number][] = [['Just starting', 0], ['1–2 years', 2], ['3–5 years', 4], ['6–10 years', 8], ['10+ years', 12]];
 const nearestExp = (n: number) => EXPERIENCE.reduce((b, e) => (Math.abs(e[1] - n) < Math.abs(b[1] - n) ? e : b), EXPERIENCE[0]!)[1];
 
-/** Searchable picker over every service in the catalog. */
-function ServicePicker({ visible, onClose, onPick, selectedId }: { visible: boolean; onClose: () => void; onPick: (c: Category) => void; selectedId?: string }) {
+/** Searchable picker over every service in the catalog, with "Others" last (pick the closest sector). */
+export function ServicePicker({ visible, onClose, onPick, selectedId, onOther }: { visible: boolean; onClose: () => void; onPick: (c: Category) => void; selectedId?: string; onOther?: (sector: Category) => void }) {
+  const [otherMode, setOtherMode] = useState(false);
   const cats = useCategories();
   const [term, setTerm] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -34,7 +35,18 @@ function ServicePicker({ visible, onClose, onPick, selectedId }: { visible: bool
     </Pressable>
   );
   return (
-    <Sheet visible={visible} onClose={onClose} title="What do you do?">
+    <Sheet visible={visible} onClose={() => { setOtherMode(false); onClose(); }} title={otherMode ? 'Which sector is closest?' : 'What do you do?'}>
+      {otherMode ? (
+        <View>
+          {groups.map((g) => (
+            <Pressable key={g.id} onPress={() => { onOther?.(g); setOtherMode(false); onClose(); }} accessibilityRole="button" accessibilityLabel={g.name}
+              style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.divider, backgroundColor: pressed ? colors.surfaceMuted : 'transparent' })}>
+              <CatIcon name={g.icon} size={20} color={colors.teal800} />
+              <T style={{ flex: 1 }} weight={500} color={colors.text}>{g.name}</T>
+            </Pressable>
+          ))}
+        </View>
+      ) : (<>
       <View style={{ height: 46, borderRadius: 12, backgroundColor: colors.surfaceMuted, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
         <Search size={18} color={colors.textMuted} />
         <TextInput autoFocus value={term} onChangeText={setTerm} placeholder="Search, e.g. plumber, tutor, makeup" placeholderTextColor={colors.textMuted} accessibilityLabel="Search services"
@@ -56,8 +68,17 @@ function ServicePicker({ visible, onClose, onPick, selectedId }: { visible: bool
               {open === g.id ? <View style={{ paddingLeft: 32 }}>{all.filter((c) => c.parentId === g.id).map((c) => row(c))}</View> : null}
             </View>
           ))}
+          {onOther ? (
+            <Pressable onPress={() => setOtherMode(true)} accessibilityRole="button" accessibilityLabel="Others, my work is not listed"
+              style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+              <Plus size={20} color={colors.teal800} />
+              <View style={{ flex: 1 }}><T weight={500} color={colors.text}>Others</T><T v="caption">My work isn't listed</T></View>
+              <ChevronRight size={18} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
         </View>
       )}
+      </>)}
     </Sheet>
   );
 }
@@ -256,11 +277,13 @@ export function StepAbout() {
 
 /** Suggested services from the professional's own field, one tap to prefill the add form. */
 export function ServiceSuggestions({ onPick, taken }: { onPick: (title: string) => void; taken: string[] }) {
-  const { provider } = useStep();
+  const { provider, draft } = useStep();
   const cats = useCategories();
   const mine = cats.data?.find((c) => c.id === provider?.primaryCategoryId);
   const siblings = (cats.data ?? []).filter((c) => c.parentId && c.parentId === mine?.parentId && (c.subgroup === mine?.subgroup || !mine?.subgroup)).map((c) => c.name);
-  const list = [...new Set([mine?.name, ...siblings].filter((x): x is string => !!x))].filter((n) => !taken.some((t) => t.toLowerCase() === n.toLowerCase())).slice(0, 8);
+  // Services and tasks chosen in registration come first.
+  const chosen = provider?.skills?.length ? provider.skills : draft.skills;
+  const list = [...new Set([...chosen, mine?.name, ...siblings].filter((x): x is string => !!x))].filter((n) => !taken.some((t) => t.toLowerCase() === n.toLowerCase())).slice(0, 8);
   if (!list.length) return null;
   return (
     <View style={{ gap: 8 }}>

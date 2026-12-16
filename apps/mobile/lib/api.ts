@@ -1,7 +1,17 @@
-import * as SecureStore from 'expo-secure-store';
+import * as NativeSecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { createApiClient, ApiError } from '@help/api-client';
 import type { AuthTokens } from '@help/types';
 import { setServerReachable } from './netStatus';
+
+// The phone keeps values in the secure keystore. The browser preview has no keystore, so it uses localStorage
+// (preview only: the Play Store build never runs this branch).
+const webStore = {
+  getItemAsync: async (k: string) => globalThis.localStorage?.getItem(k) ?? null,
+  setItemAsync: async (k: string, v: string) => { globalThis.localStorage?.setItem(k, v); },
+  deleteItemAsync: async (k: string) => { globalThis.localStorage?.removeItem(k); },
+};
+const SecureStore = Platform.OS === 'web' ? webStore : NativeSecureStore;
 
 const KEY = 'help.tokens';
 let cache: AuthTokens | null | undefined;

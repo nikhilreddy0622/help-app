@@ -42,7 +42,7 @@ export default function Welcome() {
         </View>
         <View style={{ gap: 8, paddingBottom: 24 }}>
           <T v="display" color="#fff" style={{ fontSize: 30, lineHeight: 36 }}>Local help you can count on</T>
-          <T color="#CBEDE7" style={{ fontSize: 15 }}>Electricians, tutors, drivers and more. Real people near you, with real reviews.</T>
+          <T color="#FBEFEA" style={{ fontSize: 15 }}>Electricians, tutors, drivers and more. Real people near you, with real reviews.</T>
         </View>
       </SafeAreaView>
       <View style={{ flex: 1, backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
