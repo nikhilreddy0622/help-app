@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeOutUp, LinearTransition, SlideInUp } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertCircle, CheckCircle2, Info, WifiOff } from 'lucide-react-native';
 import { colors } from '@/lib/theme';
@@ -49,8 +49,9 @@ export function ToastHost() {
   useEffect(() => { subs.add(setList); return () => { subs.delete(setList); }; }, []);
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 12, right: 12, alignItems: 'center', gap: 8, zIndex: 1000, elevation: 1000 }}>
-      {list.map((t) => (
-        <Animated.View key={t.id} entering={SlideInUp.springify().damping(18)} exiting={FadeOutUp.duration(180)} layout={LinearTransition}
+      {/* One at a time: a newer message replaces the old one, so nothing slides or jumps around. */}
+      {list.slice(-1).map((t) => (
+        <Animated.View key={t.id} entering={FadeIn.duration(180).easing(Easing.out(Easing.quad))} exiting={FadeOut.duration(140)}
           style={{ width: '100%', maxWidth: 520 }}>
           <Pressable onPress={() => dismiss(t.id)} accessibilityRole="alert" accessibilityLabel={`${t.title}${t.body ? `. ${t.body}` : ''}`}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.ink, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 16,
