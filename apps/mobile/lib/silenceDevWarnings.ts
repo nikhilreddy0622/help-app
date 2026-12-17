@@ -14,3 +14,10 @@ if (Platform.OS === 'web' && typeof __DEV__ !== 'undefined' && __DEV__) {
   const origWarn = console.warn.bind(console);
   console.warn = (...args: unknown[]) => { if (!drop(args)) origWarn(...args); };
 }
+
+/** Web only: our inputs draw their own focus border, so drop the browser's default outline. */
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  const st = document.createElement('style');
+  st.textContent = 'input,textarea{outline:none!important}';
+  document.head.appendChild(st);
+}

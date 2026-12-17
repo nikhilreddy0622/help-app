@@ -1,8 +1,9 @@
 import React from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react-native';
+import { BriefcaseBusiness, Eye, EyeOff, MapPin, MessageCircle, Pencil, PencilLine, Plus, Trash2 } from 'lucide-react-native';
 import type { MyJobPosting } from '@help/types';
 import { Screen, QueryBoundary } from '@/components/Screen';
 import { Button, Card, EmptyState, ListSkeleton, T } from '@/components/ui';
@@ -43,11 +44,21 @@ export default function MyJobs() {
       subtitle="Hire helpers for your work"
       onRefresh={async () => { await q.refetch(); }}
       contentStyle={{ padding: 16, gap: 12 }}
-      footer={<View style={{ padding: 16, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white }}><Button title="Post a new job" icon={<Plus size={18} color="#fff" />} onPress={() => router.push('/job/edit')} /></View>}
+      footer={<Button title="Post a new job" icon={<Plus size={18} color="#fff" />} onPress={() => router.push('/job/edit')} />}
     >
       <QueryBoundary q={q} skeleton={<ListSkeleton count={3} />}>
         {(jobs) => jobs.length === 0 ? (
-          <EmptyState title="No job postings yet" body="Hiring help for your work? Post a job and job seekers nearby can reach you directly." actionLabel="Post a job" onAction={() => router.push('/job/edit')} />
+          <EmptyState
+            icon={<BriefcaseBusiness size={30} color={colors.ink} />}
+            title="No job postings yet"
+            body="Need a helper for your work? Post a job and people nearby who are looking for work can message you."
+            stepsTitle="How it works"
+            steps={[
+              { icon: <PencilLine size={18} color={colors.ink} />, title: 'Say what you need', body: 'The work, the pay and where it is.' },
+              { icon: <MapPin size={18} color={colors.ink} />, title: 'People nearby see it', body: 'Job seekers in your area find it on the Jobs board.' },
+              { icon: <MessageCircle size={18} color={colors.ink} />, title: 'They message you here', body: 'Chat, agree, and close the post when it is filled.' },
+            ]}
+          />
         ) : (
           <>
             {jobs.map((j) => {

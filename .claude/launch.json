@@ -4,19 +4,54 @@
     {
       "name": "mobile-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@help/mobile", "exec", "expo", "start", "--web", "--port", "8082"],
+      "runtimeArgs": [
+        "--filter",
+        "@help/mobile",
+        "exec",
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8082"
+      ],
       "port": 8082
+    },
+    {
+      "name": "ios-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@help/ios",
+        "exec",
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8083"
+      ],
+      "port": 8083
     },
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@help/web", "exec", "tsx", "server.ts"],
+      "runtimeArgs": [
+        "--filter",
+        "@help/web",
+        "exec",
+        "tsx",
+        "server.ts"
+      ],
       "port": 5173
     },
     {
       "name": "admin",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@help/admin", "exec", "vite"],
+      "runtimeArgs": [
+        "--filter",
+        "@help/admin",
+        "exec",
+        "vite"
+      ],
       "port": 5174
     }
   ]

@@ -28,7 +28,7 @@ export async function openRazorpay(o: {
   if (!window.Razorpay || !key) throw new Error('Payments are not configured');
   const rzp = new window.Razorpay({
     key, subscription_id: o.subscriptionId, name: 'help', description: o.description, prefill: o.prefill,
-    theme: { color: '#0F766E' },
+    theme: { color: '#B8432E' },
     handler: (r: RazorpaySuccess) => o.onSuccess(r),
     modal: { ondismiss: o.onDismiss },
   });

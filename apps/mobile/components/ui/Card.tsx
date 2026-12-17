@@ -13,7 +13,7 @@ export function Card({ children, onPress, style, padded = true, accessibilityLab
   if (onPress) {
     return (
       // On web role=button renders <button>; cards contain their own buttons, and nested buttons are invalid HTML.
-      <Press accessibilityRole={Platform.OS === 'web' ? 'link' : 'button'} accessibilityLabel={accessibilityLabel} onPress={onPress} scaleTo={0.98} style={s}>
+      <Press accessibilityRole={Platform.OS === 'web' ? 'link' : 'button'} accessibilityLabel={accessibilityLabel} onPress={onPress} feedback="tap" scaleTo={0.98} style={s}>
         {children}
       </Press>
     );

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Alert } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Paged } from '@help/api-client';
 import type { ProviderCard } from '@help/types';

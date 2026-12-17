@@ -1,4 +1,4 @@
-import { missingForPublish, profileCompleteness, slugify, sortCredentials, type CompletenessInput } from '@help/domain';
+import { missingForPublish, profileCompleteness, slugify, sortCredentials, type CompletenessInput, newHelpId } from '@help/domain';
 import type { ContactSettings, CredentialDto, PortfolioItem, ProviderDashboard, ProviderInsights, ProviderPublicProfile } from '@help/types';
 import type { SetStatusInput } from '@help/validation';
 import type { MyProvider } from '@help/api-client';
@@ -74,7 +74,23 @@ async function slugTaken(slug: string, providerId: string, tx: Tx): Promise<bool
 const suffix = () => randomInt(0, 36 ** 4).toString(36).padStart(4, '0');
 
 /** name-profession-city; short suffix on collision; old slug kept in SlugHistory. */
+/** Give a profile its permanent help ID (8 digits) if it has none. Retries on the rare clash. */
+export async function ensureHelpId(providerId: string, tx: Tx = prisma): Promise<string> {
+  const p = await tx.providerProfile.findUniqueOrThrow({ where: { id: providerId }, select: { helpId: true } });
+  if (p.helpId) return p.helpId;
+  for (let i = 0; i < 8; i++) {
+    const id = newHelpId();
+    if (await tx.providerProfile.findUnique({ where: { helpId: id }, select: { id: true } })) continue;
+    try {
+      await tx.providerProfile.update({ where: { id: providerId }, data: { helpId: id } });
+      return id;
+    } catch { /* unique clash between check and write: try another */ }
+  }
+  throw conflict('Could not allocate a help ID, please retry');
+}
+
 export async function ensureSlug(providerId: string, tx: Tx = prisma): Promise<string> {
+  await ensureHelpId(providerId, tx);
   const p = await tx.providerProfile.findUniqueOrThrow({ where: { id: providerId }, include: { primaryCategory: { select: { name: true } } } });
   const base = slugify(p.displayName, p.primaryCategory?.name ?? '', p.city ?? '') || 'professional';
   if (p.slug === base || new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-[a-z0-9]{4}$`).test(p.slug)) return p.slug;
@@ -98,6 +114,7 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
       credentials: credentialInclude,
       verifications: { orderBy: { createdAt: 'desc' } },
       user: { select: { phoneVerified: true } },
+      availability: { orderBy: [{ weekday: 'asc' }, { startMinute: 'asc' }], select: { weekday: true, startMinute: true, endMinute: true } },
       _count: { select: { availability: true } },
     },
   });
@@ -135,13 +152,18 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
     credentials: credentialsOf(p.credentials),
     completeness: Math.round(profileCompleteness(input) * 100) / 100,
     missingForPublish: missing,
-    details: { gender: p.gender, currentlyWorking: p.currentlyWorking, qualificationLevel: p.qualificationLevel, licenceStatus: p.licenceStatus, licenceNumber: p.licenceNumber, workSetup: p.workSetup, serviceDelivery: p.serviceDelivery },
+    memberSince: p.createdAt.toISOString(),
+    helpId: p.helpId ?? (await ensureHelpId(p.id)),
+    voiceIntroUrl: p.voiceIntroUrl,
+    workingRules: p.availability,
+    recommendCount: await prisma.recommendation.count({ where: { providerId: p.id } }),
+    details: { gender: p.gender, currentlyWorking: p.currentlyWorking, qualificationLevel: p.qualificationLevel, licenceStatus: p.licenceStatus, licenceNumber: p.licenceNumber, workSetup: p.workSetup, serviceDelivery: p.serviceDelivery, aadhaarLast4: p.aadhaarLast4 },
     verification: { mobile: p.user.phoneVerified, identity: vstate('IDENTITY', p.identityVerified), qualification: vstate('QUALIFICATION', p.qualificationVerified) },
   };
 }
 
 /** Public profile (also used for owner preview). Never includes phone/email/lat/lng. */
-export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opts: { from?: { lat: number; lng: number } | null } = {}): Promise<ProviderPublicProfile | null> {
+export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opts: { from?: { lat: number; lng: number } | null; viewerId?: string | null } = {}): Promise<ProviderPublicProfile | null> {
   const now = new Date();
   const p = await prisma.providerProfile.findFirst({
     where,
@@ -151,9 +173,12 @@ export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opt
       portfolio: { where: { deletedAt: null }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
       credentials: credentialInclude,
       reviews: { where: { status: 'VISIBLE' }, orderBy: { createdAt: 'desc' }, take: 5, include: { author: { select: { name: true } } } },
+      _count: { select: { recommendations: true } },
     },
   });
   if (!p) return null;
+  const helpId = p.helpId ?? (await ensureHelpId(p.id));
+  const recommendedByMe = opts.viewerId ? !!(await prisma.recommendation.findUnique({ where: { providerId_userId: { providerId: p.id, userId: opts.viewerId } }, select: { id: true } })) : false;
   const distance = opts.from && p.lat != null && p.lng != null ? haversineKm(opts.from, { lat: p.lat, lng: p.lng }) : null;
   return {
     ...toCard(p, { distanceKm: distance, now }),
@@ -176,6 +201,10 @@ export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opt
     phoneAvailable: p.showPhone,
     responseMinutes: p.responseMinutes,
     recentReviews: p.reviews.map(reviewDto),
+    helpId,
+    voiceIntroUrl: p.voiceIntroUrl,
+    recommendCount: p._count.recommendations,
+    recommendedByMe,
   };
 }
 

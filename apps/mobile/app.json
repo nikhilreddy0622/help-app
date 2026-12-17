@@ -7,7 +7,7 @@
     "orientation": "default",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "backgroundColor": "#F8FAFC",
+    "backgroundColor": "#F7F4EF",
     "ios": {
       "bundleIdentifier": "com.helpapp.mobile",
       "supportsTablet": true,
@@ -26,7 +26,6 @@
         "android.permission.RECORD_AUDIO"
       ],
       "blockedPermissions": [
-        "RECORD_AUDIO",
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",
         "SYSTEM_ALERT_WINDOW",
@@ -34,7 +33,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#172B4D"
+        "backgroundColor": "#17140F"
       }
     },
     "plugins": [
@@ -44,10 +43,16 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 140,
-          "backgroundColor": "#F8FAFC"
+          "backgroundColor": "#F7F4EF"
         }
       ],
       "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "The microphone is used only when you record your 15-second voice intro."
+        }
+      ],
       "expo-font",
       [
         "expo-location",
@@ -67,7 +72,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#B8432E"
+          "color": "#FF9A1F"
         }
       ]
     ],

@@ -41,7 +41,6 @@ export function missingForPublish(p: CompletenessInput): string[] {
   const missing: string[] = [];
   if (!p.hasPhoto) missing.push('photo');
   if (!p.hasHeadline) missing.push('headline');
-  if (p.servicesCount < 1) missing.push('services');
   if (!p.hasLocation) missing.push('location');
   if (!p.hasAvailability) missing.push('availability');
   return missing;

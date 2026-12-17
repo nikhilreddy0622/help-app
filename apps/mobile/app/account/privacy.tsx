@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Alert, Share } from 'react-native';
+import { Share } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/Screen';
 import { Button, Card, T } from '@/components/ui';

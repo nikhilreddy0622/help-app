@@ -43,7 +43,11 @@ export const api = createApiClient({
   baseUrl: API_URL, tokens: tokenStore, timeoutMs: 20_000,
   onSignedOut: () => signedOutHandler?.(),
   onReachability: setServerReachable,
+  onWrite: (method, path) => writeHandler?.(method, path),
 });
+let writeHandler: ((method: string, path: string) => void) | null = null;
+/** Registered by the query layer: refresh cached data affected by a successful change. */
+export function setWriteHandler(f: (method: string, path: string) => void) { writeHandler = f; }
 /** Root health URL (outside /api/v1), used to re-check the connection. */
 export const HEALTH_URL = API_URL.replace(/\/api\/v1\/?$/, '') + '/health';
 
@@ -60,9 +64,25 @@ export function errorMessage(e: unknown): string {
     };
     if (friendly[e.code]) return friendly[e.code]!;
   }
-  if (e instanceof ApiError) return e.status === 0 || e.code === 'NETWORK' ? e.message || 'Could not reach the server. Check your connection.' : e.message;
-  if (e instanceof TypeError) return 'Could not reach the server. Check your connection.';
-  return e instanceof Error ? e.message : 'Something went wrong';
+  if (e instanceof ApiError) {
+    if (e.status === 0 || e.code === 'NETWORK') return NETWORK_TEXT;
+    if (e.status >= 500) return SERVER_TEXT;
+    if (e.status === 401) return 'Please sign in again to continue.';
+    return looksTechnical(e.message) ? GENERIC_TEXT : e.message;
+  }
+  if (e instanceof TypeError && /network|fetch/i.test(e.message)) return NETWORK_TEXT;
+  // Our own thrown messages (uploads, pickers) are written for people; anything that smells like code is not shown.
+  if (e instanceof Error && !(e instanceof TypeError) && !looksTechnical(e.message)) return e.message;
+  return GENERIC_TEXT;
+}
+
+export const NETWORK_TEXT = "We can't reach help right now. Check your internet and try again.";
+const SERVER_TEXT = 'Something went wrong on our side. Please try again in a moment.';
+const GENERIC_TEXT = 'Something went wrong. Please try again.';
+/** Text that is meant for developers, not people: stack traces, code words, URLs, JSON. */
+function looksTechnical(m: string | undefined): boolean {
+  if (!m || m.length > 220) return true;
+  return /\b(?:[A-Z][a-z]+)?Error\b|is not a function|\bundefined\b|\bnull\b|\bNaN\b|\bat \w+ \(|https?:\/\/|[{}[\]<>]|=>|prisma|ECONN|ETIMEDOUT|status code|JSON|_[a-zA-Z]+\./.test(m);
 }
 
 export async function kv(key: string): Promise<string | null> {

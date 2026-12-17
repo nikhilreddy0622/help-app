@@ -17,7 +17,7 @@ function BarChart({ data, label }: { data: number[]; label: string }) {
       <line x1="0" y1={H} x2={W} y2={H} stroke="#E2E8F0" />
       {data.map((v, i) => {
         const h = Math.round((v / max) * (H - 6));
-        return <rect key={i} x={i * bw + bw * 0.15} y={H - h} width={Math.max(1, bw * 0.7)} height={h} rx="1.5" fill="#0F766E" />;
+        return <rect key={i} x={i * bw + bw * 0.15} y={H - h} width={Math.max(1, bw * 0.7)} height={h} rx="1.5" fill="#B8432E" />;
       })}
     </svg>
   );

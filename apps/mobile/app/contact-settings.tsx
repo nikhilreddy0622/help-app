@@ -1,5 +1,7 @@
+import { Toggle } from '@/components/ui/Toggle';
 import React, { useEffect, useState } from 'react';
-import { Alert, Switch, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ContactSettings } from '@help/types';
 import { QueryBoundary, Screen } from '@/components/Screen';
@@ -21,12 +23,12 @@ function Editor({ initial }: { initial: ContactSettings }) {
     <View style={{ gap: 16 }}>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}><T v="heading" color={colors.text}>Show my phone number</T><T v="caption">Customers who are signed in can tap Show phone number on your profile. Each reveal is counted in Insights.</T></View>
-        <Switch accessibilityLabel="Show my phone number" value={s.showPhone} onValueChange={(v) => setS({ ...s, showPhone: v })} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
+        <Toggle accessibilityLabel="Show my phone number" value={s.showPhone} onValueChange={(v) => setS({ ...s, showPhone: v })} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
       </Card>
       <Card style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1 }}><T v="heading" color={colors.text}>Auto-reply when Busy or Away</T><T v="caption">Sends one short message to new chats so customers know when to expect a reply.</T></View>
-          <Switch accessibilityLabel="Auto-reply" value={s.autoReplyEnabled} onValueChange={(v) => setS({ ...s, autoReplyEnabled: v })} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
+          <Toggle accessibilityLabel="Auto-reply" value={s.autoReplyEnabled} onValueChange={(v) => setS({ ...s, autoReplyEnabled: v })} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
         </View>
         {s.autoReplyEnabled ? <Input label="Custom message (optional)" multiline maxLength={300} value={s.autoReplyText ?? ''} onChangeText={(t) => setS({ ...s, autoReplyText: t })} hint="Leave empty to use your status note." /> : null}
       </Card>

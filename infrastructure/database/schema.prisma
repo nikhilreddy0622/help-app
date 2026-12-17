@@ -57,6 +57,7 @@ model User {
   notificationPreference NotificationPreference?
   supportTickets         SupportTicket[]
   liveRequests           LiveRequest[]
+  recommendationsGiven  Recommendation[]
 }
 
 enum IdentityProvider {
@@ -204,6 +205,13 @@ model ProviderProfile {
   workSetup             String?
   /// How they serve: CUSTOMER_LOCATION, WORKPLACE, ONLINE or BOTH (serviceMode is derived from it).
   serviceDelivery       String?
+  /// Aadhaar: only the last 4 digits and a keyed one-way hash (duplicate check). The full number is never stored.
+  /// Public help ID: 8 digits shown as "HLP 1234 5678". Unique, stable, never reused. Searchable.
+  helpId                String?        @unique
+  /// Optional 15-second voice intro (for people who prefer speaking to typing).
+  voiceIntroUrl         String?
+  aadhaarLast4          String?
+  aadhaarHash           String?        @unique
   languages             String[]       @default([])
   qualifications        String[]       @default([])
   // Location: public shows locality only; lat/lng are approximate service centre, never returned raw.
@@ -268,6 +276,7 @@ model ProviderProfile {
 
   @@index([isDiscoverable, primaryCategoryId])
   @@index([status])
+  recommendations       Recommendation[]
 }
 
 model SlugHistory {
@@ -956,4 +965,17 @@ model AppSetting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+/// "I recommend this person": one per user per provider. Public count only; who recommended stays private.
+model Recommendation {
+  id         String          @id @default(cuid())
+  providerId String
+  userId     String
+  createdAt  DateTime        @default(now())
+  provider   ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, userId])
+  @@index([userId, createdAt])
 }

@@ -94,7 +94,7 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
         <div className="mt-3 flex flex-col gap-1"><div><PresencePill status={p.status} label={p.statusLabel} /></div><PresenceNote message={p.statusMessage} updatedAt={p.statusUpdatedAt} /></div>
         <div className="mt-3"><VerificationBadgeRow badges={p.badges} qualification={p.qualifications[0]} /></div>
         <div className="card mt-4 flex divide-x divide-line py-2">
-          <a href="#reviews" className="flex flex-1 flex-col items-center gap-1 px-2" style={{ color: '#121722' }}><RatingBadge avg={p.isNew ? null : p.ratingAvg} count={p.ratingCount} showCount={false} /><span className="text-xs text-muted">{p.ratingCount ? `${p.ratingCount} reviews` : 'Rate them'}</span></a>
+          <a href="#reviews" className="flex flex-1 flex-col items-center gap-1 px-2" style={{ color: '#1F1B16' }}><RatingBadge avg={p.isNew ? null : p.ratingAvg} count={p.ratingCount} showCount={false} /><span className="text-xs text-muted">{p.ratingCount ? `${p.ratingCount} reviews` : 'Rate them'}</span></a>
           <Stat value={new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })} label="member since" />
           <Stat value={p.responseMinutes ? `~${p.responseMinutes} min` : '—'} label="reply time" />
         </div>

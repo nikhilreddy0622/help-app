@@ -88,12 +88,12 @@ export function ProviderCard({ p, onPress, saved, onToggleSave, compared, onTogg
         </View>
       </Pressable>
       <Pressable onPress={message} accessibilityRole="button" accessibilityLabel={`Message ${p.displayName}`}
-        style={({ pressed }) => ({ height: 34, paddingHorizontal: 14, borderRadius: 10, backgroundColor: pressed ? colors.brandDeep : colors.brand, alignItems: 'center', justifyContent: 'center' })}>
+        style={({ pressed }) => ({ height: 34, paddingHorizontal: 14, borderRadius: 10, backgroundColor: pressed ? '#000' : colors.ink, alignItems: 'center', justifyContent: 'center' })}>
         <T weight={600} color={colors.white} style={{ fontSize: 14, lineHeight: 18 }}>Message</T>
       </Pressable>
       {onToggleSave ? (
         <Pressable onPress={onToggleSave} hitSlop={10} accessibilityRole="button" accessibilityLabel={saved ? 'Remove from saved' : 'Save'} style={{ width: 22, alignItems: 'center' }}>
-          <Heart size={19} color={saved ? colors.brand : colors.textMuted} fill={saved ? colors.brand : 'transparent'} />
+          <Heart size={19} color={saved ? colors.danger : colors.textMuted} fill={saved ? colors.danger : 'transparent'} />
         </Pressable>
       ) : null}
     </View>
@@ -123,7 +123,7 @@ export function PersonTile({ p, work, detail, onPress, width = 156 }: { p: Perso
         </View>
       </Pressable>
       <Pressable onPress={message} accessibilityRole="button" accessibilityLabel={`Message ${p.displayName}`}
-        style={({ pressed }) => ({ alignSelf: 'stretch', height: 34, borderRadius: 10, backgroundColor: pressed ? colors.brandDeep : colors.brand, alignItems: 'center', justifyContent: 'center' })}>
+        style={({ pressed }) => ({ alignSelf: 'stretch', height: 34, borderRadius: 10, backgroundColor: pressed ? '#000' : colors.ink, alignItems: 'center', justifyContent: 'center' })}>
         <T weight={600} color={colors.white} style={{ fontSize: 13, lineHeight: 17 }}>Message</T>
       </Pressable>
     </View>

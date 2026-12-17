@@ -11,7 +11,7 @@ import type {
 } from '@help/types';
 import type {
   AvailabilityInput, CategoryInput, ContactSettingsInput, CredentialInput, CreateReportInput, SetStatusInput, CreateReviewInput,
-  DiscoverySearchInput, PlanInput, PortfolioItemInput, ProviderBasicsInput, ProviderLocationInput, ServiceOfferingInput,
+  DiscoverySearchInput, PlanInput, PortfolioItemInput, ProviderBasicsInput, ProviderLocationInput, QuickListingInput, ServiceOfferingInput,
   UpdateMeInput, JobPostingInput, JobSearchInput,
 } from '@help/validation';
 
@@ -37,6 +37,8 @@ export interface ClientOptions {
   timeoutMs?: number;
   /** Told after every request whether the server could be reached (false = network error/timeout). */
   onReachability?: (reachable: boolean) => void;
+  /** Told after every successful change (POST/PUT/PATCH/DELETE), so apps can refresh what it affects. */
+  onWrite?: (method: string, path: string) => void;
 }
 
 /** True for errors caused by the connection (offline, timeout, server asleep), not by the request. */
@@ -52,8 +54,14 @@ export interface MyProvider {
   city: string | null; pinCode: string | null; locality: string | null; lat: number | null; lng: number | null;
   serviceRadiusKm: number; serviceMode: 'ONSITE' | 'REMOTE' | 'BOTH'; areasServed: string[];
   services: ServiceOffering[]; portfolio: PortfolioItem[]; credentials: CredentialDto[]; completeness: number; missingForPublish: string[];
+  memberSince: string;
+  helpId: string;
+  voiceIntroUrl: string | null;
+  /** Weekly hours: weekday 0 = Sunday, minutes from midnight. */
+  workingRules: { weekday: number; startMinute: number; endMinute: number }[];
+  recommendCount: number;
   /** Private registration details (only the owner sees these). */
-  details: { gender: string | null; currentlyWorking: boolean | null; qualificationLevel: string | null; licenceStatus: string | null; licenceNumber: string | null; workSetup: string | null; serviceDelivery: string | null };
+  details: { gender: string | null; currentlyWorking: boolean | null; qualificationLevel: string | null; licenceStatus: string | null; licenceNumber: string | null; workSetup: string | null; serviceDelivery: string | null; aadhaarLast4: string | null };
   verification: { mobile: boolean; identity: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED'; qualification: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' };
 }
 export interface AvailabilityDto {
@@ -133,6 +141,7 @@ export function createApiClient(opts: ClientOptions) {
       throw new ApiError(res.status, res.status >= 500 ? 'NETWORK' : 'BAD_RESPONSE', 'Unexpected server response');
     }
     if (!res.ok || json.error) throw new ApiError(res.status, json.error?.code ?? 'UNKNOWN', json.error?.message ?? 'Request failed', json.error?.details);
+    if (method !== 'GET') { try { opts.onWrite?.(method, path); } catch { /* never break a request */ } }
     return { data: json.data as T, meta: json.meta };
   }
 
@@ -172,6 +181,8 @@ export function createApiClient(opts: ClientOptions) {
       unsave: (providerId: string) => del<{ saved: false }>(`/users/me/saved/${providerId}`),
       recentlyViewed: () => get<ProviderCard[]>('/users/me/recently-viewed'),
       recentSearches: () => get<{ id: string; query: string; createdAt: string }[]>('/users/me/recent-searches'),
+      clearRecentSearches: () => del<{ cleared: true }>('/users/me/recent-searches'),
+      removeRecentSearch: (id: string) => del<{ removed: true }>(`/users/me/recent-searches/${id}`),
       block: (userId: string) => post<{ blocked: true }>(`/users/${userId}/block`),
     },
     categories: { list: () => get<Category[]>('/categories') },
@@ -200,6 +211,12 @@ export function createApiClient(opts: ClientOptions) {
       mine: () => get<MyProvider | null>('/providers/me'),
       create: (b: ProviderBasicsInput) => post<MyProvider>('/providers/me', b),
       updateBasics: (b: Partial<ProviderBasicsInput>) => patch<MyProvider>('/providers/me', b),
+      /** One-page listing: profile + location + default hours + publish, in one call. */
+      quick: (b: QuickListingInput) => post<MyProvider>('/providers/me/quick', b),
+      setVoice: (url: string | null) => put<{ voiceIntroUrl: string | null }>('/providers/me/voice', { url }),
+      byHelpId: (helpId: string) => get<{ slug: string }>(`/providers/id/${encodeURIComponent(helpId)}`),
+      recommend: (providerId: string) => post<{ recommended: boolean; count: number }>(`/providers/${providerId}/recommend`, {}),
+      unrecommend: (providerId: string) => del<{ recommended: boolean; count: number }>(`/providers/${providerId}/recommend`),
       setSkills: (skills: string[]) => put<MyProvider>('/providers/me/skills', { skills }),
       setLocation: (b: ProviderLocationInput) => put<MyProvider>('/providers/me/location', b),
       addService: (b: ServiceOfferingInput) => post<ServiceOffering>('/providers/me/services', b),
@@ -242,6 +259,9 @@ export function createApiClient(opts: ClientOptions) {
       checkout: (planId: string) => post<CheckoutSession>('/subscriptions/checkout', { planId }),
       verify: (b: { razorpay_payment_id: string; razorpay_subscription_id: string; razorpay_signature: string }) => post<SubscriptionDto>('/subscriptions/verify', b),
       cancel: () => post<SubscriptionDto>('/subscriptions/cancel'),
+      /** 'demo' until Razorpay goes live: plans activate instantly, no money moves. */
+      mode: () => get<{ mode: 'razorpay' | 'demo' }>('/subscriptions/mode'),
+      demoPay: (planId: string) => post<SubscriptionDto>('/subscriptions/demo-pay', { planId }),
     },
     payments: { mine: () => get<PaymentDto[]>('/payments/me') },
     /** In-app chat: one conversation per customer–provider pair. Starting again returns the existing one. */
@@ -277,7 +297,7 @@ export function createApiClient(opts: ClientOptions) {
       subscribe: (onEvent: (e: RealtimeEvent) => void, o?: { fetchImpl?: typeof fetch; onStatus?: (s: 'connecting' | 'open' | 'closed') => void }) =>
         subscribeSse(`${opts.baseUrl}/notifications/stream`, () => Promise.resolve(opts.tokens.get()), refresh, onEvent, o),
     },
-    media: { sign: (b: { purpose: 'AVATAR' | 'COVER' | 'PORTFOLIO' | 'VERIFICATION' | 'ENQUIRY' | 'SUPPORT'; contentType: string }) => post<UploadSignature>('/media/sign', b) },
+    media: { sign: (b: { purpose: 'AVATAR' | 'COVER' | 'PORTFOLIO' | 'VERIFICATION' | 'ENQUIRY' | 'SUPPORT' | 'AUDIO'; contentType: string }) => post<UploadSignature>('/media/sign', b) },
     reports: { create: (b: CreateReportInput) => post<{ id: string }>('/reports', b) },
     /** Block a provider from the profile screen (blocks the provider's user account). */
     blockProvider: (providerId: string) => post<{ blocked: true }>(`/providers/${providerId}/block`),

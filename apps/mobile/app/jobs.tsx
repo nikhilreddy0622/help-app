@@ -39,7 +39,7 @@ export default function Jobs() {
             value={term} onChangeText={setTerm} onSubmitEditing={() => setQuery(term.trim())} returnKeyType="search"
             placeholder="Search roles, e.g. electrician" placeholderTextColor={colors.textMuted}
             accessibilityLabel="Search jobs"
-            style={{ flex: 1, height: 50, fontFamily: 'Inter_500Medium', fontSize: 15, color: colors.text }}
+            style={{ flex: 1, height: 50, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }}
           />
         </View>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>

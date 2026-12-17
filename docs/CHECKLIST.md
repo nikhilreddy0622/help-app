@@ -196,3 +196,115 @@ Remaining / known issues:
 - FIXED: registration redirected to sign-in before the session had loaded.
 - IN PROGRESS: EAS production build 07c632de (version code bumped automatically). Submit to Play only after the API is deployed (push to main, then Render).
 - Note: the build archive is 274 MB. Add an `.easignore` (marketing.zip, .gemini, apps/web, apps/ios) to speed up uploads.
+- DONE: API deployed (push d2638d9). Render served the new code about 100 s later, with 258 categories and 20 sectors live.
+- DONE: EAS production build 07c632de, version 0.1.0 (versionCode 3), AAB ready.
+- BLOCKED: `eas submit` needs a Google Play service account key, which can't be set up non-interactively. Upload the AAB in Play Console by hand, or run `eas submit -p android` once interactively to add the key.
+
+## 2026-12-17 pricing ₹9/month + simple-listing proposal
+- Seed plans are now ₹9/month and ₹90/year (local DB updated; verification feature line dropped). **Live price must be changed in admin → Plans**, which creates a new Razorpay plan on the next checkout. Autopay = existing Razorpay Subscriptions; full test later.
+- Proposal for a one-page, 5-field listing is in `docs/REGISTRATION_SIMPLE.md`. Not built; waiting for the owner's go-ahead.
+
+## 2026-12-17 — App redesign, help ID, one-page listing, demo payments (owner gave full ownership)
+- DONE: New look across the app. Marigold is the one loud colour (primary buttons, active tab, the ID card), with warm chalk, white paper and ink. Display type is Sora, body is Figtree. Tokens live in `packages/ui-tokens`; the website follows them automatically.
+- DONE: Feel. Gentle tap, page and success sounds plus light vibration on every button, chip, tab and card (`apps/mobile/lib/feel.ts`, our own synthesized clips in `assets/sounds`). Profile → "Sounds and vibration" turns both off.
+- DONE: help loader. The "h" writes itself, then the marigold dot drops in (`components/Logo.tsx` `HelpMark`/`BrandLoader`), with a reduced-motion fallback.
+- DONE: Custom tab bar with a sliding pill and a raised marigold "Get listed" centre tab.
+- DONE: help ID card (`components/identity/IdCard.tsx`). The ID number comes from `helpIdNumber()` in `@help/domain`. It appears on Home, Get listed, sign-in, the professional Home (with Share), the public profile and the celebration screen. It shows public facts only.
+- DONE: One-page listing (`components/onboarding/QuickListing.tsx`, `POST /providers/me/quick`).
+  - Fields: photo, name, work (or "Other"), years, auto location with map change and PIN, how you work, Aadhaar, and a licence field only for regulated work.
+  - The card preview fills in live. The listing is published with Mon–Sat 9–7 default hours.
+  - The old step editors remain for "My page" section edits.
+- DONE: Aadhaar (owner: required, no DigiLocker for now).
+  - Format plus Verhoeff checksum is checked in `@help/validation`.
+  - Only the last 4 digits and a keyed HMAC (used to catch duplicates) are stored. The full number is never stored or returned.
+  - Migration `20261217090000_provider_aadhaar` is applied to the local `help` and `help_test` databases.
+- DONE: Demo payments (`PAYMENTS_MODE=demo`, `POST /subscriptions/demo-pay`, `GET /subscriptions/mode`). The plan activates through `applyStatus` with a ₹-amount payment marked `method=demo`, and no money moves. The endpoint returns 403 when the mode is `razorpay`. The listing payment sheet, the Plan screen and the old plan step all use it.
+- DONE: Customer Home rebuilt: people near you (portrait cards with "Free now"), find by work, and the "Get my help ID" card. Get listed tab and sign-in screen rebuilt around the ID card.
+- DONE: Professional Home rebuilt: ID card with Share and See my page, one-tap Free/Busy/Away that saves instantly, 30-day numbers, and a "Make your page stronger" checklist.
+- DONE: Public profile opens with the person's ID card. Tabs are ink. Button icons always take the label colour.
+- Rule change: publishing no longer needs a priced service (`missingForPublish`); cards show "Ask for price".
+- Tests: domain 30/30, validation 3/3, API 40/40 (new `test/listing.test.ts`: quick listing, Aadhaar storage, bad or duplicate Aadhaar, licence rule, demo pay on/off). Mobile and web typecheck are clean.
+- Verified in the mobile-web preview: new user signs in → one-page form → errors → wrong Aadhaar caught → save → ₹9 demo pay → celebration → listed (local DB checked: ACTIVE, discoverable, last-4 only).
+- PENDING before release:
+  - Deploy the API and run migration `20261217090000_provider_aadhaar` on live.
+  - Set `PAYMENTS_MODE=demo` on Render until Razorpay goes live.
+  - Live price change in admin → Plans.
+  - Remove the `.env.local` files before any build.
+- NOT TESTED: real sounds and vibration, camera, GPS and photo upload on a phone (the web preview has no sound or haptics). The web preview used a placeholder photo set in the local DB.
+- Known issues: the dev-only "ROUTE_NAMES_CHANGED" toast on mode switch (existed before). Insights charts look empty for brand-new professionals.
+- 2026-12-17 follow-up (owner review):
+  - Our own `Toggle` replaces the system Switch everywhere. The web version showed a teal knob on an orange track.
+  - Primary buttons are now ink with white text. Marigold is kept for accents only: the card, the centre tab and highlights.
+  - Duplicate "Post a job" button and double footer border removed (My jobs, job editor).
+  - Stats use 2×2 `StatTile`s on Home and Insights. Insights has one main chart with an empty-state message.
+  - "help ID" is renamed "Work card", so it doesn't look like a government ID. The card shows the help logo plus "Work card", and the garland no longer clips.
+
+## 2026-12-17 — help ID, share kit, neighbour recommendations, voice intro, in-app messages
+Done (running, tested):
+- **help ID**: a permanent 8-digit number per professional, shown as "HLP 8182 2176".
+  - Column `ProviderProfile.helpId` (unique). Migration `20261217120000_help_id_recommend_voice` backfills existing profiles.
+  - Allocated in `ensureHelpId`. Shared format/parse/generate rules live in `@help/domain` (`formatHelpId`, `parseHelpId`, `newHelpId`).
+  - `GET /providers/id/:helpId` returns the page slug. Typing a help ID in Search opens that person.
+- **Work card**: shows the help ID, a QR code to the public page (`QrCode`, drawn with `qrcode-generator` and SVG) and the "Recommended by N neighbours" count.
+- **Share kit** (`ShareKit`):
+  - Send link (WhatsApp or any app), copy link, full-screen QR.
+  - "Share as picture" for WhatsApp Status uses `react-native-view-shot` and `expo-sharing`. It only appears once the next app build includes those native modules, and is hidden on web.
+- **Neighbour recommendations**:
+  - New `Recommendation` table. `POST`/`DELETE /providers/:id/recommend`: one per person, can be taken back, not for yourself, 20 a day.
+  - Only the count is public; who recommended is never exposed.
+  - `RecommendCard` on the public page; owners see their own count.
+- **Voice intro**:
+  - 15-second recording (`VoiceRecorder` on Home) and playback (`VoicePlayer` on the public page).
+  - `AUDIO` upload purpose (m4a/mp3/webm/aac, 2 MB). `PUT /providers/me/voice`.
+  - Microphone permission turned on in app.json, with the expo-audio permission text.
+- **In-app messages, no system pop-ups**:
+  - `ToastHost` and `DialogHost` are mounted at the root. `lib/alert.ts` replaces React Native's Alert in all 27 files.
+  - Notices become toasts (success, warning or info). Questions become our own dialog.
+- **Friendly errors**:
+  - `errorMessage` never shows technical text: network → "We can't reach help right now…", 5xx → "Something went wrong on our side…", and code-looking messages are filtered out.
+  - The crash screen is branded. Stack details show in dev builds only, behind a toggle.
+- Owners no longer see Save / Block / Report on their own page.
+- Tests: API 45/45 (new `test/identity.test.ts`: 5 tests), domain 29/29, validation 3/3. Mobile and web `tsc` clean.
+- Checked in the preview: card with help ID and QR, share sheet, copy-link toast, voice card, help ID search (found / not found), in-app block dialog.
+
+Not tested here (needs a phone build): recording and playing a voice intro, share-as-picture, real QR scanning.
+
+Before release:
+- Run the migration on live.
+- **Play Console Data safety: add "Audio → Voice or sound recordings"** (optional, user-provided, shown publicly on their page), since the app now uses the microphone.
+- New native modules (expo-sharing, react-native-view-shot, expo-audio recording) need a new app build.
+- 2026-12-17 card back:
+  - Tap the work card to flip it (`FlipCard`).
+  - The back (`CardBack`) holds printable facts only: up to 3 prices, working hours ("Mon–Sat · 9 AM – 7 PM", `hoursSummary`), languages, recommendations and the site address.
+  - Owner decision: no voice on the card, since it is shared as a picture and printed. The voice plays on the public page; when a voice intro exists, the front's QR says "Scan to hear me".
+  - `MyProvider.workingRules` added.
+  - Local test profile Ravi has 2 sample prices and languages (local DB only).
+
+## 2026-12-17 — owner review round 3
+Done (typecheck clean; API 46/46; checked in preview):
+- **Numbers and phones**:
+  - `Input` has `digits` (letters dropped instantly) and `prefix` (fixed "+91" / "₹").
+  - Used on job pay and openings, and service price.
+  - Phones show as "+91 90000 77001" (`localPhone`).
+- **Calmer colour**:
+  - Peach soft fills are now warm neutrals (ui-tokens `accent*`, `teal*Tint/Soft`).
+  - Rust fills are now ink: Message buttons, own chat and support bubbles, unread badge, filter, slider, stepper.
+  - Profile header is white. The centre "Get listed" tab is an ink circle. Home "work card" block is white.
+  - Orange is kept for the work card and small highlights.
+- **Insights**: one daily chart with a faint marker for every day, ink bars and body-font figures.
+- **Live work card**:
+  - The card shows live status (Free now / Busy / Away).
+  - Any successful change to my profile (`onWrite` hook in the api client → `lib/query.ts`) refreshes My provider, Home and public page data.
+  - The public page re-checks every 30s.
+  - Saved-data cache bumped to v2.
+- **Empty screens**: `EmptyState` supports how-it-works `steps`. My jobs and Messages (both modes) use them, and professional Messages has "Share my card".
+- **help ID search everywhere** (`HelpIdHit`, `useOpenHelpId`): Search, Discover, All kinds of work and category pages. Typing "HLP 8182 2176" / "8182 2176" / "81822176" shows "Open HLP …".
+- **Recent searches**:
+  - `DELETE /users/me/recent-searches` and `/:id` (own only, tested).
+  - Search has "Clear all" and × per item; Discover has "Clear".
+- **Jobs findable**: "Looking for work?" card on Home with the count of nearby jobs, and a "Jobs near you" chip on Discover.
+- **App icon, splash, Android adaptive icon, favicon and notification icon redrawn in the current brand** (ink, white h, marigold dot). They were still the old navy #172B4D. app.json colours updated. The animated logo (`HelpMark`, `BrandLoader`) already existed: start-up, setup, slow connection and crash screen.
+
+Needs the next app build: the new icons and splash.
+
+- **Verification research**: `docs/VERIFICATION_PLAN.md`, a proposal for a trust ladder with a progress tracker, DigiLocker ID checks, admin work review and an optional background check. Waiting for owner approval; nothing built yet.

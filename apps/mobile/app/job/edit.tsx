@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { JobType } from '@help/types';
@@ -86,7 +87,7 @@ export default function JobEdit() {
     <Screen
       title={editing ? 'Edit job posting' : 'Post a job'}
       contentStyle={{ padding: 16, gap: 16 }}
-      footer={<View style={{ padding: 16, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white }}><Button title={editing ? 'Save changes' : 'Post job'} loading={save.isPending} onPress={() => save.mutate()} /></View>}
+      footer={<><Button title={editing ? 'Save changes' : 'Post job'} loading={save.isPending} onPress={() => save.mutate()} /></>}
     >
       <Input label="Job title" value={f.title} onChangeText={(v) => set({ title: v })} placeholder="e.g. Helper electrician" error={errors.title} maxLength={100} />
       <Input label="Description" value={f.description} onChangeText={(v) => set({ description: v })} placeholder="What the work involves, timing, requirements…" multiline error={errors.description} maxLength={2000} />
@@ -106,15 +107,15 @@ export default function JobEdit() {
       <View style={{ gap: 8 }}>
         <T v="label" weight={600}>Pay (optional)</T>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><Input label="From ₹" value={f.payMin} onChangeText={(v) => set({ payMin: v.replace(/[^0-9]/g, '') })} inputMode="numeric" error={errors.payMinPaise} /></View>
-          <View style={{ flex: 1 }}><Input label="To ₹" value={f.payMax} onChangeText={(v) => set({ payMax: v.replace(/[^0-9]/g, '') })} inputMode="numeric" /></View>
+          <View style={{ flex: 1 }}><Input label="From" prefix="₹" digits maxLength={7} value={f.payMin} onChangeText={(v) => set({ payMin: v })} error={errors.payMinPaise} /></View>
+          <View style={{ flex: 1 }}><Input label="To" prefix="₹" digits maxLength={7} value={f.payMax} onChangeText={(v) => set({ payMax: v })} /></View>
         </View>
         <Segmented value={f.payUnit} onChange={(k) => set({ payUnit: k })} options={[{ key: 'month', label: '/month' }, { key: 'day', label: '/day' }, { key: 'hour', label: '/hour' }]} compact />
       </View>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1.4 }}><Input label="City" value={f.city} onChangeText={(v) => set({ city: v })} placeholder="Bengaluru" /></View>
-        <View style={{ flex: 1 }}><Input label="Openings" value={f.openings} onChangeText={(v) => set({ openings: v.replace(/[^0-9]/g, '') })} inputMode="numeric" /></View>
+        <View style={{ flex: 1 }}><Input label="Openings" digits maxLength={3} value={f.openings} onChangeText={(v) => set({ openings: v })} /></View>
       </View>
       <Input label="Area / locality (optional)" value={f.locality} onChangeText={(v) => set({ locality: v })} placeholder="e.g. Koramangala" />
 

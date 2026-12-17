@@ -100,6 +100,11 @@ export interface ReviewDto {
 }
 
 export interface ProviderPublicProfile extends ProviderCard {
+  /** Public help ID digits ("81855133"); show with formatHelpId. */
+  helpId: string;
+  voiceIntroUrl: string | null;
+  recommendCount: number;
+  recommendedByMe: boolean;
   /** Only set when the owner views their own profile before it is live. */
   preview?: boolean;
   bio: string | null;

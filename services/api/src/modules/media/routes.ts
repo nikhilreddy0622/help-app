@@ -13,7 +13,7 @@ import { requireUser } from '../../middleware/auth';
 export const mediaRouter = Router();
 
 const MB = 1024 * 1024;
-const LIMITS: Record<string, number> = { 'image/jpeg': 5 * MB, 'image/png': 5 * MB, 'image/webp': 5 * MB, 'video/mp4': 50 * MB, 'application/pdf': 10 * MB };
+const LIMITS: Record<string, number> = { 'image/jpeg': 5 * MB, 'image/png': 5 * MB, 'image/webp': 5 * MB, 'video/mp4': 50 * MB, 'application/pdf': 10 * MB, 'audio/mp4': 2 * MB, 'audio/mpeg': 2 * MB, 'audio/webm': 2 * MB, 'audio/aac': 2 * MB };
 const ALLOWED: Record<string, string[]> = {
   AVATAR: ['image/jpeg', 'image/png', 'image/webp'],
   COVER: ['image/jpeg', 'image/png', 'image/webp'],
@@ -21,6 +21,8 @@ const ALLOWED: Record<string, string[]> = {
   VERIFICATION: ['image/jpeg', 'image/png', 'application/pdf'],
   ENQUIRY: ['image/jpeg', 'image/png', 'image/webp'],
   SUPPORT: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+  /** 15-second voice intro. */
+  AUDIO: ['audio/mp4', 'audio/mpeg', 'audio/webm', 'audio/aac'],
 };
 
 /** Signed direct-to-Cloudinary upload params. Verification documents are `authenticated` (private) assets. */
@@ -31,7 +33,8 @@ mediaRouter.post('/sign', requireUser, ah(async (req, res) => {
     if (env.NODE_ENV === 'production') throw unavailable('Media uploads');
     return ok(res, localSignature(req, req.user!.id, b.purpose, b.contentType));
   }
-  const resource = b.contentType.startsWith('video/') ? 'video' : 'image';
+  // Cloudinary stores audio under the "video" resource type.
+  const resource = b.contentType.startsWith('video/') || b.contentType.startsWith('audio/') ? 'video' : 'image';
   const type = b.purpose === 'VERIFICATION' ? 'authenticated' : 'upload';
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = `help/${req.user!.id}/${b.purpose.toLowerCase()}`;
@@ -52,7 +55,7 @@ mediaRouter.post('/sign', requireUser, ah(async (req, res) => {
 // flow (sign -> multipart POST -> { secure_url }), so nothing changes in the apps.
 // ---------------------------------------------------------------------------
 export const LOCAL_UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
-const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'application/pdf': 'pdf' };
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'application/pdf': 'pdf', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/aac': 'aac' };
 const TOKEN_TTL_S = 10 * 60;
 
 function cloudinaryConfigured() {

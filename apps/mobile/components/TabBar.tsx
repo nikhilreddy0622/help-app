@@ -1,10 +1,72 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, type LayoutChangeEvent } from 'react-native';
 import { Tabs, Redirect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { colors } from '@/lib/theme';
 import { useSession, type Mode } from '@/lib/session';
+import { feel } from '@/lib/feel';
+import { Press } from './ui/Press';
+import { T } from './ui/Text';
 
-export interface TabDef { name: string; title: string; icon: (p: { color: string; size: number }) => React.ReactNode; badge?: number }
+export interface TabDef { name: string; title: string; icon: (p: { color: string; size: number }) => React.ReactNode; badge?: number; raised?: boolean }
+type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+const PILL_W = 58;
+const PILL_H = 32;
+
+function Bar({ state, emitter, navigateToTab, tabs }: BarProps & { tabs: TabDef[] }) {
+  const insets = useSafeAreaInsets();
+  const [w, setW] = useState(0);
+  const visible = state.routes.filter((r) => tabs.some((t) => t.name === r.name));
+  const activeName = state.routes[state.index]?.name;
+  const idx = Math.max(0, visible.findIndex((r) => r.name === activeName));
+  const slot = w / Math.max(visible.length, 1);
+  const x = useSharedValue(0);
+  const activeTab = tabs.find((t) => t.name === activeName);
+  useEffect(() => { if (slot) x.value = withSpring(idx * slot + (slot - PILL_W) / 2, { damping: 18, stiffness: 220, mass: 0.8 }); }, [idx, slot, x]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return (
+    <View style={{ backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 8), paddingTop: 8 }}>
+      <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row' }}>
+        {slot && !activeTab?.raised ? (
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, width: PILL_W, height: PILL_H, borderRadius: PILL_H / 2, backgroundColor: colors.surfaceMuted }, pill]} />
+        ) : null}
+        {visible.map((route) => {
+          const t = tabs.find((d) => d.name === route.name)!;
+          const focused = route.name === activeName;
+          const go = () => {
+            const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!focused && !e.defaultPrevented) { feel.nav(); navigateToTab(route.key); }
+          };
+          if (t.raised) {
+            return (
+              <Press key={route.key} onPress={go} scaleTo={0.92} accessibilityRole="tab" accessibilityLabel={t.title} accessibilityState={{ selected: focused }} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+                <View style={{ width: 50, height: 50, borderRadius: 25, marginTop: -18, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: colors.white, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+                  {t.icon({ color: colors.white, size: 22 })}
+                </View>
+                <T weight={focused ? 700 : 600} color={focused ? colors.ink : colors.textMuted} style={{ fontSize: 11.5, lineHeight: 14 }}>{t.title}</T>
+              </Press>
+            );
+          }
+          return (
+            <Press key={route.key} onPress={go} scaleTo={0.9} accessibilityRole="tab" accessibilityLabel={t.badge ? `${t.title}, ${t.badge} new` : t.title} accessibilityState={{ selected: focused }} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+              <View style={{ width: PILL_W, height: PILL_H, alignItems: 'center', justifyContent: 'center' }}>
+                {t.icon({ color: focused ? colors.ink : colors.textMuted, size: 22 })}
+                {t.badge ? (
+                  <View style={{ position: 'absolute', top: -2, right: 10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white }}>
+                    <T weight={700} color="#fff" style={{ fontSize: 10, lineHeight: 12 }}>{t.badge > 9 ? '9+' : t.badge}</T>
+                  </View>
+                ) : null}
+              </View>
+              <T weight={focused ? 700 : 500} color={focused ? colors.ink : colors.textMuted} style={{ fontSize: 11.5, lineHeight: 14 }}>{t.title}</T>
+            </Press>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 /** Shared tab navigator. Redirects when the saved mode does not match the tab group.
  *  `hidden` lists routes that live in the group but should NOT show as tabs (reachable by navigation only). */
@@ -12,37 +74,9 @@ export function ModeTabs({ mode, tabs, redirect, hidden = [] }: { mode: Mode; ta
   const { mode: current } = useSession();
   if (current !== mode) return <Redirect href={redirect as never} />;
   return (
-    <Tabs
-      backBehavior="initialRoute"
-      screenOptions={{
-        headerShown: false,
-        animation: 'none',
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: '#717171',
-        tabBarLabelStyle: { fontFamily: 'Inter_600SemiBold', fontSize: 11, marginTop: 2 },
-        tabBarStyle: { backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border, minHeight: 64, paddingTop: 6, elevation: 0, shadowOpacity: 0 },
-        tabBarBadgeStyle: { backgroundColor: colors.danger, color: '#fff', fontSize: 10 },
-      }}
-    >
-      {tabs.map((t) => (
-        <Tabs.Screen
-          key={t.name}
-          name={t.name}
-          options={{
-            title: t.title,
-            tabBarIcon: ({ color, size }) => (
-              <View style={{ width: 48, height: 30, alignItems: 'center', justifyContent: 'center' }}>
-                {t.icon({ color: String(color), size: Math.min(size, 22) })}
-              </View>
-            ),
-            tabBarBadge: t.badge ? t.badge : undefined,
-            tabBarAccessibilityLabel: t.badge ? `${t.title}, ${t.badge} new` : t.title,
-          }}
-        />
-      ))}
-      {hidden.map((name) => (
-        <Tabs.Screen key={name} name={name} options={{ href: null }} />
-      ))}
+    <Tabs backBehavior="initialRoute" tabBar={(p) => <Bar {...p} tabs={tabs} />} screenOptions={{ headerShown: false, animation: 'fade' }}>
+      {tabs.map((t) => <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />)}
+      {hidden.map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)}
     </Tabs>
   );
 }

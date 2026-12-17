@@ -92,7 +92,7 @@ export async function cancelMySubscription(userId: string) {
   const provider = await providerFor(userId);
   const sub = await currentSubscription(provider.id);
   if (!sub || !['ACTIVE', 'PAST_DUE', 'PENDING'].includes(sub.status)) throw badRequest('No active subscription to cancel');
-  if (sub.razorpaySubscriptionId) await razorpay().subscriptions.cancel(sub.razorpaySubscriptionId, true);
+  if (sub.razorpaySubscriptionId && !sub.razorpaySubscriptionId.startsWith('demo_')) await razorpay().subscriptions.cancel(sub.razorpaySubscriptionId, true);
   await prisma.subscription.update({ where: { id: sub.id }, data: { cancelAtPeriodEnd: true } });
   return subscriptionDto({ ...sub, cancelAtPeriodEnd: true });
 }
@@ -101,6 +101,31 @@ export async function paymentHistory(userId: string): Promise<PaymentDto[]> {
   const provider = await providerFor(userId);
   const payments = await prisma.payment.findMany({ where: { subscription: { providerId: provider.id } }, orderBy: { createdAt: 'desc' }, take: 100 });
   return payments.map((p) => ({ id: p.id, amountPaise: p.amountPaise, status: p.status, method: p.method, paidAt: p.paidAt?.toISOString() ?? null, invoiceUrl: p.invoiceUrl }));
+}
+
+/**
+ * Demo payment (PAYMENTS_MODE=demo only): records a ₹0-risk demo payment and activates the plan for one period.
+ * Status still changes only through applyStatus. Never available when PAYMENTS_MODE is 'razorpay'.
+ */
+export async function demoPay(userId: string, planId: string) {
+  if (env.PAYMENTS_MODE !== 'demo') throw new AppError(403, 'DEMO_DISABLED', 'Demo payments are turned off');
+  const provider = await providerFor(userId);
+  const plan = await prisma.subscriptionPlan.findFirst({ where: { id: planId, isActive: true } });
+  if (!plan) throw notFound('Plan');
+  const existing = await currentSubscription(provider.id);
+  if (existing && ['ACTIVE', 'PAST_DUE'].includes(existing.status)) throw conflict('You already have an active subscription', 'ALREADY_SUBSCRIBED');
+  const start = new Date();
+  const end = new Date(start);
+  if (plan.interval === 'MONTHLY') end.setMonth(end.getMonth() + 1); else end.setFullYear(end.getFullYear() + 1);
+  const sub = existing && existing.status === 'INCOMPLETE'
+    ? await prisma.subscription.update({ where: { id: existing.id }, data: { planId: plan.id } })
+    : await prisma.subscription.create({ data: { providerId: provider.id, planId: plan.id, status: 'INCOMPLETE', history: { create: { toStatus: 'INCOMPLETE', source: 'demo-checkout' } } } });
+  await prisma.payment.create({
+    data: { subscriptionId: sub.id, razorpayPaymentId: `demo_${sub.id}_${start.getTime()}`, amountPaise: plan.pricePaise, status: 'CAPTURED', method: 'demo', paidAt: start },
+  });
+  await applyStatus(sub.id, 'ACTIVE', 'demo', { currentPeriodStart: start, currentPeriodEnd: end });
+  const fresh = await prisma.subscription.findUniqueOrThrow({ where: { id: sub.id }, include: { plan: true } });
+  return subscriptionDto(fresh);
 }
 
 /** Single place that changes subscription status: writes history + refreshes discoverability atomically. */

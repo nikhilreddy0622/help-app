@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Image } from 'expo-image';
 import { Camera, ChevronDown, Crosshair, ImagePlus, Plus, Trash2, X } from 'lucide-react-native';
 import {
@@ -44,7 +45,7 @@ function AddOther({ placeholder, onAdd }: { placeholder: string; onAdd: (v: stri
   return (
     <View style={{ height: 46, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 6 }}>
       <TextInput value={v} onChangeText={setV} onSubmitEditing={add} returnKeyType="done" placeholder={placeholder} placeholderTextColor={colors.textMuted} accessibilityLabel={placeholder}
-        style={{ flex: 1, minWidth: 0, height: 46, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
+        style={{ flex: 1, minWidth: 0, height: 46, fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.text }} />
       <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add" hitSlop={8} style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted }}>
         <Plus size={18} color={colors.text} />
       </Pressable>
@@ -75,9 +76,9 @@ function SectorMosaic() {
       {groups.map((g) => {
         const t = tileColor(g.name);
         return (
-          <View key={g.id} style={{ width: '31.6%', aspectRatio: 1.25, borderRadius: 16, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 6 }}>
+          <View key={g.id} style={{ width: '31.6%', aspectRatio: 1.05, borderRadius: 16, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 6 }}>
             <CatIcon name={g.icon} size={26} color={t.fg} />
-            <T v="caption" align="center" numberOfLines={1} color={colors.text}>{g.name}</T>
+            <T v="caption" align="center" numberOfLines={3} color={colors.text}>{g.name}</T>
           </View>
         );
       })}
@@ -295,7 +296,7 @@ export function StepProfile() {
       <View style={{ alignItems: 'center', gap: 10 }}>
         <Press onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={draft.avatarUrl ? 'Change profile photo' : 'Add profile photo'} scaleTo={0.96}>
           <Avatar name={draft.displayName || '?'} url={draft.avatarUrl} size={112} rounded />
-          <View style={{ position: 'absolute', right: -2, bottom: -2, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.brand, borderWidth: 3, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', right: -2, bottom: -2, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ink, borderWidth: 3, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
             <Camera size={16} color="#fff" />
           </View>
         </Press>

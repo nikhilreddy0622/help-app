@@ -1,5 +1,7 @@
+import { Toggle } from '@/components/ui/Toggle';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Switch, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, ImagePlus, Plus, ShieldCheck, Trash2, Award } from 'lucide-react-native';
@@ -15,6 +17,7 @@ import { useSession } from '@/lib/session';
 import { askPushPermission } from '@/lib/push';
 import { colors } from '@/lib/theme';
 import { pickImage, uploadImage } from '@/lib/upload';
+import { PayPlan } from '@/components/identity/PayPlan';
 import { useRegisterSave, useStep } from './ctx';
 import { ServiceSuggestions } from './setup';
 
@@ -62,9 +65,9 @@ export function StepPricing() {
       <Button kind="secondary" title={provider?.services.length ? 'Add another service' : 'Add a service'} icon={<Plus size={18} color={colors.navy} />} onPress={() => open({})} />
       <Sheet visible={!!editing} onClose={() => setEditing(null)} title={editing?.id ? 'Edit service' : 'New service'} footer={<Button title="Save service" loading={busy} onPress={save} />}>
         <Input label="Service name" value={title} onChangeText={setTitle} placeholder="e.g. Fan installation" />
-        <Input label={'Price (₹)'} keyboardType="number-pad" value={rupees} onChangeText={(t) => setRupees(t.replace(/[^\d]/g, ''))} hint={rupees ? formatINR(Number(rupees) * 100) : undefined} />
+        <Input label="Price" prefix="₹" digits maxLength={7} value={rupees} onChangeText={setRupees} hint={rupees ? formatINR(Number(rupees) * 100) : undefined} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{UNITS.map(([k, l]) => <Chip key={k} label={l} selected={unit === k} onPress={() => setUnit(k)} />)}</View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><T>Price is negotiable</T><Switch value={negotiable} onValueChange={setNegotiable} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><T>Price is negotiable</T><Toggle value={negotiable} onValueChange={setNegotiable} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
         {err ? <T v="caption" color={colors.danger}>{err}</T> : null}
       </Sheet>
     </View>
@@ -115,7 +118,7 @@ export function StepAvailability() {
           <Card key={d} style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <T v="heading" color={colors.text}>{WEEKDAYS[d]}</T>
-              <Switch accessibilityLabel={`${WEEKDAYS[d]} open`} value={rs.length > 0} onValueChange={() => toggle(d)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
+              <Toggle accessibilityLabel={`${WEEKDAYS[d]} open`} value={rs.length > 0} onValueChange={() => toggle(d)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
             </View>
             {rs.map((r, i) => <RangeRow key={i} r={r} onChange={(n) => setDays((x) => ({ ...x, [d]: rs.map((y, j) => (j === i ? n : y)) }))} onRemove={() => setDays((x) => ({ ...x, [d]: rs.filter((_, j) => j !== i) }))} />)}
             {rs.length > 0 ? <Button kind="ghost" size="sm" title="Add another range" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => setDays((x) => ({ ...x, [d]: [...rs, { start: Math.min(1380, (rs[rs.length - 1]?.end ?? 600) + 60), end: Math.min(1440, (rs[rs.length - 1]?.end ?? 600) + 180) }] }))} /> : <T v="caption">Closed</T>}
@@ -124,7 +127,7 @@ export function StepAvailability() {
       })}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1 }}><T>By appointment only</T><T v="caption">Shows {'"'}by appointment{'"'} instead of working hours</T></View>
-        <Switch accessibilityLabel="Appointment only" value={appt} onValueChange={setAppt} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
+        <Toggle accessibilityLabel="Appointment only" value={appt} onValueChange={setAppt} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
       </View>
     </View>
   );
@@ -204,6 +207,7 @@ export function StepPlan({ onDone, onLater }: { onDone: () => void; onLater?: ()
   useRegisterSave(async () => true);
   const chosen: SubscriptionPlanDto | undefined = plans.data?.find((p) => p.id === planId) ?? plans.data?.[0];
   const missing = provider?.missingForPublish ?? [];
+  const mode = useQuery({ queryKey: ['pay-mode'], queryFn: () => api.subscriptions.mode(), staleTime: 60_000 });
 
   const pay = async () => {
     if (!chosen) return;
@@ -227,6 +231,15 @@ export function StepPlan({ onDone, onLater }: { onDone: () => void; onLater?: ()
   };
 
   const p = preview.data;
+  if (mode.data?.mode === 'demo') {
+    return (
+      <View style={{ gap: 16 }}>
+        <T color={colors.textSubtle}>Choose a plan to show up when people near you search.</T>
+        <PayPlan onPaid={() => { void refresh(); onDone(); }} onRazorpay={() => undefined} />
+        {onLater ? <Button kind="ghost" title="I'll pay later" onPress={onLater} /> : null}
+      </View>
+    );
+  }
   return (
     <View style={{ gap: 20 }}>
       {p ? (

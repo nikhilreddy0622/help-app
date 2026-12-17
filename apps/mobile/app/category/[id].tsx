@@ -1,3 +1,5 @@
+import { HelpIdHit, useOpenHelpId } from '@/components/HelpIdHit';
+import { parseHelpId } from '@help/domain';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,6 +27,7 @@ function ServiceRow({ s, onPress, last, ink }: { s: Category; onPress: () => voi
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { open: openHelpId } = useOpenHelpId();
   const cats = useCategories();
   const [term, setTerm] = useState('');
   const group = cats.data?.find((c) => c.id === id);
@@ -64,14 +67,15 @@ export default function CategoryScreen() {
           {all.length > 8 ? (
             <View style={[{ marginHorizontal: 16, marginTop: 18, height: 48, borderRadius: 14, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }, shadowSm]}>
               <Search size={19} color={tone.fg} strokeWidth={2.5} />
-              <TextInput value={term} onChangeText={setTerm} placeholder={`Search in ${group?.name ?? 'this category'}`} placeholderTextColor={colors.textMuted} accessibilityLabel="Search services"
-                style={{ flex: 1, height: 48, fontFamily: 'Inter_500Medium', fontSize: 15, color: colors.text }} />
+              <TextInput value={term} onChangeText={setTerm} placeholder={`Search in ${group?.name ?? 'this category'}`} placeholderTextColor={colors.textMuted} accessibilityLabel="Search services or a help ID" returnKeyType="search" onSubmitEditing={() => openHelpId(term)}
+                style={{ flex: 1, height: 48, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }} />
             </View>
           ) : null}
         </View>
 
         <View style={{ padding: 16, gap: 18 }}>
-          {cats.isPending ? <ListSkeleton count={4} /> : sections.length === 0 ? (
+          <HelpIdHit text={term} />
+          {cats.isPending ? <ListSkeleton count={4} /> : sections.length === 0 ? (parseHelpId(term) ? null : 
             <EmptyState title="No matching services" body="Try a different word." />
           ) : sections.map(([heading, list]) => (
             <View key={heading} style={{ gap: 10 }}>

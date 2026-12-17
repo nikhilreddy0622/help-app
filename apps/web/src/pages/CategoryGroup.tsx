@@ -68,7 +68,7 @@ export default function CategoryGroup() {
             <ul className="card divide-y divide-divider overflow-hidden">
               {list.map((s) => (
                 <li key={s.id}>
-                  <Link to={`/c/${s.slug}/${location.citySlug}`} className="flex min-h-[56px] items-center gap-3 px-5 font-semibold hover:bg-surface" style={{ color: '#121722' }}>
+                  <Link to={`/c/${s.slug}/${location.citySlug}`} className="flex min-h-[56px] items-center gap-3 px-5 font-semibold hover:bg-surface" style={{ color: '#1F1B16' }}>
                     <span className="h-2 w-2 flex-none rounded-full" style={{ background: t.fg, opacity: 0.6 }} aria-hidden />
                     <span className="flex-1">{s.name}</span>
                     {s.providerCount ? <span className="rounded-full bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-fg">{s.providerCount} pro{s.providerCount === 1 ? '' : 's'}</span> : null}

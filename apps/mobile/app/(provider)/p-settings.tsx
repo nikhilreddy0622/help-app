@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Phone, Zap, Bell, ChevronRight, FileText, LifeBuoy, Link2, LogOut, Monitor, Receipt, RefreshCw, ShieldCheck, PencilLine } from 'lucide-react-native';
 import { Group, Row, TabHeader } from '@/components/Screen';
+import { FeelToggle } from '@/components/FeelToggle';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { Button, T } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -31,6 +32,7 @@ export default function ProviderSettings() {
           <Row icon={ic(Phone)} label="Contact settings" right={chev} onPress={() => router.push('/contact-settings')} />
           <Row icon={ic(Zap)} label="Quick replies" right={chev} onPress={() => router.push('/quick-replies')} />
           <Row icon={ic(Bell)} label="Notifications" right={chev} onPress={() => router.push('/notifications/settings')} />
+          <FeelToggle />
         </Group>
         <Group>
           <Row icon={ic(PencilLine)} label="Account details" right={chev} onPress={() => router.push('/account/edit')} />

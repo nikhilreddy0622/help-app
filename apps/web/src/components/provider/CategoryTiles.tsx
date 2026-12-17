@@ -21,7 +21,7 @@ export function CategoryTiles({ groups }: { groups: Category[] }) {
         const t = tileColor(c.slug);
         return (
           <li key={c.id}>
-            <Link to={`/services/${c.slug}`} className={more} style={{ color: '#121722' }}>
+            <Link to={`/services/${c.slug}`} className={more} style={{ color: '#1F1B16' }}>
               <span className="flex aspect-square w-full items-center justify-center rounded-lg" style={{ background: t.bg, color: t.fg }}>
                 <CategoryIcon slug={c.slug} icon={c.icon} className="h-8 w-8" />
               </span>

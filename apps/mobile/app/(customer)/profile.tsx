@@ -5,10 +5,12 @@ import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, Briefcase, BriefcaseBusiness, ChevronRight, FileText, Heart, Link2, LifeBuoy, LogOut, Monitor, PencilLine, ShieldCheck } from 'lucide-react-native';
 import { Group, Row, TabHeader } from '@/components/Screen';
+import { FeelToggle } from '@/components/FeelToggle';
 import { Avatar, Button, Card, T } from '@/components/ui';
 import { NearbyPeople } from '@/components/NearbyPeople';
 import { useSession } from '@/lib/session';
 import { ModeSwitch } from '@/components/ModeSwitch';
+import { localPhone } from '@/lib/format';
 import { colors } from '@/lib/theme';
 
 const chev = <ChevronRight size={18} color={colors.textMuted} />;
@@ -52,20 +54,20 @@ export default function Profile() {
       ) : (
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
           <TabHeader title="Profile" right={<ModeSwitch />} />
-          <View style={{ backgroundColor: colors.brand, borderRadius: 24, padding: 18, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+          <View style={{ backgroundColor: colors.white, borderRadius: 24, padding: 18, flexDirection: 'row', gap: 14, alignItems: 'center', borderWidth: 1, borderColor: colors.border }}>
             <Avatar name={me?.name} url={me?.avatarUrl} size={60} />
             <View style={{ flex: 1 }}>
-              <T v="title" color="#fff" numberOfLines={1}>{me?.name ?? 'Add your name'}</T>
-              <T color="#FBEFEA" numberOfLines={1} style={{ fontSize: 14 }}>{me?.phone ?? me?.email}</T>
+              <T v="title" numberOfLines={1}>{me?.name ?? 'Add your name'}</T>
+              <T color={colors.textSubtle} numberOfLines={1} style={{ fontSize: 14, marginTop: 2 }}>{me?.phone ? `+91 ${localPhone(me.phone)}` : me?.email}</T>
             </View>
-            <Button kind="accent" size="sm" title="Edit" onPress={() => router.push('/account/edit')} />
+            <Button kind="secondary" size="sm" title="Edit" onPress={() => router.push('/account/edit')} />
           </View>
           <Card style={{ gap: 12, backgroundColor: colors.accentSoft }}>
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}><BriefcaseBusiness size={22} color={colors.accentInk} /></View>
               <View style={{ flex: 1 }}>
                 <T v="heading" color={colors.accentInk}>{me?.hasProviderProfile ? 'Your professional profile' : 'Offer your services'}</T>
-                <T v="caption" color="#8F3322">{me?.hasProviderProfile ? 'Manage your status, chats and plan.' : 'Create a profile and get found by customers nearby.'}</T>
+                <T v="caption" color={colors.textSubtle}>{me?.hasProviderProfile ? 'Manage your status, chats and plan.' : 'Create a profile and get found by customers nearby.'}</T>
               </View>
             </View>
             {me?.hasProviderProfile
@@ -74,6 +76,7 @@ export default function Profile() {
           </Card>
           <Group>
             <Row icon={ic(Bell)} label="Notifications" right={chev} onPress={() => router.push('/notifications')} />
+            <FeelToggle />
             <Row icon={ic(Heart)} label="Saved professionals" right={chev} onPress={() => router.push('/saved')} />
             <Row icon={ic(Briefcase)} label="Jobs board" right={chev} onPress={() => router.push('/jobs')} />
           </Group>

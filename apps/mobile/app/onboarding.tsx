@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Platform, View } from 'react-native';
+import { BackHandler, Platform, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Screen } from '@/components/Screen';
@@ -9,6 +10,7 @@ import { Ctx, EMPTY_DRAFT, type Draft } from '@/components/onboarding/ctx';
 import { StepAbout, StepWhere, StepYou } from '@/components/onboarding/setup';
 import { RegisterIntro, StepBasic, StepDetails, StepPlace, StepProfile } from '@/components/onboarding/register';
 import { StepAvailability, StepPlan, StepPortfolio, StepPricing, StepVerification } from '@/components/onboarding/steps2';
+import { QuickListing } from '@/components/onboarding/QuickListing';
 import { api, kv, setKv } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
@@ -94,6 +96,9 @@ export default function Onboarding() {
   };
 
   if (!me) return <Screen title="Set up profile">{null}</Screen>;
+  // New and returning professionals get the one-page work card form; a section edit (from My page) keeps its own editor.
+  // The old 6-step flow is still reachable only for the 'plan' step (?section=plan).
+  if (!isEdit && s0 !== 'plan') return <QuickListing />;
   if (mine.isError && !mine.data) return <Screen title="Set up profile"><ErrorState error={mine.error} onRetry={() => mine.refetch()} /></Screen>;
   if (!hydrated) return <Screen title="Set up profile"><BrandLoader full={false} /></Screen>;
 

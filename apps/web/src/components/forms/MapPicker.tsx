@@ -8,7 +8,7 @@ interface Props {
   height?: number;
 }
 
-const TEAL = '#0F766E';
+const TEAL = '#B8432E';
 
 /** Self-contained Leaflet + OpenStreetMap picker (free, no key, no deps). Drag the pin or tap to choose. */
 function html(v: LatLng, radiusKm: number) {

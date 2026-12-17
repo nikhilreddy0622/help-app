@@ -13,12 +13,12 @@ import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, focusManager, type Query } from '@tanstack/react-query';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
-import { ApiError, HEALTH_URL } from './api';
+import { ApiError, HEALTH_URL, setWriteHandler } from './api';
 import { isConnected, netStatus, setDeviceOnline, setServerReachable } from './netStatus';
 
 const DAY = 24 * 60 * 60_000;
 /** Bump when cached shapes change so old saved data is discarded. */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2'; // v2: work card fields (helpId, workingRules, voice, recommendations)
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +33,21 @@ export const queryClient = new QueryClient({
     },
     mutations: { networkMode: 'always', retry: false },
   },
+});
+
+/**
+ * Keep the work card live: any change to my professional profile (status, hours, prices, photo, voice…)
+ * refreshes the card on Home, My page and the public page right away, wherever the change was made.
+ */
+setWriteHandler((_method, path) => {
+  if (path.startsWith('/providers/me') || path.startsWith('/subscriptions') || path.startsWith('/users/me')) {
+    void queryClient.invalidateQueries({ queryKey: ['my-provider'] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    void queryClient.invalidateQueries({ queryKey: ['provider'] });
+  } else if (/^\/providers\/[^/]+\/recommend/.test(path)) {
+    void queryClient.invalidateQueries({ queryKey: ['provider'] });
+    void queryClient.invalidateQueries({ queryKey: ['my-provider'] });
+  }
 });
 
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'help.query-cache', throttleTime: 1000 });

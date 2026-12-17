@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { BadgeCheck } from 'lucide-react-native';
 import { indianPhone, z } from '@help/validation';
 import { OtpBoxes } from '@/components/OtpBoxes';

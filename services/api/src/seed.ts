@@ -38,8 +38,9 @@ export async function seedCatalog() {
     i++;
   }
   const plans = [
-    { code: 'PRO_MONTHLY', name: 'Pro Monthly', interval: 'MONTHLY' as const, pricePaise: 19900, features: ['Visible in search', 'Unlimited enquiries', 'Verified badge eligibility', 'Dashboard insights'] },
-    { code: 'PRO_YEARLY', name: 'Pro Yearly', interval: 'YEARLY' as const, pricePaise: 199900, features: ['Everything in Monthly', '2 months free', 'Priority support'] },
+    // Owner pricing 2026-12-17: ₹9/month (autopay via Razorpay subscriptions); yearly keeps "2 months free".
+    { code: 'PRO_MONTHLY', name: 'Pro Monthly', interval: 'MONTHLY' as const, pricePaise: 900, features: ['Visible in search', 'Unlimited enquiries', 'Dashboard insights'] },
+    { code: 'PRO_YEARLY', name: 'Pro Yearly', interval: 'YEARLY' as const, pricePaise: 9000, features: ['Everything in Monthly', '2 months free', 'Priority support'] },
   ];
   for (const p of plans) {
     await prisma.subscriptionPlan.upsert({ where: { code: p.code }, create: p, update: { name: p.name, features: p.features } });

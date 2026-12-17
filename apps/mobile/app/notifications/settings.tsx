@@ -1,5 +1,7 @@
+import { Toggle } from '@/components/ui/Toggle';
 import React, { useEffect, useState } from 'react';
-import { Alert, Switch, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NotificationCategory, NotificationPreferences } from '@help/types';
 import { CATEGORY_LABEL } from '@/components/NotifIcon';
@@ -33,15 +35,15 @@ function Editor({ initial }: { initial: NotificationPreferences }) {
         {CATS.map((c, i) => (
           <View key={c} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, minHeight: 52, borderBottomWidth: i < CATS.length - 1 ? 1 : 0, borderBottomColor: colors.divider }}>
             <T style={{ flex: 1 }}>{CATEGORY_LABEL[c]}</T>
-            <View style={{ width: 64, alignItems: 'center' }}><Switch accessibilityLabel={`${CATEGORY_LABEL[c]} push`} value={p.channels[c]?.push ?? true} onValueChange={(v) => setCh(c, 'push', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
-            <View style={{ width: 64, alignItems: 'center' }}><Switch accessibilityLabel={`${CATEGORY_LABEL[c]} email`} value={p.channels[c]?.email ?? true} onValueChange={(v) => setCh(c, 'email', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
+            <View style={{ width: 64, alignItems: 'center' }}><Toggle accessibilityLabel={`${CATEGORY_LABEL[c]} push`} value={p.channels[c]?.push ?? true} onValueChange={(v) => setCh(c, 'push', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
+            <View style={{ width: 64, alignItems: 'center' }}><Toggle accessibilityLabel={`${CATEGORY_LABEL[c]} email`} value={p.channels[c]?.email ?? true} onValueChange={(v) => setCh(c, 'email', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
           </View>
         ))}
       </Card>
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1 }}><T v="heading" color={colors.text}>Quiet hours</T><T v="caption">Pause push alerts overnight. In-app records are always kept.</T></View>
-          <Switch accessibilityLabel="Quiet hours" value={qh.enabled} onValueChange={(v) => setP((x) => ({ ...x, quietHours: { ...x.quietHours, enabled: v } }))} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
+          <Toggle accessibilityLabel="Quiet hours" value={qh.enabled} onValueChange={(v) => setP((x) => ({ ...x, quietHours: { ...x.quietHours, enabled: v } }))} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <TimeField label="From" minutes={qh.startMinute} disabled={!qh.enabled} onChange={(m) => setP((x) => ({ ...x, quietHours: { ...x.quietHours, startMinute: m } }))} />

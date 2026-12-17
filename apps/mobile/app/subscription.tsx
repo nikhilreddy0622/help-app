@@ -1,5 +1,6 @@
 import React from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SubscriptionStatus } from '@help/types';
@@ -14,6 +15,8 @@ const STATUS: Record<SubscriptionStatus, [string, string, string]> = {
   INCOMPLETE: ['Not started', colors.surfaceMuted, '#334155'], PENDING: ['Confirming', colors.accentSoft, colors.accentInk], ACTIVE: ['Active', colors.successBg, colors.successFg],
   PAST_DUE: ['Payment due', colors.warningBg, colors.warningFg], CANCELLED: ['Cancelled', colors.surfaceMuted, '#334155'], EXPIRED: ['Expired', colors.surfaceMuted, '#334155'], HALTED: ['Paused', colors.dangerBg, colors.danger],
 };
+
+import { PayPlan } from '@/components/identity/PayPlan';
 
 export default function Subscription() {
   const router = useRouter();
@@ -33,7 +36,11 @@ export default function Subscription() {
     <Screen title="Subscription and plan" onRefresh={async () => { await q.refetch(); }} contentStyle={{ padding: 16, gap: 16 }}>
       <QueryBoundary q={q} skeleton={<ListSkeleton count={2} />}>
         {(s) => !s ? (
-          <EmptyState title="No active plan" body="Choose a plan to make your profile visible and be contacted by customers." actionLabel="Choose a plan" onAction={() => router.push('/onboarding?section=plan&edit=1')} />
+          <View style={{ gap: 14 }}>
+            <T v="title">Go live on help</T>
+            <T color={colors.textSubtle}>Choose a plan to show up when people near you search.</T>
+            <PayPlan onPaid={() => { void q.refetch(); }} onRazorpay={() => router.push('/onboarding?section=plan&edit=1')} />
+          </View>
         ) : (
           <>
             <SubscriptionBanner sub={s} onPress={() => undefined} />

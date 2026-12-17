@@ -2,19 +2,21 @@ import React, { useMemo, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Clock, Search, X } from 'lucide-react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, Clock, IdCard as IdIcon, Search, X } from 'lucide-react-native';
 import type { Category } from '@help/types';
-import { directCategory, matchCategories, nameMatches, workIcon } from '@help/domain';
+import { directCategory, formatHelpId, matchCategories, nameMatches, parseHelpId, workIcon } from '@help/domain';
 import { CatIcon } from '@/components/CategoryIcon';
 import { Avatar, T } from '@/components/ui';
-import { api } from '@/lib/api';
+import { ApiError, api, errorMessage } from '@/lib/api';
+import { toast } from '@/components/Toast';
+import { useOpenHelpId } from '@/components/HelpIdHit';
 import { useCategories } from '@/lib/hooks';
 import { useLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
 import { colors, tileColor } from '@/lib/theme';
 
-function RowItem({ icon, title, sub, onPress }: { icon: React.ReactNode; title: string; sub?: string; onPress: () => void }) {
+function RowItem({ icon, title, sub, onPress, plain }: { icon: React.ReactNode; title: string; sub?: string; onPress: () => void; plain?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={sub ? `${title}, ${sub}` : title}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, minHeight: 64, paddingVertical: 8, backgroundColor: pressed ? colors.surfaceMuted : colors.white })}>
@@ -23,7 +25,7 @@ function RowItem({ icon, title, sub, onPress }: { icon: React.ReactNode; title: 
         <T weight={600} numberOfLines={1} color={colors.text}>{title}</T>
         {sub ? <T v="caption" numberOfLines={1}>{sub}</T> : null}
       </View>
-      <ChevronRight size={18} color={colors.textMuted} />
+      {plain ? null : <ChevronRight size={18} color={colors.textMuted} />}
     </Pressable>
   );
 }
@@ -53,6 +55,17 @@ export default function SearchScreen() {
   });
   const named = (people.data?.items ?? []).filter((p) => nameMatches(p.displayName, debounced)).slice(0, 6);
   const recent = useQuery({ queryKey: ['recent-searches'], queryFn: () => api.users.recentSearches(), enabled: signedIn });
+  const qc = useQueryClient();
+  const helpId = parseHelpId(text);
+  const { open: openHelpId } = useOpenHelpId();
+  const removeRecent = async (id: string) => {
+    qc.setQueryData<typeof recent.data>(['recent-searches'], (l) => l?.filter((r) => r.id !== id));
+    await api.users.removeRecentSearch(id).catch(() => void recent.refetch());
+  };
+  const clearRecent = async () => {
+    qc.setQueryData(['recent-searches'], []);
+    try { await api.users.clearRecentSearches(); toast.success('Recent searches cleared'); } catch (e) { void recent.refetch(); toast.error("Couldn't clear them", errorMessage(e)); }
+  };
 
   const openCategory = (c: Category) => {
     if (c.parentId) router.replace({ pathname: '/results', params: { categoryId: c.id, categoryName: c.name } });
@@ -62,6 +75,8 @@ export default function SearchScreen() {
     const q = raw.trim();
     if (!q) return;
     Keyboard.dismiss();
+    // A help ID ("HLP 8182 2176" or just the 8 digits) opens that person directly.
+    if (openHelpId(q, 'replace')) return;
     const c = directCategory(all, q);
     if (c) openCategory(c);
     else router.replace({ pathname: '/results', params: { q } });
@@ -75,24 +90,56 @@ export default function SearchScreen() {
         </Pressable>
         <View style={{ flex: 1, height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }}>
           <Search size={18} color={colors.text} strokeWidth={2.5} />
-          <TextInput autoFocus value={text} onChangeText={setText} onSubmitEditing={() => submit()} returnKeyType="search" placeholder="Name or work, e.g. Ravi or plumber" placeholderTextColor={colors.textMuted} accessibilityLabel="Search people or their work"
-            style={{ flex: 1, height: 46, fontFamily: 'Inter_500Medium', fontSize: 15, color: colors.text }} />
+          <TextInput autoFocus value={text} onChangeText={setText} onSubmitEditing={() => submit()} returnKeyType="search" placeholder="Name, work or help ID" placeholderTextColor={colors.textMuted} accessibilityLabel="Search people or their work"
+            style={{ flex: 1, height: 46, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }} />
           {text ? <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={8}><X size={18} color={colors.textMuted} /></Pressable> : null}
         </View>
       </View>
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
         {!text.trim() ? (
-          recent.data?.length ? (
-            <>
-              <Heading>Recent searches</Heading>
-              {recent.data.slice(0, 8).map((r) => (
-                <RowItem key={r.id} title={r.query} icon={<View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}><Clock size={19} color={colors.text} /></View>} onPress={() => { setText(r.query); submit(r.query); }} />
-              ))}
-            </>
-          ) : <T color={colors.textMuted} style={{ padding: 20 }}>Search a person’s name, or the work they do, like “electrician” or “tutor”.</T>
+          <>
+            {recent.data?.length ? (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 6 }}>
+                  <T v="heading" style={{ fontSize: 16 }}>Recent searches</T>
+                  <Pressable onPress={() => void clearRecent()} accessibilityRole="button" accessibilityLabel="Clear all recent searches" hitSlop={8}>
+                    <T weight={600} color={colors.brand} style={{ fontSize: 14 }}>Clear all</T>
+                  </Pressable>
+                </View>
+                {recent.data.slice(0, 8).map((r) => (
+                  <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ flex: 1 }}>
+                      <RowItem title={r.query} plain
+                        icon={<View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}><Clock size={19} color={colors.text} /></View>}
+                        onPress={() => { setText(r.query); submit(r.query); }} />
+                    </View>
+                    <Pressable onPress={() => void removeRecent(r.id)} accessibilityRole="button" accessibilityLabel={`Remove ${r.query} from recent searches`} hitSlop={8}
+                      style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
+                      <X size={18} color={colors.textMuted} />
+                    </Pressable>
+                  </View>
+                ))}
+              </>
+            ) : <T color={colors.textMuted} style={{ paddingHorizontal: 20, paddingTop: 20 }}>Search a person’s name, or the work they do, like “electrician” or “tutor”.</T>}
+            <View style={{ margin: 20, marginTop: 24, padding: 16, borderRadius: 18, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+              <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}><IdIcon size={20} color="#fff" /></View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T weight={600} style={{ fontSize: 15 }}>Have a help ID?</T>
+                <T v="caption" color={colors.textSubtle}>Type the number from someone’s work card, like HLP 8182 2176, to open their page.</T>
+              </View>
+            </View>
+          </>
         ) : (
           <>
+            {helpId ? (
+              <>
+                <Heading>help ID</Heading>
+                <RowItem title={`Open ${formatHelpId(helpId)}`} sub="Go straight to this person’s page"
+                  icon={<View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}><IdIcon size={20} color="#fff" /></View>}
+                  onPress={() => submit()} />
+              </>
+            ) : null}
             {matches.length ? (
               <>
                 <Heading>Work</Heading>

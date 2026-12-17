@@ -110,7 +110,7 @@ export default function Chat() {
               }
               const mine = item.senderId === me?.id;
               return (
-                <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', backgroundColor: mine ? colors.brand : colors.white, borderWidth: 0, borderRadius: 18, borderBottomRightRadius: mine ? 6 : 18, borderBottomLeftRadius: mine ? 18 : 6, shadowColor: '#0B1220', shadowOpacity: mine ? 0 : 0.05, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: mine ? 0 : 1, paddingHorizontal: 14, paddingVertical: 10, gap: 2 }}>
+                <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', backgroundColor: mine ? colors.ink : colors.white, borderWidth: 0, borderRadius: 18, borderBottomRightRadius: mine ? 6 : 18, borderBottomLeftRadius: mine ? 18 : 6, shadowColor: '#0B1220', shadowOpacity: mine ? 0 : 0.05, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: mine ? 0 : 1, paddingHorizontal: 14, paddingVertical: 10, gap: 2 }}>
                   <T color={mine ? '#fff' : colors.text}>{item.body}</T>
                   <T v="caption" style={{ fontSize: 11, alignSelf: 'flex-end' }} color={mine ? '#BFE8E1' : colors.textMuted}>{formatTimeOnly(item.createdAt)}</T>
                 </View>
@@ -130,9 +130,9 @@ export default function Chat() {
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border }}>
           <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.textMuted} multiline maxLength={2000} accessibilityLabel="Message"
-            style={{ flex: 1, minHeight: 46, maxHeight: 120, borderRadius: 23, backgroundColor: colors.surfaceMuted, paddingHorizontal: 16, paddingVertical: 12, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
+            style={{ flex: 1, minHeight: 46, maxHeight: 120, borderRadius: 23, backgroundColor: colors.surfaceMuted, paddingHorizontal: 16, paddingVertical: 12, fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.text }} />
           <Pressable onPress={() => text.trim() && send.mutate(text.trim())} disabled={!text.trim() || send.isPending} accessibilityRole="button" accessibilityLabel="Send message"
-            style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || send.isPending ? 0.5 : 1 }}>
+            style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || send.isPending ? 0.5 : 1 }}>
             <Send size={18} color="#fff" />
           </Pressable>
         </View>

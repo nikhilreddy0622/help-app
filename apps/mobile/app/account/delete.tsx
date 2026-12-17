@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react-native';
 import { Screen } from '@/components/Screen';

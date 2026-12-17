@@ -1,3 +1,5 @@
+import { HelpIdHit, useOpenHelpId } from '@/components/HelpIdHit';
+import { parseHelpId } from '@help/domain';
 import React, { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -30,18 +32,20 @@ export default function AllWork() {
       .sort((a, b) => a.g.name.localeCompare(b.g.name));
   }, [q.data, term, searching]);
 
+  const { open: openHelpId } = useOpenHelpId();
   const openWork = (id: string, name: string) => router.push({ pathname: '/results', params: { categoryId: id, categoryName: name } });
 
   return (
     <Screen title="All kinds of work" contentStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 16 }} onRefresh={async () => { await q.refetch(); }}>
       <View style={{ height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
         <Search size={18} color={colors.text} />
-        <TextInput value={term} onChangeText={setTerm} placeholder="Find a kind of work" placeholderTextColor={colors.textMuted} accessibilityLabel="Find a kind of work"
-          style={{ flex: 1, height: 46, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
+        <TextInput value={term} onChangeText={setTerm} placeholder="Find a kind of work or help ID" placeholderTextColor={colors.textMuted} accessibilityLabel="Find a kind of work or a help ID" returnKeyType="search" onSubmitEditing={() => openHelpId(term)}
+          style={{ flex: 1, height: 46, fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.text }} />
         {term ? <Pressable onPress={() => setTerm('')} accessibilityRole="button" accessibilityLabel="Clear" hitSlop={8}><X size={18} color={colors.textMuted} /></Pressable> : null}
       </View>
+      <HelpIdHit text={term} />
       <QueryBoundary q={q} skeleton={<ListSkeleton count={6} />}>
-        {() => groups.length === 0 ? <EmptyState title="Nothing matches" body="Try a different word, or search for a person by name from Home." /> : (
+        {() => groups.length === 0 ? (parseHelpId(term) ? null : <EmptyState title="Nothing matches" body="Try a different word, or search for a person by name from Home." />) : (
           <View>
             {groups.map(({ g, subs }) => {
               const expanded = searching || open === g.id;

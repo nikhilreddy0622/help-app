@@ -12,7 +12,7 @@ export default function CustomerTabs() {
       tabs={[
         { name: 'index', title: 'Home', icon: (p) => <Home {...p} /> },
         { name: 'explore', title: 'Discover', icon: (p) => <UsersRound {...p} /> },
-        { name: 'register', title: 'Register', icon: (p) => <UserPlus {...p} /> },
+        { name: 'register', title: 'Get listed', icon: (p) => <UserPlus {...p} />, raised: true },
         { name: 'inbox', title: 'Messages', icon: (p) => <MessageCircle {...p} />, badge: unread.byCategory.MESSAGES },
         { name: 'profile', title: 'Profile', icon: (p) => <UserRound {...p} /> },
       ]}

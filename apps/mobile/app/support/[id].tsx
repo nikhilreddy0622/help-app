@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -57,8 +58,8 @@ export default function TicketThread() {
             contentContainerStyle={{ padding: 16, gap: 10, width: '100%', maxWidth: 720, alignSelf: 'center' }}
             ListHeaderComponent={t ? <View style={{ alignItems: 'center', paddingBottom: 8 }}><Pill label={TICKET_STATUS[t.status][0]} bg={TICKET_STATUS[t.status][1]} fg={TICKET_STATUS[t.status][2]} /></View> : undefined}
             renderItem={({ item }: { item: SupportMessageDto }) => (
-              <View style={{ alignSelf: item.fromStaff ? 'flex-start' : 'flex-end', maxWidth: '85%', backgroundColor: item.fromStaff ? colors.white : colors.teal700, borderWidth: item.fromStaff ? 1 : 0, borderColor: colors.border, borderRadius: 16, padding: 12, gap: 6 }}>
-                <T v="micro" color={item.fromStaff ? colors.teal700 : '#CCFBF1'}>{item.fromStaff ? `${item.authorName} (help support)` : 'You'}</T>
+              <View style={{ alignSelf: item.fromStaff ? 'flex-start' : 'flex-end', maxWidth: '85%', backgroundColor: item.fromStaff ? colors.white : colors.ink, borderWidth: item.fromStaff ? 1 : 0, borderColor: colors.border, borderRadius: 16, padding: 12, gap: 6 }}>
+                <T v="micro" color={item.fromStaff ? colors.teal700 : '#CFC6B8'}>{item.fromStaff ? `${item.authorName} (help support)` : 'You'}</T>
                 <T color={item.fromStaff ? colors.text : '#fff'}>{item.body}</T>
                 {item.attachments.length ? (
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -67,7 +68,7 @@ export default function TicketThread() {
                     ))}
                   </View>
                 ) : null}
-                <T v="caption" style={{ fontSize: 11 }} color={item.fromStaff ? colors.textMuted : '#CCFBF1'}>{formatDateTime(item.createdAt)}</T>
+                <T v="caption" style={{ fontSize: 11 }} color={item.fromStaff ? colors.textMuted : '#CFC6B8'}>{formatDateTime(item.createdAt)}</T>
               </View>
             )}
           />
@@ -77,8 +78,8 @@ export default function TicketThread() {
             {files.length ? <T v="caption">{files.length} attachment{files.length > 1 ? 's' : ''} ready</T> : null}
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
               <Pressable onPress={async () => { try { const r = await pickImage({ multiple: true }); setFiles((x) => [...x, ...r].slice(0, 4)); } catch (e) { Alert.alert('Photos', errorMessage(e)); } }} accessibilityRole="button" accessibilityLabel="Attach photo" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Camera size={22} color={colors.navy} /></Pressable>
-              <TextInput value={text} onChangeText={setText} placeholder="Reply" placeholderTextColor={colors.textMuted} multiline accessibilityLabel="Reply" style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, backgroundColor: colors.surfaceMuted, paddingHorizontal: 16, paddingVertical: 12, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
-              <Pressable onPress={() => send.mutate()} disabled={(!text.trim() && !files.length) || send.isPending} accessibilityRole="button" accessibilityLabel="Send reply" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.teal700, alignItems: 'center', justifyContent: 'center', opacity: (!text.trim() && !files.length) || send.isPending ? 0.5 : 1 }}><Send size={18} color="#fff" /></Pressable>
+              <TextInput value={text} onChangeText={setText} placeholder="Reply" placeholderTextColor={colors.textMuted} multiline accessibilityLabel="Reply" style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, backgroundColor: colors.surfaceMuted, paddingHorizontal: 16, paddingVertical: 12, fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.text }} />
+              <Pressable onPress={() => send.mutate()} disabled={(!text.trim() && !files.length) || send.isPending} accessibilityRole="button" accessibilityLabel="Send reply" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', opacity: (!text.trim() && !files.length) || send.isPending ? 0.5 : 1 }}><Send size={18} color="#fff" /></Pressable>
             </View>
           </View>
         ) : t ? <T v="caption" align="center" style={{ padding: 16 }}>This ticket is closed.</T> : null}

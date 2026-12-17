@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Camera, Check, ChevronDown, ChevronRight, Crosshair, Plus, Search, X } from 'lucide-react-native';
 import { ProviderBasicsSchema, ProviderLocationSchema } from '@help/validation';
 import type { Category } from '@help/types';
@@ -50,7 +51,7 @@ export function ServicePicker({ visible, onClose, onPick, selectedId, onOther }:
       <View style={{ height: 46, borderRadius: 12, backgroundColor: colors.surfaceMuted, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
         <Search size={18} color={colors.textMuted} />
         <TextInput autoFocus value={term} onChangeText={setTerm} placeholder="Search, e.g. plumber, tutor, makeup" placeholderTextColor={colors.textMuted} accessibilityLabel="Search services"
-          style={{ flex: 1, height: 46, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
+          style={{ flex: 1, height: 46, fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.text }} />
         {term ? <Pressable onPress={() => setTerm('')} hitSlop={8} accessibilityLabel="Clear"><X size={18} color={colors.textMuted} /></Pressable> : null}
       </View>
       {t.length >= 2 ? (

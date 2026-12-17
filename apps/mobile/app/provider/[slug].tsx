@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
-import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -16,13 +17,21 @@ import { api, errorMessage } from '@/lib/api';
 import { useSaved } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 import { colors, shadowMd, shadowSm, tileColor } from '@/lib/theme';
-import { WEEKDAYS, formatDate, formatINR, minuteLabel } from '@/lib/format';
+import { Dimensions } from 'react-native';
+import { formatHelpId, shortWork, workSince } from '@help/domain';
+import { IdCard } from '@/components/identity/IdCard';
+import { ShareKit } from '@/components/identity/ShareKit';
+import { FlipCard } from '@/components/identity/FlipCard';
+import { RecommendCard } from '@/components/identity/Recommend';
+import { VoicePlayer } from '@/components/identity/VoiceIntro';
+import { feel } from '@/lib/feel';
+import { WEEKDAYS, formatDate, formatINR, minuteLabel, priceLabel, hoursSummary } from '@/lib/format';
 
 const WEB_BASE = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://www.helpbharath.com';
 type Tab = 'Services' | 'About' | 'Portfolio' | 'Reviews';
 
 function priceNode(s: ServiceOffering) {
-  const muted = { fontFamily: 'Inter_400Regular', color: colors.textMuted, fontSize: 13 } as const;
+  const muted = { fontFamily: 'Figtree_400Regular', color: colors.textMuted, fontSize: 13 } as const;
   if (s.priceUnit === 'STARTING_AT') return <T weight={700}><T style={muted}>from </T>{formatINR(s.pricePaise)}</T>;
   const suffix: Record<string, string> = { HOURLY: '/ hour', PER_VISIT: '/ visit', FIXED: 'fixed', PER_DAY: '/ day', PER_SESSION: '/ session' };
   return <T weight={700}>{formatINR(s.pricePaise)} <T style={muted}>{suffix[s.priceUnit] ?? ''}</T></T>;
@@ -39,7 +48,9 @@ export default function ProviderProfile() {
   const [menu, setMenu] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneBusy, setPhoneBusy] = useState(false);
-  const q = useQuery({ queryKey: ['provider', slug], queryFn: () => api.providers.bySlug(slug!) });
+  const [shareOpen, setShareOpen] = useState(false);
+  const q = useQuery({ queryKey: ['provider', slug], queryFn: () => api.providers.bySlug(slug!), refetchInterval: 30_000 });
+  const myProvider = useQuery({ queryKey: ['my-provider'], queryFn: () => api.providers.mine(), enabled: signedIn, staleTime: 60_000 });
   const elig = useQuery({ queryKey: ['eligibility', q.data && !('redirectTo' in q.data) ? q.data.id : ''], queryFn: () => api.reviews.eligibility((q.data as ProviderPublicProfile).id), enabled: signedIn && !!q.data && !('redirectTo' in q.data) });
 
   useEffect(() => { if (q.data && 'redirectTo' in q.data) router.replace(`/provider/${q.data.redirectTo}`); }, [q.data, router]);
@@ -55,7 +66,18 @@ export default function ProviderProfile() {
     setPhoneBusy(true);
     try { const r = await api.providers.revealPhone(p.id); setPhone(r.phone); qc.invalidateQueries({ queryKey: ['eligibility'] }); } catch (e) { Alert.alert('Phone number', errorMessage(e)); } finally { setPhoneBusy(false); }
   };
-  const share = () => Share.share({ message: `${p.displayName}, ${p.categoryName} on help: ${WEB_BASE}/professionals/${p.slug}` }).catch(() => undefined);
+  const link = `${WEB_BASE}/professionals/${p.slug}`;
+  const firstName = p.displayName.split(' ')[0] ?? p.displayName;
+  const isOwner = !!p.preview || (!!myProvider.data && myProvider.data.id === p.id);
+  const card = {
+    name: p.displayName, work: workSince(shortWork(p.categoryName), p.experienceYears), area: p.locality ?? null,
+    photo: p.avatarUrl, idNumber: formatHelpId(p.helpId), live: !p.preview, link, recommends: p.recommendCount, hasVoice: !!p.voiceIntroUrl, presence: p.status,
+  };
+  const back = {
+    idNumber: card.idNumber, services: p.services.map((s) => ({ title: s.title, price: priceLabel(s.pricePaise, s.priceUnit) })),
+    hours: hoursSummary(p.workingHours.rules), languages: p.languages, recommends: p.recommendCount,
+  };
+  const share = () => { feel.tap(); setShareOpen(true); };
   const isSaved = saved.isSaved(p.id);
 
   const tone = tileColor(p.categoryName);
@@ -64,33 +86,29 @@ export default function ProviderProfile() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['left', 'right', 'bottom']}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
-        <View style={{ height: 190, backgroundColor: tone.bg }}>
+        <View style={{ height: 150, backgroundColor: colors.ink }}>
           {p.coverUrl ? <Image cachePolicy="memory-disk" contentFit="cover" transition={120} source={{ uri: p.coverUrl }} style={StyleAbs} /> : null}
           <SafeAreaView edges={['top']} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 4 }}>
             <RoundBtn label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}><ChevronLeft size={22} color={colors.text} /></RoundBtn>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <RoundBtn label="Share profile" onPress={share}><Share2 size={20} color={colors.text} /></RoundBtn>
-              {!p.preview ? <RoundBtn label={isSaved ? 'Remove from saved' : 'Save professional'} onPress={() => saved.toggle(p.id)}><Heart size={20} color={isSaved ? colors.danger : colors.text} fill={isSaved ? colors.danger : 'transparent'} /></RoundBtn> : null}
-              {!p.preview ? <RoundBtn label="More options" onPress={() => (signedIn ? setMenu(true) : requireAuth())}><MoreVertical size={20} color={colors.text} /></RoundBtn> : null}
+              {!isOwner ? <RoundBtn label={isSaved ? 'Remove from saved' : 'Save professional'} onPress={() => saved.toggle(p.id)}><Heart size={20} color={isSaved ? colors.danger : colors.text} fill={isSaved ? colors.danger : 'transparent'} /></RoundBtn> : null}
+              {!isOwner ? <RoundBtn label="More options" onPress={() => (signedIn ? setMenu(true) : requireAuth())}><MoreVertical size={20} color={colors.text} /></RoundBtn> : null}
             </View>
           </SafeAreaView>
         </View>
 
         <View style={{ paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
-          <View style={[{ marginTop: -96, backgroundColor: colors.white, borderRadius: 24, padding: 16, gap: 14 }, shadowMd]}>
-            <View style={{ flexDirection: 'row', gap: 14 }}>
-              <ProPhoto p={p} size={96} radius={22} />
-              <View style={{ flex: 1, gap: 6, justifyContent: 'center' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <T v="title" numberOfLines={2} style={{ flexShrink: 1, fontSize: 21, lineHeight: 26 }}>{p.displayName}</T>
-                </View>
-                <View style={{ alignSelf: 'flex-start', backgroundColor: tone.bg, paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: 'center' }}>
-                  <T v="micro" weight={700} color={tone.fg} numberOfLines={1}>{p.categoryName}</T>
-                </View>
-                <PresencePill status={p.status} label={p.statusLabel} />
-              </View>
+          <View style={{ marginTop: -92, alignItems: 'center' }}>
+            <FlipCard width={Math.min(Dimensions.get('window').width - 32, 400)} front={card} back={back} />
+            <ShareKit visible={shareOpen} onClose={() => setShareOpen(false)} card={card} link={link} mine={isOwner} title={isOwner ? 'Share your card' : `Share ${firstName}'s card`} />
+          </View>
+          <View style={[{ backgroundColor: colors.white, borderRadius: 20, padding: 16, gap: 14, borderWidth: 1, borderColor: colors.border }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <PresencePill status={p.status} label={p.statusLabel} />
+              <T v="caption" numberOfLines={1} style={{ flexShrink: 1 }}>{p.categoryName}</T>
             </View>
-            {p.headline ? <T color={colors.textSubtle}>{p.headline}</T> : null}
+            {p.headline && !p.headline.startsWith(shortWork(p.categoryName)) && !p.headline.startsWith(p.categoryName) ? <T color={colors.textSubtle}>{p.headline}</T> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Fact onPress={() => setTab('Reviews')} top={<Rating avg={p.ratingCount ? p.ratingAvg : null} count={p.ratingCount} showCount={false} />} sub={p.ratingCount ? `${p.ratingCount} review${p.ratingCount === 1 ? '' : 's'}` : 'No reviews yet'} />
               <Fact top={<T v="heading">{p.experienceYears ? `${p.experienceYears} yrs` : 'New'}</T>} sub="experience" />
@@ -99,10 +117,13 @@ export default function ProviderProfile() {
             <StatusNote message={p.statusMessage} updatedAt={p.statusUpdatedAt} />
           </View>
 
+          {p.voiceIntroUrl ? <VoicePlayer url={p.voiceIntroUrl} name={firstName} /> : null}
+          {!p.preview ? <RecommendCard providerId={p.id} firstName={firstName} count={p.recommendCount} mine={p.recommendedByMe} isOwner={isOwner} requireAuth={requireAuth} /> : null}
+
           {p.preview ? (
             <View style={{ backgroundColor: colors.accentSoft, borderRadius: 20, padding: 16, gap: 10 }}>
               <T v="heading" color={colors.accentInk}>Preview of your profile</T>
-              <T v="caption" color="#8F3322">This is how customers will see you. You are not shown in search yet. Choose a plan to go live.</T>
+              <T v="caption" color={colors.textSubtle}>This is how customers will see you. You are not shown in search yet. Choose a plan to go live.</T>
               <Button kind="dark" size="sm" title="Choose a plan" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/onboarding?section=plan&edit=1')} />
             </View>
           ) : null}
@@ -113,7 +134,7 @@ export default function ProviderProfile() {
 
           <View style={{ flexDirection: 'row', gap: 4, backgroundColor: colors.white, borderRadius: 16, padding: 4 }} accessibilityRole="tablist">
             {(['Services', 'About', 'Portfolio', 'Reviews'] as Tab[]).map((t) => (
-              <Pressable key={t} onPress={() => setTab(t)} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} style={{ flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: tab === t ? colors.brand : 'transparent' }}>
+              <Pressable key={t} onPress={() => { feel.select(); setTab(t); }} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} style={{ flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: tab === t ? colors.ink : 'transparent' }}>
                 <T v="label" weight={700} color={tab === t ? '#fff' : colors.textMuted} style={{ fontSize: 13 }}>{t === 'Portfolio' ? 'Photos' : t}</T>
               </Pressable>
             ))}
@@ -158,8 +179,8 @@ export default function ProviderProfile() {
           <>
             {p.status !== 'AVAILABLE' ? <T v="caption" color={colors.textSubtle} align="center">{p.statusLabel}. You can still message; they will reply when back.</T> : null}
             <View style={{ flexDirection: 'row', gap: 10, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
-              <Button size="lg" title="Chat" icon={<MessageCircle size={18} color="#fff" />} style={{ flex: 1 }} onPress={startChat} />
-              {p.phoneAvailable ? <Button kind="accent" size="lg" title="Number" icon={<Phone size={18} color={colors.accentInk} />} loading={phoneBusy} style={{ flex: 1 }} onPress={showPhone} /> : null}
+              <Button size="lg" title="Chat" icon={<MessageCircle size={18} color={colors.ink} />} style={{ flex: 1 }} onPress={startChat} />
+              {p.phoneAvailable ? <Button kind="secondary" size="lg" title="Number" icon={<Phone size={18} color={colors.accentInk} />} loading={phoneBusy} style={{ flex: 1 }} onPress={showPhone} /> : null}
             </View>
           </>
         )}

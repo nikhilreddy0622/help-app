@@ -6,7 +6,7 @@ import { WifiOff } from 'lucide-react-native';
 import { LOADER } from '@help/ui-tokens';
 import { colors, shadowMd } from '@/lib/theme';
 import { isConnected, netStatus } from '@/lib/netStatus';
-import { Mark } from './Logo';
+import { HelpMark } from './Logo';
 import { T } from './ui/Text';
 
 export function useNetStatus() {
@@ -54,7 +54,7 @@ export function ConnectionBanner() {
     <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 6, left: 0, right: 0, alignItems: 'center', zIndex: 1000 }}>
       <View accessibilityLiveRegion="polite" accessibilityRole="alert" accessibilityLabel={label}
         style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingLeft: 8, paddingRight: 14, borderRadius: 999, backgroundColor: kind === 'slow' ? colors.white : colors.navy }, shadowMd]}>
-        {kind === 'slow' ? <Mark size={20} dotOpacity={dot} /> : <WifiOff size={16} color="#fff" style={{ marginLeft: 4 }} />}
+        {kind === 'slow' ? <HelpMark size={20} /> : <WifiOff size={16} color="#fff" style={{ marginLeft: 4 }} />}
         <T v="caption" weight={600} color={kind === 'slow' ? colors.text : '#fff'}>{label}</T>
       </View>
     </View>

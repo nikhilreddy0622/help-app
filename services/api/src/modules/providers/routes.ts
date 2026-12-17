@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
-  ContactSettingsSchema, CredentialSchema, PortfolioItemSchema, ProviderBasicsSchema, QuickRepliesSchema, SetStatusSchema, VisibilitySchema, ProviderLocationSchema, ProviderSkillsSchema, ServiceOfferingSchema, SubmitVerificationSchema, cursorQuery, lat, lng,
+  QuickListingSchema, ContactSettingsSchema, CredentialSchema, PortfolioItemSchema, ProviderBasicsSchema, QuickRepliesSchema, SetStatusSchema, VisibilitySchema, ProviderLocationSchema, ProviderSkillsSchema, ServiceOfferingSchema, SubmitVerificationSchema, cursorQuery, lat, lng,
 } from '@help/validation';
 import { prisma } from '../../lib/core';
 import rateLimit from 'express-rate-limit';
@@ -10,7 +10,8 @@ import { AppError, ah, conflict, created, forbidden, notFound, ok, page, parse }
 import { optionalUser, requireUser } from '../../middleware/auth';
 import { refreshDiscoverability } from './entitlement';
 import { recordView, reviewDto, serviceDto } from './cards';
-import { CREDENTIAL_LIMIT } from '@help/domain';
+import { CREDENTIAL_LIMIT, isRegulated, parseHelpId, shortWork } from '@help/domain';
+import { createHmac } from 'node:crypto';
 import {
   assertCategory, confirmStatus, credentialDto, contactSettings, dashboard, insights, setStatus, setVisibility, ensureSlug, myProviderDto, publicProfile, publishProvider, recompute, requireOwnProvider, unpublishProvider, upsertSkills,
 } from './service';
@@ -55,6 +56,48 @@ me.post('/', ah(async (req, res) => {
   await ensureSlug(p.id);
   await recompute(p.id);
   created(res, await myProviderDto(p.id));
+}));
+
+/**
+ * One-page listing: creates or updates the profile, location, default hours (Mon–Sat 9–7 if none) and publishes.
+ * Aadhaar: only the last 4 digits and a keyed hash are stored; the full number is discarded here.
+ */
+me.post('/quick', ah(async (req, res) => {
+  const b = parse(QuickListingSchema, req.body);
+  await assertCategory(b.primaryCategoryId);
+  const cat = await prisma.category.findUniqueOrThrow({ where: { id: b.primaryCategoryId }, select: { name: true, keywords: true } });
+  if (isRegulated(cat.name, [...cat.keywords, b.workTitle ?? '']) && !b.licenceNumber) {
+    throw new AppError(422, 'LICENCE_REQUIRED', 'This work needs your licence or registration number');
+  }
+  const aadhaarHash = createHmac('sha256', env.JWT_REFRESH_SECRET).update(`aadhaar:${b.aadhaar}`).digest('hex');
+  const owner = await prisma.providerProfile.findFirst({ where: { aadhaarHash }, select: { userId: true } });
+  if (owner && owner.userId !== req.user!.id) throw conflict('This Aadhaar number is already used by another profile', 'AADHAAR_TAKEN');
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.id }, select: { phoneVerified: true } });
+  const years = b.experienceYears;
+  const work = b.workTitle ?? shortWork(cat.name);
+  const data = {
+    displayName: b.displayName, avatarUrl: b.avatarUrl, primaryCategoryId: b.primaryCategoryId, experienceYears: years,
+    headline: `${work}${years ? ` · ${years >= 10 ? '10+' : years} yrs` : ''}`.slice(0, 100),
+    serviceDelivery: b.serviceDelivery, serviceMode: b.serviceDelivery === 'ONLINE' ? ('REMOTE' as const) : ('ONSITE' as const),
+    city: b.city, pinCode: b.pinCode, locality: b.locality, lat: b.lat, lng: b.lng,
+    aadhaarLast4: b.aadhaar.slice(-4), aadhaarHash, licenceNumber: b.licenceNumber, licenceStatus: b.licenceNumber ? 'YES' : undefined,
+    ...(b.languages.length ? { languages: b.languages } : {}),
+  };
+  const existing = await prisma.providerProfile.findFirst({ where: { userId: req.user!.id, deletedAt: null }, select: { id: true } });
+  const p = existing
+    ? await prisma.providerProfile.update({ where: { id: existing.id }, data })
+    : await prisma.providerProfile.create({ data: { ...data, userId: req.user!.id, slug: `p-${Math.random().toString(36).slice(2, 10)}`, mobileVerified: user.phoneVerified } });
+  await prisma.user.update({ where: { id: req.user!.id }, data: { avatarUrl: b.avatarUrl } });
+  if (b.workTitle) await upsertSkills(p.id, [b.workTitle.slice(0, 40)]);
+  if (!(await prisma.availabilityRule.count({ where: { providerId: p.id } }))) {
+    await prisma.availabilityRule.createMany({ data: [1, 2, 3, 4, 5, 6].map((weekday) => ({ providerId: p.id, weekday, startMinute: 540, endMinute: 1140 })) });
+  }
+  await ensureSlug(p.id);
+  await recompute(p.id);
+  const fresh = await prisma.providerProfile.findUniqueOrThrow({ where: { id: p.id }, select: { status: true } });
+  if (fresh.status === 'DRAFT' || fresh.status === 'HIDDEN') await publishProvider(p.id);
+  await refreshDiscoverability(p.id);
+  ok(res, await myProviderDto(p.id));
 }));
 
 me.patch('/', ah(async (req, res) => {
@@ -234,7 +277,51 @@ me.post('/verifications', ah(async (req, res) => {
   created(res, { id: v.id, status: v.status });
 }));
 
+/** Save or remove the 15-second voice intro (URL from a signed AUDIO upload). */
+me.put('/voice', ah(async (req, res) => {
+  const b = parse(z.object({ url: z.string().url().max(500).nullable() }), req.body);
+  const p = await requireOwnProvider(req.user!.id);
+  await prisma.providerProfile.update({ where: { id: p.id }, data: { voiceIntroUrl: b.url } });
+  ok(res, { voiceIntroUrl: b.url });
+}));
+
 providersRouter.use('/me', me);
+
+// ---------- help ID lookup ----------
+/** Find a listed professional by help ID ("HLP 8185 5133", "81855133"). Returns only the public page slug. */
+providersRouter.get('/id/:helpId', ah(async (req, res) => {
+  const id = parseHelpId(String(req.params.helpId));
+  if (!id) throw new AppError(422, 'BAD_HELP_ID', 'That is not a help ID. It looks like HLP 1234 5678.');
+  const p = await prisma.providerProfile.findFirst({ where: { helpId: id, isDiscoverable: true, deletedAt: null }, select: { slug: true } });
+  if (!p) throw notFound('help ID');
+  ok(res, { slug: p.slug });
+}));
+
+// ---------- neighbour recommendations ----------
+const recommendLimiter = rateLimit({
+  windowMs: 86_400_000, limit: 20, keyGenerator: (req) => req.user?.id ?? 'anon', skip: () => env.NODE_ENV === 'test',
+  standardHeaders: 'draft-7', legacyHeaders: false,
+  handler: (_req, res) => res.status(429).json({ data: null, error: { code: 'RECOMMEND_LIMIT', message: 'You have recommended a lot of people today. Try again tomorrow.' } }),
+});
+async function recommendTarget(providerId: string, userId: string) {
+  const p = await prisma.providerProfile.findFirst({ where: { id: providerId, deletedAt: null, isDiscoverable: true }, select: { id: true, userId: true } });
+  if (!p) throw notFound('Provider');
+  if (p.userId === userId) throw forbidden('You cannot recommend yourself');
+  return p;
+}
+/** "I recommend this person". One per person; who recommended is never shown, only the count. */
+providersRouter.post('/:providerId/recommend', requireUser, recommendLimiter, ah(async (req, res) => {
+  const p = await recommendTarget(String(req.params.providerId), req.user!.id);
+  const blocked = await prisma.block.findFirst({ where: { OR: [{ blockerId: req.user!.id, blockedId: p.userId }, { blockerId: p.userId, blockedId: req.user!.id }] }, select: { blockerId: true } });
+  if (blocked) throw new AppError(403, 'BLOCKED', 'You cannot recommend this professional');
+  await prisma.recommendation.upsert({ where: { providerId_userId: { providerId: p.id, userId: req.user!.id } }, create: { providerId: p.id, userId: req.user!.id }, update: {} });
+  ok(res, { recommended: true, count: await prisma.recommendation.count({ where: { providerId: p.id } }) });
+}));
+providersRouter.delete('/:providerId/recommend', requireUser, ah(async (req, res) => {
+  const p = await recommendTarget(String(req.params.providerId), req.user!.id);
+  await prisma.recommendation.deleteMany({ where: { providerId: p.id, userId: req.user!.id } });
+  ok(res, { recommended: false, count: await prisma.recommendation.count({ where: { providerId: p.id } }) });
+}));
 
 // ---------- public ----------
 /** Block the provider's account (chat between you is then refused). */
@@ -293,7 +380,7 @@ providersRouter.get('/:slug', optionalUser, ah(async (req, res) => {
   const slug = String(req.params.slug).toLowerCase();
   const c = parse(coordQuery, req.query);
   const from = c.lat != null && c.lng != null ? { lat: c.lat, lng: c.lng } : null;
-  const profile = await publicProfile({ slug, isDiscoverable: true, deletedAt: null }, { from });
+  const profile = await publicProfile({ slug, isDiscoverable: true, deletedAt: null }, { from, viewerId: req.user?.id });
   if (profile) {
     const owner = await prisma.providerProfile.findUnique({ where: { id: profile.id }, select: { userId: true } });
     if (owner?.userId !== req.user?.id) recordView(profile.id, req.user?.id).catch(() => undefined);
@@ -301,7 +388,7 @@ providersRouter.get('/:slug', optionalUser, ah(async (req, res) => {
   }
   // Owners can preview their own profile before it is live (draft, no plan, or hidden).
   if (req.user) {
-    const mine = await publicProfile({ slug, userId: req.user.id, deletedAt: null }, { from });
+    const mine = await publicProfile({ slug, userId: req.user.id, deletedAt: null }, { from, viewerId: req.user.id });
     if (mine) return ok(res, { ...mine, preview: true });
   }
   const old = await prisma.slugHistory.findUnique({ where: { slug }, include: { provider: { select: { slug: true, isDiscoverable: true } } } });

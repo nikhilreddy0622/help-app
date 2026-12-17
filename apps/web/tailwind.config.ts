@@ -26,7 +26,9 @@ export default {
         danger: { DEFAULT: colors.danger, bg: colors.dangerBg },
         info: { bg: colors.infoBg, fg: colors.infoFg },
       },
-      borderRadius: { sm: '10px', md: '14px', lg: '20px', xl: '28px' },
+      borderRadius: { sm: '8px', md: '12px', lg: '16px', xl: '20px' },
+      // 2026-12: calmer type. Bold/extrabold render one step lighter site-wide; hierarchy comes from size and colour.
+      fontWeight: { bold: '600', extrabold: '700' },
       fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
       boxShadow: {
         sm: '0 2px 6px rgba(11,18,32,0.06)',

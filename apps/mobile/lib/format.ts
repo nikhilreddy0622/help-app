@@ -10,6 +10,12 @@ export function priceLabel(paise: number | null, unit: string | null): string {
   return `${formatINR(paise)}${u ? ` ${u.replace(' / ', '/')}` : ''}`;
 }
 
+/** Indian mobile for display: "+919000077001" -> "90000 77001" (the +91 is shown as a fixed prefix where needed). */
+export function localPhone(phone: string | null | undefined): string {
+  const d = (phone ?? '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+  return d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : phone ?? '';
+}
+
 export function initials(name: string | null | undefined): string {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '?';
@@ -58,6 +64,19 @@ export function distanceLabel(km: number | null): string {
 }
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Mon–Sat · 9 AM – 7 PM" for the usual case; "6 days a week" when days have different hours; null when no hours. */
+export function hoursSummary(rules: { weekday: number; startMinute: number; endMinute: number }[] | null | undefined): string | null {
+  if (!rules?.length) return null;
+  const days = [...new Set(rules.map((r) => r.weekday))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)); // Monday first
+  const t = (m: number) => minuteLabel(m).replace(':00', '');
+  const first = rules[0]!;
+  const same = rules.every((r) => r.startMinute === first.startMinute && r.endMinute === first.endMinute) && rules.length === days.length;
+  const order = days.map((d) => (d + 6) % 7);
+  const consecutive = order.every((d, i) => i === 0 || d === order[i - 1]! + 1);
+  const dayText = days.length === 7 ? 'Every day' : consecutive && days.length > 2 ? `${WEEKDAYS[days[0]!]}–${WEEKDAYS[days[days.length - 1]!]}` : days.map((d) => WEEKDAYS[d]).join(', ');
+  return same ? `${dayText} · ${t(first.startMinute)} – ${t(first.endMinute)}` : `${dayText} · hours vary`;
+}
 
 /** "₹800–1,200/day", "₹500/day", "from ₹500/day", or "Pay on ask". */
 export function jobPayLabel(min: number | null, max: number | null, unit: string | null): string {

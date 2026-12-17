@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { api } from './api';
 
-export type Purpose = 'AVATAR' | 'COVER' | 'PORTFOLIO' | 'VERIFICATION' | 'ENQUIRY' | 'SUPPORT';
+export type Purpose = 'AVATAR' | 'COVER' | 'PORTFOLIO' | 'VERIFICATION' | 'ENQUIRY' | 'SUPPORT' | 'AUDIO';
 
 /** Pick an image from the library. Returns local uri + mime or null if cancelled. */
 export async function pickImage(opts?: { multiple?: boolean; aspect?: [number, number] }): Promise<{ uri: string; mime: string }[]> {
@@ -53,7 +53,8 @@ export async function uploadImage(file: { uri: string; mime: string }, purpose: 
   const sig = await api.media.sign({ purpose, contentType: file.mime as 'image/jpeg' | 'image/png' | 'image/webp' });
   const form = new FormData();
   Object.entries(sig.fields).forEach(([k, v]) => form.append(k, v));
-  const name = `upload.${file.mime === 'image/png' ? 'png' : file.mime === 'image/webp' ? 'webp' : 'jpg'}`;
+  const EXT: Record<string, string> = { 'image/png': 'png', 'image/webp': 'webp', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/aac': 'aac' };
+  const name = `upload.${EXT[file.mime] ?? 'jpg'}`;
   if (Platform.OS === 'web') {
     form.append('file', await (await fetch(file.uri)).blob(), name);
   } else {

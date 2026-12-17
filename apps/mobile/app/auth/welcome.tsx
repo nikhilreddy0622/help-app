@@ -1,17 +1,18 @@
 import React, { useCallback, useState } from 'react';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { Alert, Platform, ScrollView, View } from 'react-native';
+import { Dimensions, Platform, ScrollView, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { BookOpen, Droplets, Hammer, Mail, Phone, Scissors, Zap } from 'lucide-react-native';
+import { Mail, Phone } from 'lucide-react-native';
 import { Logo } from '@/components/Logo';
+import { IdCard } from '@/components/identity/IdCard';
 import { Button, T } from '@/components/ui';
-import { colors, tilePalette } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 import { api, errorMessage } from '@/lib/api';
 import { googleIdToken } from '@/lib/google';
 import { useFinishAuth } from '@/lib/useFinishAuth';
 
-const ICONS = [Zap, Droplets, BookOpen, Scissors, Hammer];
 
 export default function Welcome() {
   const router = useRouter();
@@ -31,24 +32,21 @@ export default function Welcome() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.brand }}>
+    <View style={{ flex: 1, backgroundColor: colors.ink }}>
       <SafeAreaView edges={['top']} style={{ paddingHorizontal: 24, paddingTop: 16, gap: 22 }}>
         <Logo size={32} light />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {ICONS.map((I, i) => {
-            const t = tilePalette[i % tilePalette.length]!;
-            return <View key={i} style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: `${(i % 2 ? 1 : -1) * 4}deg` }] }}><I size={24} color={t.fg} /></View>;
-          })}
+        <View style={{ alignItems: 'center', paddingVertical: 4 }}>
+          <IdCard sample width={Math.min(Dimensions.get('window').width - 48, 340)} data={{ name: 'Lakshmi Devi', work: 'Tailor since 2009', area: 'Your neighbourhood', idNumber: 'HLP 2026 0001', since: 'Dec 2026', live: true }} />
         </View>
         <View style={{ gap: 8, paddingBottom: 24 }}>
-          <T v="display" color="#fff" style={{ fontSize: 30, lineHeight: 36 }}>Local help you can count on</T>
-          <T color="#FBEFEA" style={{ fontSize: 15 }}>Electricians, tutors, drivers and more. Real people near you, with real reviews.</T>
+          <T v="display" color="#fff" style={{ fontSize: 30, lineHeight: 36 }}>Every kind of work, right around you</T>
+          <T color="#D9CFC1" style={{ fontSize: 15 }}>Farmers, tailors, plumbers, tutors and more. Find people near you, or get your own work card.</T>
         </View>
       </SafeAreaView>
       <View style={{ flex: 1, backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
         <ScrollView contentContainerStyle={{ padding: 24, gap: 12 }}>
           <T v="title" style={{ marginBottom: 4 }}>Sign in or create an account</T>
-          <Button size="lg" title="Continue with phone" icon={<Phone size={18} color="#fff" />} onPress={() => router.push('/auth/phone')} />
+          <Button size="lg" title="Continue with phone" icon={<Phone size={18} color={colors.ink} />} onPress={() => router.push('/auth/phone')} />
           <Button size="lg" kind="secondary" title="Continue with Google" loading={busy} onPress={google} />
           <Button size="lg" kind="secondary" title="Continue with email" icon={<Mail size={18} color={colors.text} />} onPress={() => router.push('/auth/email')} />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>

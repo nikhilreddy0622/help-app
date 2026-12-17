@@ -39,7 +39,7 @@ function Row({ n, onOpen, onRead, onDelete }: { n: NotificationDto; onOpen: () =
   const actions = () => (
     <View style={{ flexDirection: 'row' }}>
       {unread ? (
-        <Pressable onPress={() => { ref.current?.close(); onRead(); }} accessibilityRole="button" accessibilityLabel="Mark as read" style={{ width: 72, backgroundColor: colors.teal700, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+        <Pressable onPress={() => { ref.current?.close(); onRead(); }} accessibilityRole="button" accessibilityLabel="Mark as read" style={{ width: 72, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           <Check size={20} color="#fff" /><T v="micro" color="#fff">Read</T>
         </Pressable>
       ) : null}

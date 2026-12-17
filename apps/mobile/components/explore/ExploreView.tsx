@@ -1,11 +1,13 @@
+import { HelpIdHit, useOpenHelpId } from '@/components/HelpIdHit';
+import { toast } from '@/components/Toast';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, SearchX, Search, SlidersHorizontal, X } from 'lucide-react-native';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, SearchX, Search, SlidersHorizontal, X, BriefcaseBusiness } from 'lucide-react-native';
 import type { DiscoverySearchInput } from '@help/validation';
-import { matchCategories } from '@help/domain';
+import { matchCategories , parseHelpId } from '@help/domain';
 import { Button, Chip, EmptyState, ErrorState, Input, ListSkeleton, ProviderCard, Sheet, T } from '@/components/ui';
 import { CountDot } from '@/components/Screen';
 import { formatINR } from '@/lib/format';
@@ -45,12 +47,18 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
   const [sheet, setSheet] = useState(false);
   const { signedIn } = useSession();
   const recent = useQuery({ queryKey: ['recent-searches'], queryFn: () => api.users.recentSearches(), enabled: signedIn });
+  const qc = useQueryClient();
+  const { open: openHelpId } = useOpenHelpId();
+  const clearRecent = async () => {
+    qc.setQueryData(['recent-searches'], []);
+    try { await api.users.clearRecentSearches(); toast.success('Recent searches cleared'); } catch { void recent.refetch(); }
+  };
   const cats = useCategories();
   // Typed words that name a service become one-tap suggestions ("plumb" -> Plumber).
   const suggestions = useMemo(() => (categoryId ? [] : matchCategories(cats.data ?? [], text, 4).filter((m) => m.item.parentId)), [cats.data, text, categoryId]);
   const pickCategory = (id: string, name: string) => { setCategoryId(id); setCategoryName(name); setText(''); setQuery(''); };
 
-  React.useEffect(() => { const t = setTimeout(() => setQuery(text.trim()), 350); return () => clearTimeout(t); }, [text]);
+  React.useEffect(() => { const t = setTimeout(() => setQuery(parseHelpId(text) ? '' : text.trim()), 350); return () => clearTimeout(t); }, [text]);
 
   const input = useMemo(() => {
     const i: Partial<DiscoverySearchInput> & { lat: number; lng: number } = {
@@ -86,30 +94,36 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
           <View style={[{ flex: 1, height: 58, borderRadius: 29, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, borderWidth: 1, borderColor: colors.border }, shadowMd]}>
             <View style={{ flexShrink: 0 }}><Search size={20} color={colors.text} strokeWidth={2.5} /></View>
             <TextInput
-              value={text} onChangeText={setText} placeholder={categoryName ? `Search in ${categoryName}` : 'Search people or their work'} placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel="Search"
-              style={{ flex: 1, minWidth: 0, height: 56, fontFamily: 'Inter_500Medium', fontSize: 15, color: colors.text }}
+              value={text} onChangeText={setText} placeholder={categoryName ? `Search in ${categoryName}` : 'Name, work or help ID'} placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel="Search by name, work or help ID" onSubmitEditing={() => openHelpId(text)}
+              style={{ flex: 1, minWidth: 0, height: 56, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }}
             />
             {text ? <Pressable onPress={() => setText('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search"><X size={18} color={colors.textMuted} /></Pressable> : null}
           </View>
           <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`Filters${n ? `, ${n} applied` : ''}`}
-            style={({ pressed }) => [{ width: 58, height: 58, borderRadius: 29, borderWidth: 1, borderColor: n ? colors.brand : colors.border, backgroundColor: pressed ? colors.surfaceMuted : n ? colors.tealTint : colors.white, alignItems: 'center', justifyContent: 'center' }, shadowMd]}>
-            <SlidersHorizontal size={20} color={n ? colors.brand : colors.text} />
+            style={({ pressed }) => [{ width: 58, height: 58, borderRadius: 29, borderWidth: 1, borderColor: n ? colors.ink : colors.border, backgroundColor: pressed ? colors.surfaceMuted : n ? colors.surfaceMuted : colors.white, alignItems: 'center', justifyContent: 'center' }, shadowMd]}>
+            <SlidersHorizontal size={20} color={colors.text} />
             {n ? <CountDot n={n} /> : null}
           </Pressable>
         </View>
+        <HelpIdHit text={text} />
         {categoryId ? (
           <View style={{ flexDirection: 'row' }}>
-            <Chip selected label={categoryName ?? 'Category'} icon={<X size={14} color={colors.teal800} />} onPress={() => (standalone ? router.back() : (setCategoryId(undefined), setCategoryName(undefined)))} />
+            <Chip selected label={categoryName ?? 'Category'} icon={<X size={14} color={colors.white} />} onPress={() => (standalone ? router.back() : (setCategoryId(undefined), setCategoryName(undefined)))} />
           </View>
         ) : null}
         {suggestions.length ? (
           <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
             {suggestions.map(({ item }) => <Chip key={item.id} label={item.name} icon={<Search size={13} color={colors.text} />} onPress={() => pickCategory(item.id, item.name)} />)}
           </ScrollView>
-        ) : !text && recent.data?.length ? (
+        ) : !text && !categoryId ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
-            <T v="caption">Recent</T>
-            {recent.data.slice(0, 6).map((r) => <Chip key={r.id} label={r.query} onPress={() => { setText(r.query); setQuery(r.query); }} />)}
+            <Chip label="Jobs near you" icon={<BriefcaseBusiness size={14} color={colors.text} />} onPress={() => router.push('/jobs')} />
+            {recent.data?.length ? <T v="caption" style={{ marginLeft: 6 }}>Recent</T> : null}
+            {(recent.data ?? []).slice(0, 6).map((r) => <Chip key={r.id} label={r.query} onPress={() => { if (!openHelpId(r.query)) { setText(r.query); setQuery(r.query); } }} />)}
+            {recent.data?.length ? <Pressable onPress={() => void clearRecent()} accessibilityRole="button" accessibilityLabel="Clear recent searches" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, height: 36 }}>
+              <X size={14} color={colors.textSubtle} />
+              <T weight={600} color={colors.textSubtle} style={{ fontSize: 13 }}>Clear</T>
+            </Pressable> : null}
           </ScrollView>
         ) : null}
       </View>

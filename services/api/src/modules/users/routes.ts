@@ -93,6 +93,17 @@ usersRouter.get('/me/recent-searches', ah(async (req, res) => {
   ok(res, rows.map((r) => ({ id: r.id, query: r.query, createdAt: r.createdAt.toISOString() })));
 }));
 
+/** Clear all my recent searches. */
+usersRouter.delete('/me/recent-searches', ah(async (req, res) => {
+  await prisma.recentSearch.deleteMany({ where: { userId: req.user!.id } });
+  ok(res, { cleared: true });
+}));
+/** Remove one recent search (only my own). */
+usersRouter.delete('/me/recent-searches/:id', ah(async (req, res) => {
+  await prisma.recentSearch.deleteMany({ where: { id: String(req.params.id), userId: req.user!.id } });
+  ok(res, { removed: true });
+}));
+
 usersRouter.post('/:userId/block', ah(async (req, res) => {
   const blockedId = String(req.params.userId);
   if (blockedId === req.user!.id) throw forbidden('You cannot block yourself');

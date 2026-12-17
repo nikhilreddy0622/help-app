@@ -16,13 +16,13 @@ function AreaSwitch() {
   const area = areaOf(pathname);
   if (!me) return null;
   if (!me.hasProviderProfile) {
-    return <Link to="/pro/onboarding" className="hidden rounded-md border border-line-strong px-3 py-1.5 text-sm font-medium lg:inline-block" style={{ color: '#172B4D' }}>Become a professional</Link>;
+    return <Link to="/pro/onboarding" className="hidden rounded-md border border-line-strong px-3 py-1.5 text-sm font-medium lg:inline-block" style={{ color: '#1F1B16' }}>Become a professional</Link>;
   }
   const seg = (active: boolean) => `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold ${active ? 'bg-white text-navy shadow-sm' : 'text-subtle'}`;
   return (
     <div role="group" aria-label="Switch area" className="hidden items-center gap-1 rounded-lg bg-surface p-1 md:flex">
-      <Link to="/account" aria-current={area === 'customer' ? 'page' : undefined} className={seg(area === 'customer')} style={{ color: area === 'customer' ? '#172B4D' : '#475569' }}><User className="h-4 w-4" aria-hidden />Customer</Link>
-      <Link to="/pro" aria-current={area === 'provider' ? 'page' : undefined} className={seg(area === 'provider')} style={{ color: area === 'provider' ? '#172B4D' : '#475569' }}><Briefcase className="h-4 w-4" aria-hidden />Professional</Link>
+      <Link to="/account" aria-current={area === 'customer' ? 'page' : undefined} className={seg(area === 'customer')} style={{ color: area === 'customer' ? '#1F1B16' : '#475569' }}><User className="h-4 w-4" aria-hidden />Customer</Link>
+      <Link to="/pro" aria-current={area === 'provider' ? 'page' : undefined} className={seg(area === 'provider')} style={{ color: area === 'provider' ? '#1F1B16' : '#475569' }}><Briefcase className="h-4 w-4" aria-hidden />Professional</Link>
     </div>
   );
 }
@@ -67,7 +67,7 @@ export function Header() {
   useEffect(() => setMenu(false), [loc.pathname]);
   const area = areaOf(loc.pathname);
   return (
-    <header className="sticky top-0 z-40 bg-white/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-divider bg-white">
       <div className="container-page flex h-16 items-center gap-4">
         <Logo />
         {area === 'provider' && me && <span className="hidden rounded-md bg-teal-tint px-2 py-0.5 text-xs font-semibold text-teal-800 sm:inline">Professional</span>}
@@ -82,7 +82,7 @@ export function Header() {
           <AreaSwitch />
           {status === 'authed' && <NotificationBell />}
           {status === 'authed' ? <AccountMenu /> : status === 'anon' ? (
-            <Link to="/login" className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-extrabold text-accent-ink hover:brightness-95" style={{ color: '#5C4300' }}>Log in</Link>
+            <Link to="/login" className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold hover:bg-brand-deep" style={{ color: '#fff' }}>Log in</Link>
           ) : <span className="h-9 w-20" aria-hidden />}
           <button type="button" className="rounded-md p-2 text-navy hover:bg-surface md:hidden" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -93,7 +93,7 @@ export function Header() {
         <nav aria-label="Mobile" className="border-t border-line px-4 pb-4 pt-2 md:hidden">
           <div className="flex flex-col">
             {[['/search', 'Find professionals'], ['/jobs', 'Jobs'], ['/for-professionals', 'For professionals'], ['/blog', 'Blog'], ['/help', 'Help'], ...(me ? [['/account', 'Customer area'], [me.hasProviderProfile ? '/pro' : '/pro/onboarding', me.hasProviderProfile ? 'Professional area' : 'Become a professional']] : [])].map(([to, label]) => (
-              <Link key={to} to={to as string} className="rounded-md px-2 py-3 text-[15px] font-medium" style={{ color: '#172B4D' }}>{label}</Link>
+              <Link key={to} to={to as string} className="rounded-md px-2 py-3 text-[15px] font-medium" style={{ color: '#1F1B16' }}>{label}</Link>
             ))}
           </div>
         </nav>

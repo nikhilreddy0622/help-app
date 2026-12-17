@@ -7,7 +7,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, useFonts } from '@expo-google-fonts/inter';
+import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_800ExtraBold, useFonts } from '@expo-google-fonts/figtree';
+import { Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
+import { initFeel } from '@/lib/feel';
 import { colors } from '@/lib/theme';
 import { SessionProvider, useSession } from '@/lib/session';
 import { LocationProvider } from '@/lib/location';
@@ -16,12 +18,15 @@ import { configureNotifications } from '@/lib/push';
 import { CompareProvider } from '@/lib/compare';
 import { BrandLoader } from '@/components/Logo';
 import { AppErrorBoundary } from '@/components/ErrorBoundary';
+import { ToastHost } from '@/components/Toast';
+import { DialogHost } from '@/components/Dialog';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { persistOptions, queryClient, startConnectivity } from '@/lib/query';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 configureNotifications();
 startConnectivity();
+void initFeel();
 
 function Gate() {
   const { ready } = useSession();
@@ -39,7 +44,7 @@ function Gate() {
 }
 
 export default function RootLayout() {
-  const [loaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
+  const [loaded, fontError] = useFonts({ Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_800ExtraBold, Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold });
   // If a font fails to load, carry on with the system font rather than a blank screen.
   if (!loaded && !fontError) return null;
   return (
@@ -52,6 +57,8 @@ export default function RootLayout() {
               <CompareProvider>
                 <StatusBar style="dark" />
                 <Gate />
+                <ToastHost />
+                <DialogHost />
               </CompareProvider>
             </LocationProvider>
           </SessionProvider>

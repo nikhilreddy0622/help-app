@@ -30,9 +30,9 @@ export function Slider({ value, min, max, step = 1, onChange, label }: { value: 
       style={{ height: 44, justifyContent: 'center' }}
     >
       <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.border }}>
-        <View style={{ width: pos, height: 4, borderRadius: 2, backgroundColor: colors.teal700 }} />
+        <View style={{ width: pos, height: 4, borderRadius: 2, backgroundColor: colors.ink }} />
       </View>
-      <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, pos - 12), width: 24, height: 24, borderRadius: 12, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.teal700 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, pos - 12), width: 24, height: 24, borderRadius: 12, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.ink }} />
     </View>
   );
 }

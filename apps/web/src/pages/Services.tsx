@@ -25,7 +25,7 @@ export default function Services() {
                 const subs = list.filter((s) => s.parentId === g.id);
                 return (
                   <li key={g.id}>
-                    <Link to={`/services/${g.slug}`} className="card tile-press flex h-full items-start gap-4 p-5 hover:shadow-md" style={{ color: '#121722' }}>
+                    <Link to={`/services/${g.slug}`} className="card tile-press flex h-full items-start gap-4 p-5 hover:shadow-md" style={{ color: '#1F1B16' }}>
                       <span className="flex h-14 w-14 flex-none items-center justify-center rounded-md" style={{ background: t.bg, color: t.fg }}><CategoryIcon slug={g.slug} icon={g.icon} className="h-7 w-7" /></span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1 text-lg font-extrabold">{g.name}<ChevronRight className="h-4 w-4 text-muted" aria-hidden /></span>

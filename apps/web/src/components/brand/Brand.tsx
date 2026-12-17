@@ -21,7 +21,7 @@ export function Wordmark({ className = 'text-2xl' }: { className?: string }) {
 export function Logo({ to = '/', size = 32, textClass = 'text-2xl' }: { to?: string | null; size?: number; textClass?: string }) {
   const inner = <><Mark size={size} /><Wordmark className={textClass} /></>;
   if (!to) return <span className="inline-flex items-center gap-2">{inner}</span>;
-  return <Link to={to} aria-label="help home" className="inline-flex items-center gap-2" style={{ color: '#172B4D' }}>{inner}</Link>;
+  return <Link to={to} aria-label="help home" className="inline-flex items-center gap-2" style={{ color: '#1F1B16' }}>{inner}</Link>;
 }
 
 /** Full-page / route-level loader: only the teal dot fades. Lists use skeletons instead. */

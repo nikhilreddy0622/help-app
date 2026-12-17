@@ -2,7 +2,7 @@ import React from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { MessageCircle } from 'lucide-react-native';
+import { CircleDot, IndianRupee, MessageCircle, Search, Share2 } from 'lucide-react-native';
 import type { ConversationDto } from '@help/types';
 import { api } from '@/lib/api';
 import { colors } from '@/lib/theme';
@@ -22,7 +22,7 @@ function Row({ c, onPress }: { c: ConversationDto; onPress: () => void }) {
           </View>
           <T v="caption" numberOfLines={1} color={c.unread ? colors.text : colors.textMuted}>{c.lastMessage ? (c.lastMessage.auto ? `Auto-reply: ${c.lastMessage.body}` : c.lastMessage.body) : 'No messages yet'}</T>
         </View>
-        {c.unread ? <View accessibilityLabel={`${c.unread} unread`} style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><T v="micro" weight={800} color="#fff">{c.unread > 9 ? '9+' : c.unread}</T></View> : null}
+        {c.unread ? <View accessibilityLabel={`${c.unread} unread`} style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><T v="micro" weight={800} color="#fff">{c.unread > 9 ? '9+' : c.unread}</T></View> : null}
       </View>
       {c.role === 'customer' ? <PresencePill status={c.provider.status} label={c.provider.statusLabel} /> : null}
     </Card>
@@ -44,7 +44,26 @@ export function ConversationList({ role, emptyAction, onEmptyAction }: { role: '
       contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 10, flexGrow: 1, width: '100%', maxWidth: 720, alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={q.isRefetching && !q.isFetchingNextPage} onRefresh={async () => { await q.refetch(); }} tintColor={colors.teal700} />}
       onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }} onEndReachedThreshold={0.5}
-      ListEmptyComponent={<EmptyState icon={<MessageCircle size={28} color={colors.textMuted} />} title="No conversations yet" body={role === 'customer' ? 'Message a professional from their profile. Replies show up here.' : 'When customers message you, chats appear here.'} actionLabel={emptyAction} onAction={onEmptyAction} />}
+      ListEmptyComponent={role === 'customer' ? (
+        <EmptyState icon={<MessageCircle size={30} color={colors.ink} />} title="No chats yet"
+          body="When you message someone from their page, your chat and their replies show here."
+          actionLabel={emptyAction} onAction={onEmptyAction}
+          stepsTitle="Finding someone"
+          steps={[
+            { icon: <Search size={18} color={colors.ink} />, title: 'Search by name, work or help ID', body: 'Or open "People near you" on Home.' },
+            { icon: <MessageCircle size={18} color={colors.ink} />, title: 'Tap Chat on their page', body: 'Your number stays private.' },
+          ]} />
+      ) : (
+        <EmptyState icon={<MessageCircle size={30} color={colors.ink} />} title="No messages yet"
+          body="When people message you from your page, chats show up here, and we let you know."
+          actionLabel={emptyAction} onAction={onEmptyAction}
+          stepsTitle="Get your first message"
+          steps={[
+            { icon: <Share2 size={18} color={colors.ink} />, title: 'Share your work card', body: 'Send it on WhatsApp or put it on your Status.' },
+            { icon: <CircleDot size={18} color={colors.live} />, title: 'Keep your status on Free now', body: 'People message those who can take work today.' },
+            { icon: <IndianRupee size={18} color={colors.ink} />, title: 'Add your prices', body: 'People message more when they know what to expect.' },
+          ]} />
+      )}
     />
   );
 }

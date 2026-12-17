@@ -28,6 +28,8 @@ const schema = z.object({
   OTP_PROVIDER: z.enum(['console', 'msg91', 'firebase']).default('console'),
   MSG91_AUTH_KEY: z.string().optional(),
   MSG91_TEMPLATE_ID: z.string().optional(),
+  /** 'demo' = plans activate instantly without Razorpay (owner decision 2026-12-17, until GST/Razorpay go-live). */
+  PAYMENTS_MODE: z.enum(['razorpay', 'demo']).default('razorpay'),
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),

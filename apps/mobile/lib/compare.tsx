@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert } from '@/lib/alert';
 import type { ProviderCard } from '@help/types';
 
 interface Ctx { items: ProviderCard[]; has: (id: string) => boolean; toggle: (p: ProviderCard) => void; clear: () => void }

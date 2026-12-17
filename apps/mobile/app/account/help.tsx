@@ -28,7 +28,7 @@ export default function Help() {
     <Screen title="Help centre" contentStyle={{ padding: 16, gap: 16 }}>
       <View style={{ height: 48, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
         <Search size={18} color={colors.navy} />
-        <TextInput value={term} onChangeText={setTerm} placeholder="Search help articles" placeholderTextColor={colors.textMuted} accessibilityLabel="Search help articles" style={{ flex: 1, height: 48, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text }} />
+        <TextInput value={term} onChangeText={setTerm} placeholder="Search help articles" placeholderTextColor={colors.textMuted} accessibilityLabel="Search help articles" style={{ flex: 1, height: 48, fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.text }} />
       </View>
       {sections.length === 0 ? (
         <EmptyState icon={<LifeBuoy size={28} color={colors.textMuted} />} title="No matching articles" body="Try different words, or ask our team directly." actionLabel="Contact support" onAction={() => router.push('/support/new')} />

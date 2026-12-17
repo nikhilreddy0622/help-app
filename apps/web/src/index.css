@@ -5,22 +5,22 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-canvas font-sans text-ink antialiased overflow-x-hidden; }
-  h1, h2, h3 { @apply text-ink font-extrabold tracking-tight; }
+  h1, h2, h3 { @apply text-ink font-semibold tracking-tight; }
   a { @apply text-brand; }
   :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-white; }
-  ::selection { background: #CDEDE6; color: #121722; }
+  ::selection { background: #F3D9CF; color: #1F1B16; }
   img { @apply max-w-full; }
 }
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-4 md:px-6; }
-  .card { @apply rounded-lg bg-card shadow-sm ring-1 ring-black/[0.03]; }
+  .card { @apply rounded-lg border border-line bg-card; }
   .tile-press { @apply transition-transform duration-150 ease-out active:scale-[0.97]; }
   .skeleton { @apply animate-pulse rounded-md bg-surface; }
 }
 @media (prefers-reduced-motion: reduce) { .animate-slide-in, .animate-pulse { animation: none; } }
 .sr-only-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Loader: only the teal dot fades (LOADER in @help/ui-tokens: 1 -> 0.35 -> 1, 1.2s). */
+/* Loader: only the coral dot fades (LOADER in @help/ui-tokens: 1 -> 0.35 -> 1, 1.2s). */
 @keyframes brand-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .brand-dot { animation: brand-dot 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .brand-dot { animation: none; } }

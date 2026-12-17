@@ -22,7 +22,7 @@ India-first hyperlocal professional discovery + services marketplace. Providers 
 - Engagement types: enquiry, callback, quotation, instant booking, scheduled, project (§10). Explicit booking state machine.
 - Reviews: only completed bookings, one per booking, 5 sub-ratings, provider reply, reporting, moderation (§12).
 - Verification levels: mobile, identity, qualification, reputation — shown distinctly (§13).
-- Subscriptions (§14): draft free; ACTIVE sub required for discoverability + new enquiries. Plans admin-configurable (proposed ₹199/mo, ₹1,999/yr). Statuses INCOMPLETE, PENDING, ACTIVE, PAST_DUE, CANCELLED, EXPIRED, HALTED. 3-day grace, never delete profile/reviews, never auto-cancel confirmed bookings.
+- Subscriptions (§14): draft free; ACTIVE sub required for discoverability + new enquiries. Plans admin-configurable (owner 2026-12-17: ₹9/mo with autopay, ₹90/yr; was ₹199/₹1,999). Statuses INCOMPLETE, PENDING, ACTIVE, PAST_DUE, CANCELLED, EXPIRED, HALTED. 3-day grace, never delete profile/reviews, never auto-cancel confirmed bookings.
 - Razorpay (§15): activation only from backend-verified signature/webhook; raw-body HMAC; idempotent event store; reconciliation.
 - Notifications via FCM + transactional email templates with retry/dedupe (§18).
 - Admin modules (§19): overview, users, providers, categories, verification, subscriptions, payments, bookings, reviews, reports/disputes, promotions, analytics, audit logs.

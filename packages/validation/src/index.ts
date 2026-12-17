@@ -8,6 +8,17 @@ import { PRESENCE_STATUSES, STATUS_MESSAGE_MAX, SUBSCRIPTION_STATUSES } from '@h
 // ---------- primitives ----------
 export const id = z.string().min(1).max(64);
 export const indianPhone = z.string().regex(/^\+91[6-9]\d{9}$/, 'Use +91 followed by a 10-digit mobile number');
+// Aadhaar: 12 digits, first not 0/1, valid Verhoeff check digit (UIDAI format check only, not identity verification).
+const VD = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const VP = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+export function isValidAadhaar(raw: string): boolean {
+  const n = raw.replace(/\s/g, '');
+  if (!/^[2-9]\d{11}$/.test(n)) return false;
+  let c = 0;
+  n.split('').reverse().forEach((d, i) => { c = VD[c]![VP[i % 8]![Number(d)]!]!; });
+  return c === 0;
+}
+export const aadhaarNumber = z.string().transform((s) => s.replace(/\s/g, '')).refine(isValidAadhaar, 'Enter a valid 12-digit Aadhaar number');
 export const pinCode = z.string().regex(/^[1-9]\d{5}$/, 'Invalid PIN code');
 export const lat = z.coerce.number().min(-90).max(90);
 export const lng = z.coerce.number().min(-180).max(180);
@@ -109,6 +120,24 @@ export const ProviderLocationSchema = z.object({
   serviceRadiusKm: z.number().min(1).max(100),
   serviceMode: ServiceMode,
   areasServed: z.array(z.string().max(80)).max(30).default([]),
+});
+/** One-page listing (owner 2026-12-17): everything needed to be found, in one request. */
+export const QuickListingSchema = z.object({
+  displayName: z.string().trim().min(2).max(80),
+  avatarUrl: z.string().url(),
+  primaryCategoryId: id,
+  /** What they typed when their work wasn't in the list ("Others"). */
+  workTitle: z.string().trim().min(2).max(100).optional(),
+  experienceYears: z.number().int().min(0).max(70),
+  serviceDelivery: ServiceDelivery,
+  city: z.string().trim().min(2).max(80),
+  pinCode,
+  locality: z.string().trim().max(120).optional(),
+  lat,
+  lng,
+  aadhaar: aadhaarNumber,
+  licenceNumber: z.string().trim().min(3).max(60).optional(),
+  languages: z.array(z.string().min(2).max(20)).max(10).default([]),
 });
 export const ServiceOfferingSchema = z.object({
   title: z.string().trim().min(2).max(100),
@@ -259,8 +288,8 @@ export const NotificationListQuery = cursorQuery.extend({
 
 // ---------- media ----------
 export const UploadSignSchema = z.object({
-  purpose: z.enum(['AVATAR', 'COVER', 'PORTFOLIO', 'VERIFICATION', 'ENQUIRY', 'SUPPORT']),
-  contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'application/pdf']),
+  purpose: z.enum(['AVATAR', 'COVER', 'PORTFOLIO', 'VERIFICATION', 'ENQUIRY', 'SUPPORT', 'AUDIO']),
+  contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'application/pdf', 'audio/mp4', 'audio/mpeg', 'audio/webm', 'audio/aac']),
 });
 
 // ---------- verification ----------
@@ -359,6 +388,7 @@ export type AppleLoginInput = z.infer<typeof AppleLoginSchema>;
 export type UpdateMeInput = z.infer<typeof UpdateMeSchema>;
 export type ProviderBasicsInput = z.infer<typeof ProviderBasicsSchema>;
 export type ProviderLocationInput = z.infer<typeof ProviderLocationSchema>;
+export type QuickListingInput = z.input<typeof QuickListingSchema>;
 export type ServiceOfferingInput = z.infer<typeof ServiceOfferingSchema>;
 export type AvailabilityInput = z.infer<typeof AvailabilitySchema>;
 export type PortfolioItemInput = z.infer<typeof PortfolioItemSchema>;
