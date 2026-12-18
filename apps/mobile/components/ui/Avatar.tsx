@@ -22,7 +22,7 @@ export function Avatar({ name, url, size = 44, rounded, live }: { name?: string 
           <T weight={600} color={p.fg} style={{ fontSize: Math.round(size * 0.36), lineHeight: Math.round(size * 0.46) }}>{initials(name)}</T>
         </View>
       )}
-      {live ? (
+      {false && live ? (
         <View accessibilityLabel="Available now" style={{ position: 'absolute', right: rounded ? -2 : 0, bottom: rounded ? -2 : 0, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: colors.live, borderWidth: 2, borderColor: colors.white }} />
       ) : null}
     </View>

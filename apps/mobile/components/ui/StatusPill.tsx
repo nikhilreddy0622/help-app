@@ -14,8 +14,12 @@ export function Pill({ label, bg, fg }: { label: string; bg: string; fg: string 
   );
 }
 
+const PRESENCE_HIDDEN = true;
+
 /** The signature detail: a status dot + the server label ("Available now", "Busy · back 6:00 PM"). */
 export function PresencePill({ status, label, paused, plain }: { status: PresenceStatus; label: string; paused?: boolean; plain?: boolean }) {
+  // Owner 2026-12-18: no Free/Busy/Away status is shown anywhere.
+  if (PRESENCE_HIDDEN) return null;
   const s = presenceStyle[paused ? 'PAUSED' : status];
   return (
     <View accessible accessibilityLabel={label} style={{ height: 24, paddingHorizontal: plain ? 0 : 10, borderRadius: 12, backgroundColor: plain ? 'transparent' : s.bg, alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
@@ -27,6 +31,7 @@ export function PresencePill({ status, label, paused, plain }: { status: Presenc
 
 /** Provider's own note plus "Updated 2h ago". */
 export function StatusNote({ message, updatedAt }: { message: string | null; updatedAt: string | null }) {
+  if (PRESENCE_HIDDEN) return null;
   const ago = updatedAt ? updatedAgo(new Date(updatedAt), new Date()) : null;
   if (!message && !ago) return null;
   return (

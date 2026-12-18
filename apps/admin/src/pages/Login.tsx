@@ -31,6 +31,7 @@ export function Login() {
         <Field label="Password">{(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
         <Button type="submit" variant="primary" loading={busy} className="w-full">{busy ? 'Signing in...' : 'Sign in'}</Button>
         <p className="text-center text-sm"><Link to="/forgot" className="font-semibold text-brand hover:underline">Forgot password?</Link></p>
+        <p className="border-t border-line pt-4 text-center text-xs text-muted">No admin account? The owner signs in with the email and password set on the server, then adds team members under Admins.</p>
       </form>
     </div>
   );

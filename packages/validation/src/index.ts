@@ -120,6 +120,9 @@ export const ProviderLocationSchema = z.object({
   serviceRadiusKm: z.number().min(1).max(100),
   serviceMode: ServiceMode,
   areasServed: z.array(z.string().max(80)).max(30).default([]),
+  /** Where they offer their work: around their area, across chosen states, or all of India. */
+  workScope: z.enum(['LOCAL', 'STATE', 'COUNTRY']).optional(),
+  workStates: z.array(z.string().regex(/^[A-Z]{2}$/)).max(36).optional(),
 });
 /** One-page listing (owner 2026-12-17): everything needed to be found, in one request. */
 export const QuickListingSchema = z.object({
@@ -139,7 +142,12 @@ export const QuickListingSchema = z.object({
   /** Optional (owner 2026-12-18: no verification steps at sign-up). */
   aadhaar: aadhaarNumber.optional(),
   skills: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+  /** Email to show on the profile (revealed only to signed-in users). Empty clears it. */
+  contactEmail: z.union([z.string().trim().toLowerCase().email('Enter a valid email').max(120), z.literal('')]).optional(),
   bio: z.string().trim().max(200).optional(),
+  /** Where they offer their work: around their area, across chosen states, or all of India. */
+  workScope: z.enum(['LOCAL', 'STATE', 'COUNTRY']).optional(),
+  workStates: z.array(z.string().regex(/^[A-Z]{2}$/)).max(36).optional(),
   licenceNumber: z.string().trim().min(3).max(60).optional(),
   languages: z.array(z.string().min(2).max(20)).max(10).default([]),
 });
@@ -202,6 +210,8 @@ export const DiscoverySearchSchema = cursorQuery.extend({
   lat,
   lng,
   radiusKm: z.coerce.number().min(0.5).max(100).default(10),
+  /** The searcher's PIN when known, so state-wide professionals can be matched. */
+  pin: z.string().regex(/^[1-9]\d{5}$/).optional(),
   minRating: z.coerce.number().min(0).max(5).optional(),
   minExperience: z.coerce.number().int().min(0).optional(),
   maxPricePaise: z.coerce.number().int().min(0).optional(),
@@ -209,7 +219,7 @@ export const DiscoverySearchSchema = cursorQuery.extend({
   verifiedOnly: z.coerce.boolean().optional(),
   language: z.string().max(20).optional(),
   serviceMode: ServiceMode.optional(),
-  sort: z.enum(['relevance', 'distance', 'rating', 'price']).default('relevance'),
+  sort: z.enum(['relevance', 'distance', 'rating', 'price', 'liked']).default('relevance'),
 });
 
 // ---------- subscriptions ----------
@@ -324,6 +334,20 @@ export const CategorySchema = z.object({
   parentId: id.optional(),
   isActive: z.boolean().default(true),
   sortOrder: z.number().int().default(0),
+});
+/** Ask for a sector/category that is not listed. */
+export const SectorRequestSchema = z.object({
+  name: z.string().trim().min(2, 'Enter the name of the work').max(80),
+  parentId: id.optional(),
+  note: z.string().trim().max(300).optional(),
+});
+export type SectorRequestInput = z.infer<typeof SectorRequestSchema>;
+export const SectorRequestResolveSchema = z.object({
+  decision: z.enum(['ADD', 'DECLINE']),
+  /** For ADD: create the category with this name (defaults to the request's name) under parentId. */
+  name: z.string().trim().min(2).max(60).optional(),
+  parentId: id.optional(),
+  note: z.string().trim().max(300).optional(),
 });
 export const AdminDecisionSchema = z.object({
   decision: z.enum(['APPROVE', 'REJECT']),

@@ -10,7 +10,7 @@ import { AppError, ah, conflict, created, forbidden, notFound, ok, page, parse }
 import { optionalUser, requireUser } from '../../middleware/auth';
 import { refreshDiscoverability } from './entitlement';
 import { recordView, reviewDto, serviceDto } from './cards';
-import { CREDENTIAL_LIMIT, parseHelpId, shortWork } from '@help/domain';
+import { CREDENTIAL_LIMIT, parseHelpId, shortWork, STATE_CODES } from '@help/domain';
 import { createHmac } from 'node:crypto';
 import {
   assertCategory, confirmStatus, credentialDto, contactSettings, dashboard, insights, setStatus, setVisibility, ensureSlug, myProviderDto, publicProfile, publishProvider, recompute, requireOwnProvider, unpublishProvider, upsertSkills,
@@ -75,6 +75,11 @@ me.post('/quick', ah(async (req, res) => {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.id }, select: { phoneVerified: true } });
   const years = b.experienceYears;
   const work = b.workTitle ?? shortWork(cat.name);
+  // "Others" with their own work name: the admin team sees it as a request to add that sector.
+  if (b.workTitle) {
+    const asked = await prisma.sectorRequest.findFirst({ where: { userId: req.user!.id, name: { equals: b.workTitle, mode: 'insensitive' } }, select: { id: true } });
+    if (!asked) await prisma.sectorRequest.create({ data: { userId: req.user!.id, name: b.workTitle, note: 'From registration (Others)' } });
+  }
   const data = {
     displayName: b.displayName, avatarUrl: b.avatarUrl, primaryCategoryId: b.primaryCategoryId, experienceYears: years,
     headline: `${work}${years ? ` · ${years >= 10 ? '10+' : years} yrs` : ''}`.slice(0, 100),
@@ -83,6 +88,8 @@ me.post('/quick', ah(async (req, res) => {
     ...(b.aadhaar ? { aadhaarLast4: b.aadhaar.slice(-4), aadhaarHash } : {}),
     ...(b.licenceNumber ? { licenceNumber: b.licenceNumber, licenceStatus: 'YES' as const } : {}),
     ...(b.bio != null ? { bio: b.bio } : {}),
+    ...(b.contactEmail !== undefined ? { contactEmail: b.contactEmail || null } : {}),
+    ...workArea(b.workScope, b.workStates),
     ...(b.languages.length ? { languages: b.languages } : {}),
   };
   const existing = await prisma.providerProfile.findFirst({ where: { userId: req.user!.id, deletedAt: null }, select: { id: true } });
@@ -122,10 +129,19 @@ me.put('/skills', ah(async (req, res) => {
   ok(res, await myProviderDto(p.id));
 }));
 
+/** Work area fields for an update: states only count for STATE scope; nothing given leaves them as they are. */
+function workArea(scope?: 'LOCAL' | 'STATE' | 'COUNTRY', states?: string[]) {
+  if (!scope) return {};
+  const clean = [...new Set((states ?? []).filter((c) => STATE_CODES.includes(c)))];
+  if (scope === 'STATE' && !clean.length) throw new AppError(400, 'NO_STATES', 'Choose at least one state');
+  return { workScope: scope, workStates: scope === 'STATE' ? clean : [] };
+}
+
 me.put('/location', ah(async (req, res) => {
   const b = parse(ProviderLocationSchema, req.body);
   const p = await requireOwnProvider(req.user!.id);
-  await prisma.providerProfile.update({ where: { id: p.id }, data: b });
+  const { workScope, workStates, ...loc } = b;
+  await prisma.providerProfile.update({ where: { id: p.id }, data: { ...loc, ...workArea(workScope, workStates) } });
   await ensureSlug(p.id);
   await recompute(p.id);
   await refreshDiscoverability(p.id);
@@ -362,6 +378,23 @@ providersRouter.post('/:providerId/phone', requireUser, revealLimiter, ah(async 
   if (blocked) throw new AppError(403, 'BLOCKED', 'You cannot contact this professional');
   await prisma.contactEvent.create({ data: { providerId: p.id, userId: req.user!.id, kind: 'PHONE_REVEALED' } });
   ok(res, { phone: p.user.phone });
+}));
+
+/** Customer action: reveal the email the professional chose to show (login required). Same limits as the phone. */
+providersRouter.post('/:providerId/email', requireUser, revealLimiter, ah(async (req, res) => {
+  const p = await prisma.providerProfile.findFirst({
+    where: { id: String(req.params.providerId), deletedAt: null },
+    select: { id: true, userId: true, isDiscoverable: true, contactEmail: true },
+  });
+  if (!p || !p.isDiscoverable) throw notFound('Provider');
+  if (p.userId === req.user!.id) throw forbidden('This is your own profile');
+  if (!p.contactEmail) throw new AppError(403, 'EMAIL_HIDDEN', 'This professional prefers chat');
+  const blocked = await prisma.block.findFirst({
+    where: { OR: [{ blockerId: req.user!.id, blockedId: p.userId }, { blockerId: p.userId, blockedId: req.user!.id }] },
+    select: { blockerId: true },
+  });
+  if (blocked) throw new AppError(403, 'BLOCKED', 'You cannot contact this professional');
+  ok(res, { email: p.contactEmail });
 }));
 
 providersRouter.get('/:providerId/reviews', ah(async (req, res) => {

@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Copy, Heart, MapPin, MessageCircle, MoreVertical, Phone, Share2, Star } from 'lucide-react-native';
+import { Bookmark, ChevronLeft, Copy, Heart, Mail, MapPin, MessageCircle, MoreVertical, Phone, Share2, Star } from 'lucide-react-native';
 import type { ProviderPublicProfile, ReviewDto, ServiceOffering } from '@help/types';
 import { Gallery } from '@/components/Gallery';
 import { CredentialsShowcase } from '@/components/credentials/CredentialsShowcase';
@@ -18,17 +18,17 @@ import { useSaved } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 import { colors, shadowMd, shadowSm, tileColor } from '@/lib/theme';
 import { Dimensions } from 'react-native';
-import { formatHelpId, shortWork, workSince } from '@help/domain';
+import { formatHelpId, shortWork, workSince, workAreaLabel } from '@help/domain';
 import { IdCard } from '@/components/identity/IdCard';
 import { ShareKit } from '@/components/identity/ShareKit';
 import { FlipCard } from '@/components/identity/FlipCard';
-import { RecommendCard } from '@/components/identity/Recommend';
+import { LikeSave } from '@/components/ui/ProviderCard';
 import { VoicePlayer } from '@/components/identity/VoiceIntro';
 import { feel } from '@/lib/feel';
 import { WEEKDAYS, formatDate, formatINR, minuteLabel, priceLabel, hoursSummary } from '@/lib/format';
 
 const WEB_BASE = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://www.helpbharath.com';
-type Tab = 'Services' | 'About' | 'Portfolio' | 'Reviews';
+type Tab = 'About' | 'Portfolio';
 
 function priceNode(s: ServiceOffering) {
   const muted = { fontFamily: 'Figtree_400Regular', color: colors.textMuted, fontSize: 13 } as const;
@@ -43,11 +43,13 @@ export default function ProviderProfile() {
   const qc = useQueryClient();
   const { signedIn, requireAuth } = useSession();
   const saved = useSaved();
-  const [tab, setTab] = useState<Tab>('Services');
+  const [tab, setTab] = useState<Tab>('About');
   const [gallery, setGallery] = useState<number | null>(null);
   const [menu, setMenu] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneBusy, setPhoneBusy] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const [emailBusy, setEmailBusy] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const q = useQuery({ queryKey: ['provider', slug], queryFn: () => api.providers.bySlug(slug!), refetchInterval: 30_000 });
   const myProvider = useQuery({ queryKey: ['my-provider'], queryFn: () => api.providers.mine(), enabled: signedIn, staleTime: 60_000 });
@@ -66,6 +68,11 @@ export default function ProviderProfile() {
     setPhoneBusy(true);
     try { const r = await api.providers.revealPhone(p.id); setPhone(r.phone); qc.invalidateQueries({ queryKey: ['eligibility'] }); } catch (e) { Alert.alert('Phone number', errorMessage(e)); } finally { setPhoneBusy(false); }
   };
+  const showEmail = async () => {
+    if (!requireAuth()) return;
+    setEmailBusy(true);
+    try { const r = await api.providers.revealEmail(p.id); setEmail(r.email); } catch (e) { Alert.alert('Email', errorMessage(e)); } finally { setEmailBusy(false); }
+  };
   const link = `${WEB_BASE}/professionals/${p.slug}`;
   const firstName = p.displayName.split(' ')[0] ?? p.displayName;
   const isOwner = !!p.preview || (!!myProvider.data && myProvider.data.id === p.id);
@@ -74,8 +81,8 @@ export default function ProviderProfile() {
     photo: p.avatarUrl, idNumber: formatHelpId(p.helpId, p.stateCode), live: !p.preview, link, recommends: p.recommendCount, hasVoice: !!p.voiceIntroUrl, presence: p.status,
   };
   const back = {
-    idNumber: card.idNumber, services: p.services.map((s) => ({ title: s.title, price: priceLabel(s.pricePaise, s.priceUnit) })),
-    hours: hoursSummary(p.workingHours.rules), languages: p.languages, recommends: p.recommendCount,
+    idNumber: card.idNumber, services: [], skills: p.skills,
+    languages: p.languages, recommends: p.recommendCount,
   };
   const share = () => { feel.tap(); setShareOpen(true); };
   const isSaved = saved.isSaved(p.id);
@@ -92,7 +99,7 @@ export default function ProviderProfile() {
             <RoundBtn label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}><ChevronLeft size={22} color={colors.text} /></RoundBtn>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <RoundBtn label="Share profile" onPress={share}><Share2 size={20} color={colors.text} /></RoundBtn>
-              {!isOwner ? <RoundBtn label={isSaved ? 'Remove from saved' : 'Save professional'} onPress={() => saved.toggle(p.id)}><Heart size={20} color={isSaved ? colors.danger : colors.text} fill={isSaved ? colors.danger : 'transparent'} /></RoundBtn> : null}
+              {!isOwner ? <RoundBtn label={isSaved ? 'Remove from saved' : 'Save professional'} onPress={() => saved.toggle(p.id)}><Bookmark size={20} color={colors.text} fill={isSaved ? colors.text : 'transparent'} /></RoundBtn> : null}
               {!isOwner ? <RoundBtn label="More options" onPress={() => (signedIn ? setMenu(true) : requireAuth())}><MoreVertical size={20} color={colors.text} /></RoundBtn> : null}
             </View>
           </SafeAreaView>
@@ -110,7 +117,6 @@ export default function ProviderProfile() {
             </View>
             {p.headline && !p.headline.startsWith(shortWork(p.categoryName)) && !p.headline.startsWith(p.categoryName) ? <T color={colors.textSubtle}>{p.headline}</T> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Fact onPress={() => setTab('Reviews')} top={<Rating avg={p.ratingCount ? p.ratingAvg : null} count={p.ratingCount} showCount={false} />} sub={p.ratingCount ? `${p.ratingCount} review${p.ratingCount === 1 ? '' : 's'}` : 'No reviews yet'} />
               <Fact top={<T v="heading">{p.experienceYears ? `${p.experienceYears} yrs` : 'New'}</T>} sub="experience" />
               <Fact top={<T v="heading">{p.responseMinutes != null ? `~${p.responseMinutes}m` : '—'}</T>} sub="reply time" />
             </View>
@@ -118,7 +124,22 @@ export default function ProviderProfile() {
           </View>
 
           {p.voiceIntroUrl ? <VoicePlayer url={p.voiceIntroUrl} name={firstName} /> : null}
-          {!p.preview ? <RecommendCard providerId={p.id} firstName={firstName} count={p.recommendCount} mine={p.recommendedByMe} isOwner={isOwner} requireAuth={requireAuth} /> : null}
+          {!p.preview ? (
+            <View style={{ backgroundColor: colors.white, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T weight={600} style={{ fontSize: 16 }}>{isOwner ? 'Your profile' : `Like ${firstName}?`}</T>
+                <T v="caption" color={colors.textSubtle}>{isOwner ? 'People who liked and saved you' : 'Like to show respect. Save to find them later.'}</T>
+              </View>
+              {isOwner ? (
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Heart size={18} color={colors.danger} fill={colors.danger} /><T weight={700}>{p.recommendCount}</T></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Bookmark size={18} color={colors.ink} fill={colors.ink} /><T weight={700}>{p.saveCount ?? 0}</T></View>
+                </View>
+              ) : (
+                <LikeSave size="lg" p={{ id: p.id, displayName: p.displayName, likeCount: p.recommendCount, saveCount: p.saveCount, likedByMe: p.recommendedByMe }} saved={isSaved} onToggleSave={() => saved.toggle(p.id)} />
+              )}
+            </View>
+          ) : null}
 
           {p.preview ? (
             <View style={{ backgroundColor: colors.accentSoft, borderRadius: 20, padding: 16, gap: 10 }}>
@@ -133,24 +154,13 @@ export default function ProviderProfile() {
           <LocationCard p={p} />
 
           <View style={{ flexDirection: 'row', gap: 4, backgroundColor: colors.white, borderRadius: 16, padding: 4 }} accessibilityRole="tablist">
-            {(['Services', 'About', 'Portfolio', 'Reviews'] as Tab[]).map((t) => (
+            {(['About', 'Portfolio'] as Tab[]).map((t) => (
               <Pressable key={t} onPress={() => { feel.select(); setTab(t); }} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} style={{ flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: tab === t ? colors.ink : 'transparent' }}>
                 <T v="label" weight={700} color={tab === t ? '#fff' : colors.textMuted} style={{ fontSize: 13 }}>{t === 'Portfolio' ? 'Photos' : t}</T>
               </Pressable>
             ))}
           </View>
 
-          {tab === 'Services' ? (
-            p.services.length === 0 ? <EmptyState title="No prices listed yet" body="Chat to ask about their charges." /> : (
-              <View style={{ gap: 10 }}>{p.services.map((s) => (
-                <View key={s.id} style={[{ backgroundColor: colors.white, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }, shadowSm]}>
-                  <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: tone.fg, opacity: 0.35 }} />
-                  <View style={{ flex: 1, gap: 2 }}><T weight={700}>{s.title}</T>{s.negotiable ? <T v="caption">Price negotiable</T> : s.description ? <T v="caption" numberOfLines={2}>{s.description}</T> : null}</View>
-                  <View style={{ backgroundColor: colors.surfaceMuted, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 }}>{priceNode(s)}</View>
-                </View>
-              ))}</View>
-            )
-          ) : null}
           {tab === 'About' ? <View style={[{ backgroundColor: colors.white, borderRadius: 20, padding: 16 }, shadowSm]}><About p={p} /></View> : null}
           {tab === 'Portfolio' ? (
             photos.length === 0 ? <EmptyState title="No work photos yet" body="Ask them in chat to share photos of past work." /> : (
@@ -163,12 +173,6 @@ export default function ProviderProfile() {
               </View>
             )
           ) : null}
-          {tab === 'Reviews' ? (
-            <>
-              {!p.preview ? <ReviewPrompt canReview={!!elig.data?.canReview} reason={elig.data?.reason} signedIn={signedIn} onWrite={() => router.push(`/review/${p.id}`)} onSignIn={requireAuth} /> : null}
-              <Reviews p={p} />
-            </>
-          ) : null}
         </View>
       </ScrollView>
 
@@ -180,6 +184,7 @@ export default function ProviderProfile() {
             {p.status !== 'AVAILABLE' ? <T v="caption" color={colors.textSubtle} align="center">{p.statusLabel}. You can still message; they will reply when back.</T> : null}
             <View style={{ flexDirection: 'row', gap: 10, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
               <Button size="lg" title="Chat" icon={<MessageCircle size={18} color={colors.ink} />} style={{ flex: 1 }} onPress={startChat} />
+              {p.emailAvailable ? <Button kind="secondary" size="lg" title="Email" icon={<Mail size={18} color={colors.accentInk} />} loading={emailBusy} style={{ flex: 1 }} onPress={showEmail} /> : null}
               {p.phoneAvailable ? <Button kind="secondary" size="lg" title="Number" icon={<Phone size={18} color={colors.accentInk} />} loading={phoneBusy} style={{ flex: 1 }} onPress={showPhone} /> : null}
             </View>
           </>
@@ -189,7 +194,12 @@ export default function ProviderProfile() {
       <Sheet visible={!!phone} onClose={() => setPhone(null)} title={`${p.displayName}'s number`}>
         <T style={{ fontSize: 28, lineHeight: 34 }} weight={800} color={colors.text} selectable>{phone}</T>
         <Button title="Copy number" icon={<Copy size={18} color="#fff" />} onPress={async () => { await Clipboard.setStringAsync(phone ?? ''); Alert.alert('Copied', 'Phone number copied to clipboard.'); }} />
-        <T v="caption">Please be respectful of working hours. Prefer chat for first contact.</T>
+        <T v="caption">Please be respectful. Prefer chat for first contact.</T>
+      </Sheet>
+      <Sheet visible={!!email} onClose={() => setEmail(null)} title={`${p.displayName}'s email`}>
+        <T style={{ fontSize: 20, lineHeight: 28 }} weight={700} color={colors.text} selectable>{email}</T>
+        <Button title="Copy email" icon={<Copy size={18} color="#fff" />} onPress={async () => { await Clipboard.setStringAsync(email ?? ''); Alert.alert('Copied', 'Email copied to clipboard.'); }} />
+        <T v="caption">Please be respectful. Prefer chat for first contact.</T>
       </Sheet>
       <Gallery urls={photos.map((i) => i.url)} index={gallery} onClose={() => setGallery(null)} />
       <MenuSheet visible={menu} onClose={() => setMenu(false)} p={p} />
@@ -258,18 +268,7 @@ function About({ p }: { p: ProviderPublicProfile }) {
       {p.bio ? <T>{p.bio}</T> : <T color={colors.textMuted}>This professional has not added a bio yet.</T>}
       {p.skills.length ? <Block title="Skills"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{p.skills.map((s) => <Chip key={s} label={s} />)}</View></Block> : null}
       {p.qualifications.length ? <Block title="Qualifications">{p.qualifications.map((s) => <T key={s}>{s}</T>)}</Block> : null}
-      <Block title="Service area">
-        <T>{p.serviceMode === 'REMOTE' ? 'Online only' : p.serviceMode === 'BOTH' ? 'On-site and online' : 'On-site visits'} {'·'} within {p.serviceRadiusKm} km</T>
-        {p.areasServed.length ? <T v="caption">{p.areasServed.join(', ')}</T> : null}
-      </Block>
-      {p.workingHours.rules.length ? <Block title="Working hours">
-        {days.map(({ d, rules }) => (
-          <View key={d} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <T color={colors.textSubtle}>{WEEKDAYS[d]}</T>
-            <T>{rules.length ? rules.map((r) => `${minuteLabel(r.startMinute)}–${minuteLabel(r.endMinute)}`).join(', ') : 'Closed'}</T>
-          </View>
-        ))}
-      </Block> : null}
+      <Block title="Where they work"><T>{workAreaLabel(p.workScope ?? 'LOCAL', p.workStates ?? [], p.locality)}</T></Block>
       <Block title="Member since"><T>{new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</T></Block>
     </View>
   );

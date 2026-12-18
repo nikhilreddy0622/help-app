@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   BarChart3, BadgeCheck, ChevronsLeft, ChevronsRight, CreditCard, Flag, LayoutDashboard, LogOut, Megaphone,
-  KeyRound, LifeBuoy, Menu, Receipt, ScrollText, Star, Tags, UserCog, Users, Wallet, Briefcase, type LucideIcon,
-} from 'lucide-react';
+  KeyRound, LifeBuoy, Menu, Receipt, ScrollText, Star, Tags, UserCog, Users, Wallet, Briefcase, Inbox, MapPinned, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { roleModules, type ModuleKey } from '../lib/roles';
 import { Logo } from './Brand';
@@ -11,9 +10,11 @@ import { humanize } from '../lib/format';
 
 export const NAV: { key: ModuleKey; to: string; label: string; icon: LucideIcon }[] = [
   { key: 'overview', to: '/', label: 'Overview', icon: LayoutDashboard },
+  { key: 'people', to: '/people', label: 'People and places', icon: MapPinned },
   { key: 'users', to: '/users', label: 'Users', icon: Users },
   { key: 'providers', to: '/providers', label: 'Providers', icon: Briefcase },
   { key: 'categories', to: '/categories', label: 'Categories', icon: Tags },
+  { key: 'requests', to: '/requests', label: 'Category requests', icon: Inbox },
   { key: 'verifications', to: '/verifications', label: 'Verification', icon: BadgeCheck },
   { key: 'plans', to: '/plans', label: 'Plans', icon: CreditCard },
   { key: 'subscriptions', to: '/subscriptions', label: 'Subscriptions', icon: Receipt },

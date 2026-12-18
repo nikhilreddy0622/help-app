@@ -9,6 +9,8 @@ export interface CardBackData {
   idNumber: string;
   /** Up to 3 "work · price" lines. */
   services: { title: string; price: string }[];
+  /** Shown on the back instead of prices (owner 2026-12-18: no prices on profiles). */
+  skills?: string[];
   hours?: string | null;
   languages?: string[];
   recommends?: number;
@@ -24,7 +26,7 @@ export function CardBack({ data, width = 340 }: { data: CardBackData; width?: nu
   const small = width < 320;
   const fs = small ? 12 : 13;
   return (
-    <View accessible accessibilityLabel={`Back of work card. ${data.services.map((s) => `${s.title} ${s.price}`).join(', ')}. ${data.hours ?? ''}`}
+    <View accessible accessibilityLabel={`Back of work card. ${(data.skills ?? []).join(', ')}. ${data.hours ?? ''}`}
       style={{ width, height: h, borderRadius: 22, backgroundColor: '#211C15', overflow: 'hidden', padding: 16, paddingTop: 14, justifyContent: 'space-between' }}>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, backgroundColor: colors.marigold }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -35,13 +37,10 @@ export function CardBack({ data, width = 340 }: { data: CardBackData; width?: nu
       </View>
 
       <View style={{ gap: small ? 3 : 5 }}>
-        <T color="#8C8273" style={{ fontSize: 10.5 }}>Work and prices</T>
-        {data.services.length ? data.services.slice(0, 3).map((s) => (
-          <View key={s.title} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <T color="#F5EFE6" numberOfLines={1} style={{ fontSize: fs, flex: 1 }}>{s.title}</T>
-            <T weight={600} color="#FFC56B" style={{ fontSize: fs, fontVariant: ['tabular-nums'] }}>{s.price}</T>
-          </View>
-        )) : <T color="#CFC6B8" style={{ fontSize: fs }}>Prices on request. Chat to ask.</T>}
+        <T color="#8C8273" style={{ fontSize: 10.5 }}>Skills</T>
+        {data.skills?.length ? (
+          <T color="#F5EFE6" numberOfLines={small ? 2 : 3} style={{ fontSize: fs, lineHeight: fs * 1.45 }}>{data.skills.slice(0, 8).join(' · ')}</T>
+        ) : <T color="#CFC6B8" style={{ fontSize: fs }}>Chat to ask about their work.</T>}
       </View>
 
       <View style={{ gap: 4 }}>
@@ -51,7 +50,7 @@ export function CardBack({ data, width = 340 }: { data: CardBackData; width?: nu
           {data.recommends ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <ThumbsUp size={12} color="#8FE0AE" />
-              <T color="#8FE0AE" style={{ fontSize: 11.5 }}>{data.recommends} {data.recommends === 1 ? 'neighbour recommends' : 'neighbours recommend'}</T>
+              <T color="#8FE0AE" style={{ fontSize: 11.5 }}>{data.recommends} {data.recommends === 1 ? 'like' : 'likes'}</T>
             </View>
           ) : <View />}
           <T color="#8C8273" style={{ fontSize: 11 }}>{data.site ?? 'helpbharath.com'}</T>

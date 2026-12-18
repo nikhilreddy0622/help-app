@@ -18,11 +18,12 @@ import { CompareBar } from '@/components/CompareBar';
 import { useSession } from '@/lib/session';
 import { useCategories, useSaved } from '@/lib/hooks';
 import { colors, shadowMd } from '@/lib/theme';
+import { RequestSector } from '../RequestSector';
 
 interface Filters {
   radiusKm: number; minRating?: number; minExperience?: number; maxPriceRupees?: number;
   availableNow: boolean; verifiedOnly: boolean; language?: string; serviceMode?: 'ONSITE' | 'REMOTE';
-  sort: 'relevance' | 'distance' | 'rating' | 'price';
+  sort: 'relevance' | 'distance' | 'liked';
 }
 const LANGS = ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Marathi', 'Bengali'];
 
@@ -41,7 +42,7 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
   const cmp = useCompare();
   const [text, setText] = useState(params.q ?? '');
   const [query, setQuery] = useState(params.q ?? '');
-  const [filters, setFilters] = useState<Filters>({ ...DEFAULTS, availableNow: params.availableNow === '1', sort: (['distance', 'rating', 'price'] as const).find((k) => k === params.sort) ?? 'relevance' });
+  const [filters, setFilters] = useState<Filters>({ ...DEFAULTS, availableNow: params.availableNow === '1', sort: (['distance', 'liked'] as const).find((k) => k === params.sort) ?? 'relevance' });
   const [categoryId, setCategoryId] = useState<string | undefined>(params.categoryId);
   const [categoryName, setCategoryName] = useState<string | undefined>(params.categoryName);
   const [sheet, setSheet] = useState(false);
@@ -66,10 +67,10 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
       q: query || undefined, categoryId, minRating: filters.minRating, minExperience: filters.minExperience,
       maxPricePaise: filters.maxPriceRupees ? filters.maxPriceRupees * 100 : undefined,
       availableNow: filters.availableNow || undefined, verifiedOnly: filters.verifiedOnly || undefined,
-      language: filters.language, serviceMode: filters.serviceMode,
+      language: filters.language, serviceMode: filters.serviceMode, pin: loc.place?.pin,
     };
     return i;
-  }, [loc.coords, filters, query, categoryId]);
+  }, [loc.coords, loc.place?.pin, filters, query, categoryId]);
 
   const q = useInfiniteQuery({
     queryKey: ['search', input],
@@ -88,22 +89,23 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={standalone ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}>
       {/* Same top bar as Home: one round search box and the area. No filters: this is about people, not a service catalogue. */}
-      <View style={{ backgroundColor: colors.white, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.divider, zIndex: 2 }}>
+      <View style={{ backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, gap: 10, zIndex: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {standalone ? <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} style={{ width: 40, height: 40, marginLeft: -8, alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={26} color={colors.text} /></Pressable> : null}
-          <View style={[{ flex: 1, height: 58, borderRadius: 29, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, borderWidth: 1, borderColor: colors.border }, shadowMd]}>
-            <View style={{ flexShrink: 0 }}><Search size={20} color={colors.text} strokeWidth={2.5} /></View>
+          {/* One pill (Airbnb style): search on the left, filters as a round button inside it on the right. */}
+          <View style={[{ flex: 1, height: 58, borderRadius: 29, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 20, paddingRight: 8, borderWidth: 1, borderColor: colors.border }, shadowMd]}>
+            <View style={{ flexShrink: 0 }}><Search size={20} color={colors.ink} strokeWidth={2.5} /></View>
             <TextInput
               value={text} onChangeText={setText} placeholder="Search" placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel="Search by name, work or help ID" onSubmitEditing={() => openHelpId(text)}
-              style={{ flex: 1, minWidth: 0, height: 56, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }}
+              style={{ flex: 1, minWidth: 0, height: 56, fontFamily: 'Figtree_600SemiBold', fontSize: 15.5, color: colors.text }}
             />
-            {text ? <Pressable onPress={() => setText('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search"><X size={18} color={colors.textMuted} /></Pressable> : null}
+            {text ? <Pressable onPress={() => setText('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search" style={{ padding: 4 }}><X size={18} color={colors.textMuted} /></Pressable> : null}
+            <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`Filters${n ? `, ${n} applied` : ''}`} hitSlop={4}
+              style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: n ? colors.ink : colors.border, backgroundColor: n ? colors.ink : pressed ? colors.surfaceMuted : colors.white, alignItems: 'center', justifyContent: 'center' })}>
+              <SlidersHorizontal size={18} color={n ? colors.white : colors.ink} strokeWidth={2.2} />
+              {n ? <CountDot n={n} /> : null}
+            </Pressable>
           </View>
-          <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`Filters${n ? `, ${n} applied` : ''}`}
-            style={({ pressed }) => [{ width: 58, height: 58, borderRadius: 29, borderWidth: 1, borderColor: n ? colors.ink : colors.border, backgroundColor: pressed ? colors.surfaceMuted : n ? colors.surfaceMuted : colors.white, alignItems: 'center', justifyContent: 'center' }, shadowMd]}>
-            <SlidersHorizontal size={20} color={colors.text} />
-            {n ? <CountDot n={n} /> : null}
-          </Pressable>
         </View>
         <HelpIdHit text={text} />
         {categoryId ? (
@@ -134,7 +136,7 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
             refreshControl={<RefreshControl refreshing={q.isRefetching && !q.isFetchingNextPage} onRefresh={async () => { await q.refetch(); }} tintColor={colors.teal700} />}
             onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }} onEndReachedThreshold={0.5}
             ListFooterComponent={q.isFetchingNextPage ? <ListSkeleton count={1} /> : undefined}
-            ListEmptyComponent={<EmptyState icon={<SearchX size={28} color={colors.textMuted} />} title="No professionals found" body="Try another name or kind of work, or fewer filters." actionLabel={n ? 'Clear filters' : undefined} onAction={() => setFilters(DEFAULTS)} />}
+            ListEmptyComponent={<View style={{ gap: 16 }}><EmptyState icon={<SearchX size={28} color={colors.textMuted} />} title="No professionals found" body="Try another name or kind of work, or fewer filters." actionLabel={n ? 'Clear filters' : undefined} onAction={() => setFilters(DEFAULTS)} /><RequestSector initial={query} compact /></View>}
           />
         )}
 
@@ -170,18 +172,9 @@ function FilterSheet({ visible, onClose, value, onApply }: { visible: boolean; o
     >
       <Opt label="Distance" value={[1, 3, 5, 10, 25].includes(f.radiusKm) ? f.radiusKm : -1} onChange={(k) => { if (k === -1) return; setCustom(''); set({ radiusKm: k }); }} options={[1, 3, 5, 10, 25].map((k) => ({ key: k as number, label: `${k} km` }))} />
       <Input label="Custom distance (km)" keyboardType="number-pad" value={custom} placeholder="e.g. 15" onChangeText={(t) => { const d = t.replace(/\D/g, ''); setCustom(d); const n = Number(d); if (n >= 1 && n <= 100) set({ radiusKm: n }); }} />
-      <Opt label="Rating" value={f.minRating} onChange={(k) => set({ minRating: k })} options={[{ key: undefined, label: 'Any' }, { key: 3, label: '3★ & up' }, { key: 4, label: '4★ & up' }, { key: 4.5, label: '4.5★ & up' }]} />
       <Opt label="Experience" value={f.minExperience} onChange={(k) => set({ minExperience: k })} options={[{ key: undefined, label: 'Any' }, { key: 2, label: '2+ yrs' }, { key: 5, label: '5+ yrs' }, { key: 10, label: '10+ yrs' }]} />
-      <Input label={'Max price (₹)'} keyboardType="number-pad" value={f.maxPriceRupees ? String(f.maxPriceRupees) : ''} placeholder="No limit" hint={f.maxPriceRupees ? `Up to ${formatINR(f.maxPriceRupees * 100)}` : undefined} onChangeText={(t) => set({ maxPriceRupees: t.replace(/\D/g, '') ? Number(t.replace(/\D/g, '')) : undefined })} />
-      <View style={{ gap: 10 }}>
-        <T v="overline">Availability and trust</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Chip label="Available now" selected={f.availableNow} onPress={() => set({ availableNow: !f.availableNow })} />
-        </View>
-      </View>
       <Opt label="Language" value={f.language} onChange={(k) => set({ language: k })} options={[{ key: undefined, label: 'Any' }, ...LANGS.map((l) => ({ key: l as string | undefined, label: l }))]} />
-      <Opt label="Service mode" value={f.serviceMode} onChange={(k) => set({ serviceMode: k })} options={[{ key: undefined, label: 'Any' }, { key: 'ONSITE' as const, label: 'Offline (visits)' }, { key: 'REMOTE' as const, label: 'Online' }]} />
-      <Opt label="Sort by" value={f.sort} onChange={(k) => set({ sort: k })} options={[{ key: 'relevance' as const, label: 'Best match' }, { key: 'distance' as const, label: 'Nearest' }, { key: 'rating' as const, label: 'Top rated' }, { key: 'price' as const, label: 'Lowest price' }]} />
+      <Opt label="Sort by" value={f.sort} onChange={(k) => set({ sort: k })} options={[{ key: 'relevance' as const, label: 'Best match' }, { key: 'distance' as const, label: 'Nearest' }, { key: 'liked' as const, label: 'Most liked' }]} />
     </Sheet>
   );
 }

@@ -20,14 +20,14 @@ const SETUP = [
   { key: 'basic', title: 'Basic info', hint: 'Who you are and what you do' },
   { key: 'details', title: 'Your work', hint: 'Services, qualification and how you work' },
   { key: 'profile', title: 'Profile', hint: 'Photo, languages and a few lines about you' },
-  { key: 'place', title: 'Location and hours', hint: 'Where you serve and when you are available' },
+  { key: 'place', title: 'Work location', hint: 'Where you offer your work' },
   { key: 'services', title: 'Prices', hint: 'What you charge for your main services' },
   { key: 'plan', title: 'Go live', hint: 'Choose a plan to appear in search' },
 ] as const;
 
 export type Section = 'basic' | 'details' | 'profile' | 'place' | 'you' | 'where' | 'services' | 'plan' | 'about' | 'hours' | 'portfolio' | 'verification';
 const EDIT_TITLES: Record<Section, string> = {
-  basic: 'Basic info', details: 'Your work', profile: 'Photo and about you', place: 'Location and hours',
+  basic: 'Basic info', details: 'Your work', profile: 'Photo and about you', place: 'Work location',
   you: 'Name, photo and profession', where: 'Location and radius', services: 'Services and prices', plan: 'Plan',
   about: 'Intro, skills and languages', hours: 'Working hours', portfolio: 'Work photos', verification: 'Verification',
 };

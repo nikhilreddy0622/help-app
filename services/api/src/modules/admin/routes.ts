@@ -5,9 +5,10 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AdminAnalytics, AdminMe, AdminOverview, AdminRow } from '@help/api-client';
 import {
-  AdminChangePasswordSchema, AdminDecisionSchema, AdminForgotSchema, AdminResetSchema, AdminRole, AdminUserStatusSchema, CategorySchema, PlanSchema, cursorQuery,
+  AdminChangePasswordSchema, AdminDecisionSchema, AdminForgotSchema, AdminResetSchema, AdminRole, AdminUserStatusSchema, CategorySchema, PlanSchema, SectorRequestResolveSchema, cursorQuery,
 } from '@help/validation';
 import { Prisma } from '@prisma/client';
+import { stateCodeFromPin, stateName } from '@help/domain';
 import { prisma, randomToken, sha256 } from '../../lib/core';
 import { env } from '../../config/env';
 import { queueEmail } from '../../integrations/email';
@@ -162,14 +163,28 @@ adminRouter.get('/analytics', requireAdmin(), ah(async (req, res) => {
 
 // ---------- users ----------
 adminRouter.get('/users', requireAdmin('SUPPORT', 'OPERATIONS'), ah(async (req, res) => {
-  const q = parse(listQuery, req.query);
+  const q = parse(listQuery.extend({ role: z.enum(['CUSTOMER', 'PROVIDER']).optional(), city: z.string().trim().max(80).optional() }), req.query);
   const where: Prisma.UserWhereInput = {
-    ...(q.status ? { status: q.status as 'ACTIVE' } : {}),
-    ...(q.q ? { OR: [{ email: { contains: q.q, mode: 'insensitive' } }, { name: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q } }] } : {}),
+    ...(q.status ? { status: q.status as 'ACTIVE' } : { status: { not: 'DELETED' } }),
+    ...(q.role === 'PROVIDER' ? { provider: { isNot: null } } : q.role === 'CUSTOMER' ? { provider: { is: null } } : {}),
+    ...(q.city ? { OR: [{ city: { contains: q.city, mode: 'insensitive' } }, { provider: { city: { contains: q.city, mode: 'insensitive' } } }] } : {}),
+    ...(q.q ? { AND: [{ OR: [{ email: { contains: q.q, mode: 'insensitive' } }, { name: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q } }, { provider: { displayName: { contains: q.q, mode: 'insensitive' } } }] }] } : {}),
   };
-  await paged(req, res, (a) => prisma.user.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: { provider: { select: { id: true } } }, ...a }),
-    (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, phoneVerified: u.phoneVerified, status: u.status, city: u.city, hasProvider: !!u.provider, providerId: u.provider?.id ?? null, createdAt: iso(u.createdAt) }),
-    q.limit, q.cursor);
+  await paged(req, res, (a) => prisma.user.findMany({
+    where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    include: { provider: { select: { id: true, slug: true, city: true, locality: true, pinCode: true, workScope: true, workStates: true, status: true, primaryCategory: { select: { name: true } } } } }, ...a,
+  }), (u) => {
+    const p = u.provider;
+    const st = p ? stateCodeFromPin(p.pinCode) : null;
+    const place = p ? [p.locality, p.city, st ? stateName(st) : null].filter(Boolean).join(', ') : u.city;
+    return {
+      id: u.id, name: u.name, email: u.email, phone: u.phone, phoneVerified: u.phoneVerified, status: u.status, city: u.city,
+      role: p ? 'Professional' : 'Customer', hasProvider: !!p, providerId: p?.id ?? null, providerSlug: p?.slug ?? null,
+      work: p?.primaryCategory?.name ?? null, location: place || null, listing: p?.status ?? null,
+      workArea: p ? (p.workScope === 'COUNTRY' ? 'All of India' : p.workScope === 'STATE' ? p.workStates.map(stateName).join(', ') : 'Local') : null,
+      createdAt: iso(u.createdAt),
+    };
+  }, q.limit, q.cursor);
 }));
 
 adminRouter.post('/users/:id/status', requireAdmin('SUPPORT', 'OPERATIONS'), ah(async (req, res) => {
@@ -261,6 +276,124 @@ adminRouter.patch('/categories/:id', requireAdmin('OPERATIONS'), ah(async (req, 
   categoriesCache.clear();
   await audit(req, 'CATEGORY_UPDATE', 'Category', c.id, catRow(before), b);
   ok(res, catRow(c));
+}));
+
+/** People registered per category (their own listing, plus everything under a main category). */
+async function categoryUsage(): Promise<Map<string, number>> {
+  const [byCat, cats] = await Promise.all([
+    prisma.providerProfile.groupBy({ by: ['primaryCategoryId'], where: { deletedAt: null, primaryCategoryId: { not: null } }, _count: { _all: true } }),
+    prisma.category.findMany({ select: { id: true, parentId: true } }),
+  ]);
+  const own = new Map(byCat.map((r) => [r.primaryCategoryId!, r._count._all]));
+  const out = new Map<string, number>();
+  for (const c of cats) {
+    const n = own.get(c.id) ?? 0;
+    out.set(c.id, (out.get(c.id) ?? 0) + n);
+    if (c.parentId && n) out.set(c.parentId, (out.get(c.parentId) ?? 0) + n);
+  }
+  return out;
+}
+
+adminRouter.get('/categories/usage', requireAdmin('OPERATIONS', 'SUPPORT', 'MODERATOR'), ah(async (_req, res) => {
+  ok(res, Object.fromEntries(await categoryUsage()));
+}));
+
+/** Remove a category. Refused while anyone is registered under it (owner 2026-12-18: show the admin why). */
+adminRouter.delete('/categories/:id', requireAdmin('OPERATIONS'), ah(async (req, res) => {
+  const c = await prisma.category.findUnique({ where: { id: String(req.params.id) }, include: { children: { select: { id: true } } } });
+  if (!c) throw notFound('Category');
+  const ids = [c.id, ...c.children.map((x) => x.id)];
+  const people = await prisma.providerProfile.count({ where: { primaryCategoryId: { in: ids }, deletedAt: null } });
+  if (people > 0) {
+    throw new AppError(409, 'CATEGORY_IN_USE', `${people} ${people === 1 ? 'person is' : 'people are'} registered under ${c.name}. It cannot be removed. You can hide it instead.`, { people });
+  }
+  // Nobody registered: delete it (and its sub-categories). If old records still point at it, hide it instead.
+  let removed = true;
+  try {
+    await prisma.$transaction([
+      prisma.category.deleteMany({ where: { parentId: c.id } }),
+      prisma.category.delete({ where: { id: c.id } }),
+    ]);
+  } catch {
+    removed = false;
+    await prisma.category.updateMany({ where: { id: { in: ids } }, data: { isActive: false } });
+  }
+  categoriesCache.clear();
+  await audit(req, removed ? 'CATEGORY_DELETE' : 'CATEGORY_HIDE', 'Category', c.id, catRow(c));
+  ok(res, { removed, hidden: !removed });
+}));
+
+// ---------- sector requests ----------
+adminRouter.get('/sector-requests', requireAdmin('OPERATIONS', 'SUPPORT'), ah(async (req, res) => {
+  const q = parse(listQuery, req.query);
+  const status = q.status && ['OPEN', 'ADDED', 'DECLINED'].includes(q.status) ? (q.status as 'OPEN') : undefined;
+  const parents = new Map((await prisma.category.findMany({ where: { parentId: null }, select: { id: true, name: true } })).map((c) => [c.id, c.name]));
+  await paged(req, res, (a) => prisma.sectorRequest.findMany({
+    where: { ...(status ? { status } : {}), ...(q.q ? { name: { contains: q.q, mode: 'insensitive' } } : {}) },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: { user: { select: { name: true, phone: true, email: true } } }, ...a,
+  }), (r) => ({
+    id: r.id, name: r.name, note: r.note, parentId: r.parentId, parentName: r.parentId ? parents.get(r.parentId) ?? null : null, city: r.city, status: r.status,
+    adminNote: r.adminNote, userName: r.user.name, userContact: r.user.phone ?? r.user.email, createdAt: iso(r.createdAt), resolvedAt: iso(r.resolvedAt),
+  }), q.limit, q.cursor);
+}));
+
+adminRouter.post('/sector-requests/:id/resolve', requireAdmin('OPERATIONS'), ah(async (req, res) => {
+  const b = parse(SectorRequestResolveSchema, req.body);
+  const r = await prisma.sectorRequest.findUnique({ where: { id: String(req.params.id) } });
+  if (!r) throw notFound('Request');
+  if (r.status !== 'OPEN') throw conflict('This request was already handled', 'ALREADY_RESOLVED');
+  let categoryId: string | null = null;
+  if (b.decision === 'ADD') {
+    const raw = (b.name ?? r.name).trim();
+    const name = raw === raw.toLowerCase() ? raw.charAt(0).toUpperCase() + raw.slice(1) : raw;
+    const parentId = b.parentId ?? r.parentId ?? null;
+    const found = await prisma.category.findFirst({ where: { name: { equals: name, mode: 'insensitive' }, parentId } });
+    if (found) {
+      categoryId = found.id;
+      if (!found.isActive) await prisma.category.update({ where: { id: found.id }, data: { isActive: true } });
+    } else {
+      const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'category';
+      let slug = base;
+      for (let i = 2; await prisma.category.findUnique({ where: { slug } }); i++) slug = `${base}-${i}`;
+      categoryId = (await prisma.category.create({ data: { name, slug, parentId, sortOrder: 999 } })).id;
+    }
+    categoriesCache.clear();
+  }
+  // Same name asked by others is handled together.
+  const done = await prisma.sectorRequest.updateMany({
+    where: { status: 'OPEN', OR: [{ id: r.id }, { name: { equals: r.name, mode: 'insensitive' } }] },
+    data: { status: b.decision === 'ADD' ? 'ADDED' : 'DECLINED', adminNote: b.note ?? null, categoryId, resolvedBy: req.admin!.id, resolvedAt: new Date() },
+  });
+  await audit(req, b.decision === 'ADD' ? 'SECTOR_REQUEST_ADD' : 'SECTOR_REQUEST_DECLINE', 'SectorRequest', r.id, undefined, { ...b, categoryId, count: done.count });
+  ok(res, { status: b.decision === 'ADD' ? 'ADDED' : 'DECLINED', categoryId, handled: done.count });
+}));
+
+// ---------- people and places ----------
+/** Who is on the app and where they are from: cities, states, categories, recent sign-ups. */
+adminRouter.get('/people', requireAdmin('OPERATIONS', 'SUPPORT'), ah(async (_req, res) => {
+  const since = new Date(Date.now() - 30 * 86_400_000);
+  const [userCities, provCities, pins, cats, catNames, newUsers, newProviders, openRequests, scopes] = await Promise.all([
+    prisma.user.groupBy({ by: ['city'], where: { status: { not: 'DELETED' }, city: { not: null } }, _count: { _all: true }, orderBy: { _count: { city: 'desc' } }, take: 15 }),
+    prisma.providerProfile.groupBy({ by: ['city'], where: { deletedAt: null, city: { not: null } }, _count: { _all: true }, orderBy: { _count: { city: 'desc' } }, take: 15 }),
+    prisma.providerProfile.findMany({ where: { deletedAt: null, pinCode: { not: null } }, select: { pinCode: true } }),
+    prisma.providerProfile.groupBy({ by: ['primaryCategoryId'], where: { deletedAt: null, primaryCategoryId: { not: null } }, _count: { _all: true }, orderBy: { _count: { primaryCategoryId: 'desc' } }, take: 15 }),
+    prisma.category.findMany({ select: { id: true, name: true } }),
+    prisma.user.count({ where: { createdAt: { gte: since }, status: { not: 'DELETED' } } }),
+    prisma.providerProfile.count({ where: { createdAt: { gte: since }, deletedAt: null } }),
+    prisma.sectorRequest.count({ where: { status: 'OPEN' } }),
+    prisma.providerProfile.groupBy({ by: ['workScope'], where: { deletedAt: null }, _count: { _all: true } }),
+  ]);
+  const states = new Map<string, number>();
+  for (const p of pins) { const s = stateCodeFromPin(p.pinCode); if (s) states.set(s, (states.get(s) ?? 0) + 1); }
+  const names = new Map(catNames.map((c) => [c.id, c.name]));
+  ok(res, {
+    newUsers30d: newUsers, newProviders30d: newProviders, openSectorRequests: openRequests,
+    userCities: userCities.map((r) => ({ name: r.city!, count: r._count._all })),
+    providerCities: provCities.map((r) => ({ name: r.city!, count: r._count._all })),
+    providerStates: [...states].sort((a, b) => b[1] - a[1]).map(([code, count]) => ({ name: stateName(code), count })),
+    topCategories: cats.map((r) => ({ name: names.get(r.primaryCategoryId!) ?? 'Unknown', count: r._count._all })),
+    workScopes: Object.fromEntries(scopes.map((r) => [r.workScope, r._count._all])),
+  });
 }));
 
 // ---------- verifications ----------

@@ -1,10 +1,12 @@
 import { workSince } from '@help/domain';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSession } from '@/lib/session';
-import { Check, Heart, MapPin } from 'lucide-react-native';
+import { Bookmark, Check, Heart, MapPin } from 'lucide-react-native';
+import { api } from '@/lib/api';
+import { feel } from '@/lib/feel';
 import type { ProviderCard as PC } from '@help/types';
 import { colors, tileColor } from '@/lib/theme';
 import { distanceLabel, initials, priceLabel } from '@/lib/format';
@@ -63,8 +65,7 @@ function useMessage(p: PC) {
 }
 
 const shortMeta = (p: PC) => {
-  const rated = p.ratingAvg != null && p.ratingCount > 0 && !p.isNew ? `★ ${p.ratingAvg.toFixed(1)}` : 'New';
-  return [rated, distanceLabel(p.distanceKm) || p.locality || null].filter(Boolean).join(' · ');
+  return [distanceLabel(p.distanceKm) || p.locality || null].filter(Boolean).join(' · ');
 };
 
 /**
@@ -85,15 +86,51 @@ export function ProviderCard({ p, onPress, saved, onToggleSave, compared, onTogg
           </View>
           <T numberOfLines={2} color={colors.textSubtle} style={{ fontSize: 14, lineHeight: 18 }}>{workSince(p.categoryName, p.experienceYears)}</T>
           <T v="caption" numberOfLines={1}>{shortMeta(p)}{compared ? ' · In compare' : ''}{p.sponsored ? ' · Sponsored' : ''}</T>
+          <View style={{ marginTop: 6 }}><LikeSave p={p} saved={saved} onToggleSave={onToggleSave} /></View>
         </View>
       </Pressable>
       <Pressable onPress={message} accessibilityRole="button" accessibilityLabel={`Message ${p.displayName}`}
         style={({ pressed }) => ({ height: 34, paddingHorizontal: 14, borderRadius: 10, backgroundColor: pressed ? '#000' : colors.ink, alignItems: 'center', justifyContent: 'center' })}>
         <T weight={600} color={colors.white} style={{ fontSize: 14, lineHeight: 18 }}>Message</T>
       </Pressable>
+    </View>
+  );
+}
+
+/** Like (red heart) and save (bookmark), each with its count. Used in list rows and on the profile. */
+export function LikeSave({ p, saved, onToggleSave, size = 'sm' }: { p: Pick<PC, 'id' | 'displayName' | 'likeCount' | 'saveCount' | 'likedByMe'>; saved?: boolean; onToggleSave?: () => void; size?: 'sm' | 'lg' }) {
+  const { requireAuth } = useSession();
+  const [liked, setLiked] = useState(!!p.likedByMe);
+  const [likes, setLikes] = useState(p.likeCount ?? 0);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setLiked(!!p.likedByMe); setLikes(p.likeCount ?? 0); }, [p.likedByMe, p.likeCount]);
+  // Saved state comes from the parent; nudge the count when it changes here.
+  const first = useRef(saved);
+  const saves = Math.max(0, (p.saveCount ?? 0) + (saved === first.current ? 0 : saved ? 1 : -1));
+  const like = async () => {
+    if (!requireAuth() || busy) return;
+    const next = !liked;
+    setLiked(next); setLikes((n) => n + (next ? 1 : -1)); setBusy(true); feel.select();
+    try { const r = next ? await api.providers.recommend(p.id) : await api.providers.unrecommend(p.id); setLikes(r.count); }
+    catch { setLiked(!next); setLikes((n) => n + (next ? -1 : 1)); }
+    finally { setBusy(false); }
+  };
+  const big = size === 'lg';
+  const box = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 5, height: big ? 44 : 32, paddingHorizontal: big ? 16 : 10, borderRadius: big ? 22 : 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white };
+  const ic = big ? 20 : 16;
+  const fs = big ? 15 : 13;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Pressable onPress={() => void like()} hitSlop={6} accessibilityRole="button" accessibilityState={{ selected: liked }} accessibilityLabel={`${liked ? 'Unlike' : 'Like'} ${p.displayName}, ${likes} ${likes === 1 ? 'like' : 'likes'}`}
+        style={({ pressed }) => [box, { opacity: pressed ? 0.7 : 1 }]}>
+        <Heart size={ic} color={colors.danger} fill={liked ? colors.danger : 'transparent'} strokeWidth={2.2} />
+        <T weight={600} style={{ fontSize: fs, fontVariant: ['tabular-nums'] }}>{likes}</T>
+      </Pressable>
       {onToggleSave ? (
-        <Pressable onPress={onToggleSave} hitSlop={10} accessibilityRole="button" accessibilityLabel={saved ? 'Remove from saved' : 'Save'} style={{ width: 22, alignItems: 'center' }}>
-          <Heart size={19} color={saved ? colors.danger : colors.textMuted} fill={saved ? colors.danger : 'transparent'} />
+        <Pressable onPress={onToggleSave} hitSlop={6} accessibilityRole="button" accessibilityState={{ selected: !!saved }} accessibilityLabel={`${saved ? 'Remove from saved' : 'Save'} ${p.displayName}, ${saves} ${saves === 1 ? 'save' : 'saves'}`}
+          style={({ pressed }) => [box, { opacity: pressed ? 0.7 : 1 }]}>
+          <Bookmark size={ic} color={colors.ink} fill={saved ? colors.ink : 'transparent'} strokeWidth={2.2} />
+          <T weight={600} style={{ fontSize: fs, fontVariant: ['tabular-nums'] }}>{saves}</T>
         </Pressable>
       ) : null}
     </View>

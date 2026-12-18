@@ -3,7 +3,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextIn
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { Send, Star } from 'lucide-react-native';
+import { MoreHorizontal, Send, Star } from 'lucide-react-native';
 import type { MessageDto } from '@help/types';
 import type { Paged } from '@help/api-client';
 import { Header } from '@/components/Screen';
@@ -13,6 +13,7 @@ import { formatTimeOnly } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
 import { askPushPermission } from '@/lib/push';
+import { Alert } from '@/lib/alert';
 
 type Data = InfiniteData<Paged<MessageDto>, string | undefined>;
 
@@ -77,17 +78,20 @@ export default function Chat() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
       <Header title={name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        right={c?.role === 'customer' ? <Button kind="ghost" size="sm" title="Profile" onPress={() => router.push(`/provider/${c.provider.slug}`)} /> : isNew && slug ? <Button kind="ghost" size="sm" title="Profile" onPress={() => router.back()} /> : undefined} />
+        right={(
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {c?.role === 'customer' ? <Button kind="ghost" size="sm" title="Profile" onPress={() => router.push(`/provider/${c.provider.slug}`)} /> : isNew && slug ? <Button kind="ghost" size="sm" title="Profile" onPress={() => router.back()} /> : null}
+            {c ? (
+              <Pressable onPress={() => chatMenu(c.id, c.counterpart.id, name, () => router.back())} hitSlop={8} accessibilityRole="button" accessibilityLabel="More options" style={{ padding: 8 }}>
+                <MoreHorizontal size={22} color={colors.text} />
+              </Pressable>
+            ) : null}
+          </View>
+        )} />
       {c?.role === 'customer' ? (
         <View style={{ paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.border }}>
           <PresencePill status={c.provider.status} label={c.provider.statusLabel} />
         </View>
-      ) : null}
-      {c?.canReview ? (
-        <Pressable onPress={() => router.push(`/review/${c.provider.id}`)} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 12, backgroundColor: pressed ? colors.warningBg : colors.tealTint, borderBottomWidth: 1, borderBottomColor: colors.border })}>
-          <Star size={18} color={colors.teal} />
-          <T v="label" style={{ flex: 1 }}>How was {c.provider.displayName.split(' ')[0]}? Write a review</T>
-        </Pressable>
       ) : null}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         {isNew ? (
@@ -139,4 +143,23 @@ export default function Chat() {
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/** Report or block from a chat (App Store rule for apps with messaging; useful everywhere). */
+function chatMenu(conversationId: string, userId: string, name: string, onBlocked: () => void) {
+  const report = (reason: 'ABUSE' | 'SPAM' | 'FRAUD' | 'OTHER') => api.reports.create({ targetType: 'CONVERSATION', targetId: conversationId, reason })
+    .then(() => Alert.alert('Report sent', 'Thank you. Our team will review this chat within 24 hours.'))
+    .catch((e) => Alert.alert('Could not send report', errorMessage(e)));
+  const askReason = () => Alert.alert('Report this chat', 'What is wrong?', [
+    { text: 'Abusive or offensive', onPress: () => report('ABUSE') },
+    { text: 'Spam', onPress: () => report('SPAM') },
+    { text: 'Fraud or scam', onPress: () => report('FRAUD') },
+    { text: 'Something else', onPress: () => report('OTHER') },
+    { text: 'Cancel', style: 'cancel' },
+  ]);
+  const block = () => Alert.alert(`Block ${name}?`, 'You will no longer see or receive messages from them.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Block', style: 'destructive', onPress: () => { api.users.block(userId).then(() => { Alert.alert('Blocked', `${name} is blocked.`); onBlocked(); }).catch((e) => Alert.alert('Could not block', errorMessage(e))); } },
+  ]);
+  Alert.alert(name, undefined, [{ text: 'Report chat', onPress: askReason }, { text: `Block ${name}`, style: 'destructive', onPress: block }, { text: 'Cancel', style: 'cancel' }]);
 }

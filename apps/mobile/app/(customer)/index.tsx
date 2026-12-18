@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Dimensions, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ArrowRight, ChevronDown, MapPin, Search } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, LayoutGrid, MapPin, Search } from 'lucide-react-native';
 import { formatHelpId, shortWork, workSince } from '@help/domain';
 import type { Category, ProviderCard } from '@help/types';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +14,7 @@ import { api } from '@/lib/api';
 import { useCategories } from '@/lib/hooks';
 import { useLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
-import { colors, tileColor } from '@/lib/theme';
+import { colors, shadowMd, tileColor } from '@/lib/theme';
 
 const PAD = 20;
 const GAP = 12;
@@ -46,6 +46,18 @@ function SectorTile({ group, w, onPress }: { group: Category; w: number; onPress
         <CatIcon name={group.icon} size={Math.round(w * 0.3)} color={t.fg} />
       </View>
       <T align="center" weight={500} numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>{group.name}</T>
+    </Press>
+  );
+}
+
+/** Last tile in the grid: opens every category (owner 2026-12-18: fills the empty space after the 20). */
+function MoreTile({ w, onPress }: { w: number; onPress: () => void }) {
+  return (
+    <Press onPress={onPress} feedback="tap" accessibilityRole="button" accessibilityLabel="More categories" scaleTo={0.94} style={{ width: w, gap: 8 }}>
+      <View style={{ width: w, height: Math.round(w * 0.74), borderRadius: 18, borderWidth: 1.5, borderColor: colors.borderStrong, borderStyle: 'dashed', backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
+        <LayoutGrid size={Math.round(w * 0.26)} color={colors.text} />
+      </View>
+      <T align="center" weight={600} numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>More categories</T>
     </Press>
   );
 }
@@ -85,22 +97,20 @@ export default function Home() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' }} stickyHeaderIndices={[1]}>
-        {/* Area + title */}
-        <View style={{ paddingHorizontal: PAD, paddingTop: 10, gap: 6 }}>
-          <Press onPress={() => router.push('/location')} feedback="tap" accessibilityRole="button" accessibilityLabel={`Change location, ${loc.label}`} hitSlop={8}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 32 }}>
-            <MapPin size={16} color={colors.brand} strokeWidth={2.4} />
-            <T weight={700} numberOfLines={1} style={{ fontSize: 15, maxWidth: 260 }}>{area}</T>
-            <ChevronDown size={16} color={colors.text} />
-          </Press>
-        </View>
+        <View style={{ height: 10 }} />
 
-        {/* Search stays pinned while the page scrolls. */}
-        <View style={{ paddingHorizontal: PAD, paddingTop: 8, paddingBottom: 12, backgroundColor: colors.bg }}>
+        {/* Search, with the area centred under it (Airbnb style); both stay pinned while the page scrolls. */}
+        <View style={{ paddingHorizontal: PAD, paddingTop: 4, paddingBottom: 12, backgroundColor: colors.bg, alignItems: 'stretch' }}>
           <Press onPress={() => router.push('/search')} feedback="tap" accessibilityRole="search" accessibilityLabel="Search" scaleTo={0.98}
-            style={{ height: 54, borderRadius: 16, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border }}>
-            <Search size={20} color={colors.text} strokeWidth={2.3} />
-            <T color={colors.textMuted} style={{ fontSize: 15.5 }}>Search</T>
+            style={[{ height: 58, borderRadius: 29, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 20, borderWidth: 1, borderColor: colors.border }, shadowMd]}>
+            <Search size={20} color={colors.ink} strokeWidth={2.5} />
+            <T weight={700} color={colors.ink} style={{ fontSize: 15.5 }}>Search</T>
+          </Press>
+          <Press onPress={() => router.push('/location')} feedback="tap" accessibilityRole="button" accessibilityLabel={`Change location, ${loc.label}`} hitSlop={6}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, alignSelf: 'center', minHeight: 36, marginTop: 10, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.surfaceMuted }}>
+            <MapPin size={15} color={colors.ink} strokeWidth={2.5} />
+            <T weight={600} numberOfLines={1} style={{ fontSize: 14, maxWidth: 240 }}>{area}</T>
+            <ChevronDown size={15} color={colors.text} />
           </Press>
         </View>
 
@@ -115,6 +125,7 @@ export default function Home() {
             )) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 18, paddingHorizontal: PAD }}>
                 {sectors.slice(0, SECTORS_SHOWN).map((g) => <SectorTile key={g.id} group={g} w={w} onPress={() => router.push(`/category/${g.id}`)} />)}
+                <MoreTile w={w} onPress={() => router.push('/services')} />
               </View>
             )}
           </View>

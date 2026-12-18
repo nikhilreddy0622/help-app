@@ -59,7 +59,7 @@ export default function SearchPage() {
         <div className="flex flex-wrap items-end gap-3">
           <LocationPicker className="w-56" />
           <Select label="Sort by" className="w-44" value={effective.get('sort') ?? 'relevance'} onChange={(e) => set({ sort: e.target.value === 'relevance' ? null : e.target.value })}>
-            <option value="relevance">Best match</option><option value="distance">Nearest</option><option value="rating">Top rated</option><option value="price">Lowest price</option>
+            <option value="relevance">Best match</option><option value="distance">Nearest</option><option value="liked">Most liked</option>
           </Select>
           <Button variant="secondary" className="lg:hidden" icon={<SlidersHorizontal className="h-4 w-4" />} onClick={() => setSheet(true)}>Filters</Button>
         </div>

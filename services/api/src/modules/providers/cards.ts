@@ -9,6 +9,7 @@ export const cardInclude = {
   services: { where: { isActive: true }, orderBy: [{ pricePaise: 'asc' }, { createdAt: 'asc' }] },
   availability: true,
   exceptions: { where: { endsAt: { gt: new Date(0) } } },
+  _count: { select: { recommendations: true, savedBy: true } },
 } satisfies Prisma.ProviderProfileInclude;
 
 export type CardRow = Prisma.ProviderProfileGetPayload<{ include: typeof cardInclude }>;
@@ -27,7 +28,7 @@ export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; l
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-/** Effective presence via the domain rule (auto-return, working hours, pause). Working hours are optional. */
+/** Effective presence via the domain rule (auto-return, time off, pause). Working hours are ignored. */
 export function presenceOf(p: Pick<CardRow, 'presenceStatus' | 'statusMessage' | 'statusUntil' | 'statusUpdatedAt' | 'isPaused' | 'timezone' | 'availability' | 'exceptions'>, now = new Date()): Presence {
   return effectivePresence(
     {
@@ -37,7 +38,8 @@ export function presenceOf(p: Pick<CardRow, 'presenceStatus' | 'statusMessage' |
       statusUpdatedAt: p.statusUpdatedAt,
       isPaused: p.isPaused,
       timezone: p.timezone,
-      rules: p.availability.map((r) => ({ weekday: r.weekday, startMinute: r.startMinute, endMinute: r.endMinute })),
+      // Owner 2026-12-18: no working hours. Status is only what the person sets (Available, Busy, Away) or time off.
+      rules: [],
       exceptions: p.exceptions,
     },
     now,
@@ -63,6 +65,8 @@ export function toCard(p: CardRow, opts: { distanceKm?: number | null; sponsored
     experienceYears: p.experienceYears,
     ratingAvg: p.ratingAvg != null ? round1(p.ratingAvg) : null,
     ratingCount: p.ratingCount,
+    likeCount: p._count.recommendations,
+    saveCount: p._count.savedBy,
     distanceKm: opts.distanceKm != null ? round1(opts.distanceKm) : null,
     locality: p.locality,
     area: approxArea(p.id, p.lat, p.lng),

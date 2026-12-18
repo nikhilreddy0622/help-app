@@ -22,8 +22,7 @@ export default function Compare() {
   const profiles = results.map((r) => r.data).filter((d): d is ProviderPublicProfile => !!d && !isRedirect(d));
 
   const rows: [string, (p: ProviderPublicProfile) => React.ReactNode][] = [
-    ['Rating', (p) => <Stars value={p.isNew ? null : p.ratingAvg} count={p.ratingCount} />],
-    ['Starting price', (p) => (p.startingPricePaise !== null ? `${formatINR(p.startingPricePaise)} ${p.startingPriceUnit ? priceUnitLabel[p.startingPriceUnit] ?? '' : ''}` : 'On request')],
+    ['Likes', (p) => String(p.recommendCount)],
     ['Experience', (p) => `${p.experienceYears} years`],
     ['Member since', (p) => new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })],
     ['Reply time', (p) => (p.responseMinutes ? `~${p.responseMinutes} min` : 'Not enough data')],

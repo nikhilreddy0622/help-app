@@ -1,5 +1,5 @@
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BarChart3, Bell, Bookmark, CreditCard, Gauge, History, MessageSquare, Settings, UserCog, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, Bookmark, CreditCard, Gauge, History, MessageSquare, Settings, Trash2, UserCog, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../../state/AuthContext';
 import { useUnread } from '../../state/RealtimeContext';
 import { BrandLoader } from '../brand/Brand';
@@ -12,6 +12,7 @@ const CUSTOMER: NavItem[] = [
   { to: '/account/recent', label: 'Recently viewed', icon: History },
   { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },
   { to: '/account/settings', label: 'Settings', icon: Settings },
+  { to: '/delete-account', label: 'Delete my profile', icon: Trash2 },
 ];
 const PROVIDER: NavItem[] = [
   { to: '/pro', label: 'Dashboard', icon: Gauge, end: true },
@@ -21,6 +22,7 @@ const PROVIDER: NavItem[] = [
   { to: '/pro/subscription', label: 'Subscription', icon: CreditCard },
   { to: '/pro/settings', label: 'Settings', icon: Settings },
   { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },
+  { to: '/delete-account', label: 'Delete my profile', icon: Trash2 },
 ];
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {

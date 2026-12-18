@@ -35,6 +35,26 @@ export function stateCodeFromPin(pin: string | null | undefined): string | null 
   const n = Number(pin.slice(0, 3));
   return PIN_STATE.find(([a, z]) => n >= a && n <= z)?.[2] ?? null;
 }
+/** States and union territories of India, by the same codes as stateCodeFromPin. */
+export const INDIAN_STATES: { code: string; name: string }[] = [
+  ['AN', 'Andaman and Nicobar Islands'], ['AP', 'Andhra Pradesh'], ['AR', 'Arunachal Pradesh'], ['AS', 'Assam'], ['BR', 'Bihar'],
+  ['CH', 'Chandigarh'], ['CG', 'Chhattisgarh'], ['DN', 'Dadra and Nagar Haveli and Daman and Diu'], ['DL', 'Delhi'], ['GA', 'Goa'],
+  ['GJ', 'Gujarat'], ['HR', 'Haryana'], ['HP', 'Himachal Pradesh'], ['JK', 'Jammu and Kashmir'], ['JH', 'Jharkhand'],
+  ['KA', 'Karnataka'], ['KL', 'Kerala'], ['LA', 'Ladakh'], ['LD', 'Lakshadweep'], ['MP', 'Madhya Pradesh'], ['MH', 'Maharashtra'],
+  ['MN', 'Manipur'], ['ML', 'Meghalaya'], ['MZ', 'Mizoram'], ['NL', 'Nagaland'], ['OD', 'Odisha'], ['PY', 'Puducherry'],
+  ['PB', 'Punjab'], ['RJ', 'Rajasthan'], ['SK', 'Sikkim'], ['TN', 'Tamil Nadu'], ['TG', 'Telangana'], ['TR', 'Tripura'],
+  ['UP', 'Uttar Pradesh'], ['UK', 'Uttarakhand'], ['WB', 'West Bengal'],
+].map(([code, name]) => ({ code: code!, name: name! }));
+export const STATE_CODES = INDIAN_STATES.map((s) => s.code);
+export const stateName = (code: string) => INDIAN_STATES.find((s) => s.code === code)?.name ?? code;
+
+/** "Works around Indiranagar" / "Works across Andhra Pradesh, Telangana" / "Works across India". */
+export function workAreaLabel(scope: 'LOCAL' | 'STATE' | 'COUNTRY', states: string[], local?: string | null): string {
+  if (scope === 'COUNTRY') return 'Works across India';
+  if (scope === 'STATE' && states.length) return `Works across ${states.map(stateName).join(', ')}`;
+  return local ? `Works around ${local}` : 'Works locally';
+}
+
 /** A fresh random help ID (caller retries on the rare clash; the column is unique). */
 export function newHelpId(rand: () => number = Math.random): string {
   return String(10_000_000 + Math.floor(rand() * 90_000_000));

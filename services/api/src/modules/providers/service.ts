@@ -155,9 +155,13 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
     memberSince: p.createdAt.toISOString(),
     helpId: p.helpId ?? (await ensureHelpId(p.id)),
     stateCode: stateCodeFromPin(p.pinCode),
+    contactEmail: p.contactEmail,
+    workScope: p.workScope,
+    workStates: p.workStates,
     voiceIntroUrl: p.voiceIntroUrl,
     workingRules: p.availability,
     recommendCount: await prisma.recommendation.count({ where: { providerId: p.id } }),
+    saveCount: await prisma.savedProfessional.count({ where: { providerId: p.id } }),
     details: { gender: p.gender, currentlyWorking: p.currentlyWorking, qualificationLevel: p.qualificationLevel, licenceStatus: p.licenceStatus, licenceNumber: p.licenceNumber, workSetup: p.workSetup, serviceDelivery: p.serviceDelivery, aadhaarLast4: p.aadhaarLast4 },
     verification: { mobile: p.user.phoneVerified, identity: vstate('IDENTITY', p.identityVerified), qualification: vstate('QUALIFICATION', p.qualificationVerified) },
   };
@@ -174,7 +178,7 @@ export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opt
       portfolio: { where: { deletedAt: null }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
       credentials: credentialInclude,
       reviews: { where: { status: 'VISIBLE' }, orderBy: { createdAt: 'desc' }, take: 5, include: { author: { select: { name: true } } } },
-      _count: { select: { recommendations: true } },
+      _count: { select: { recommendations: true, savedBy: true } },
     },
   });
   if (!p) return null;
@@ -200,12 +204,16 @@ export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opt
     },
     memberSince: p.createdAt.toISOString(),
     phoneAvailable: p.showPhone,
+    emailAvailable: !!p.contactEmail,
+    workScope: p.workScope,
+    workStates: p.workStates,
     responseMinutes: p.responseMinutes,
     recentReviews: p.reviews.map(reviewDto),
     helpId,
     stateCode: stateCodeFromPin(p.pinCode),
     voiceIntroUrl: p.voiceIntroUrl,
     recommendCount: p._count.recommendations,
+    saveCount: p._count.savedBy,
     recommendedByMe,
   };
 }
@@ -309,7 +317,7 @@ export async function dashboard(providerId: string): Promise<ProviderDashboard> 
 
 export async function insights(providerId: string, days: number): Promise<ProviderInsights> {
   const since = new Date(Date.now() - days * 86_400_000);
-  const [stats, events, terms, rs] = await Promise.all([
+  const [stats, events, terms, rs, likes] = await Promise.all([
     prisma.providerDailyStat.findMany({ where: { providerId, day: { gte: since } } }),
     prisma.contactEvent.findMany({ where: { providerId, createdAt: { gte: since }, kind: { not: 'PROFILE_VIEW' } }, select: { kind: true, createdAt: true } }),
     prisma.$queryRaw<{ term: string; count: bigint }[]>`
@@ -320,6 +328,7 @@ export async function insights(providerId: string, days: number): Promise<Provid
         AND (p."displayName" ILIKE '%' || rs.query || '%' OR COALESCE(p.headline, '') ILIKE '%' || rs.query || '%' OR COALESCE(c.name, '') ILIKE '%' || rs.query || '%')
       GROUP BY 1 ORDER BY count DESC LIMIT 8`,
     responseStats(providerId),
+    prisma.recommendation.count({ where: { providerId, createdAt: { gte: since } } }),
   ]);
   const key = (d: Date) => d.toISOString().slice(0, 10);
   const series: ProviderInsights['series'] = [];
@@ -332,7 +341,7 @@ export async function insights(providerId: string, days: number): Promise<Provid
   const sum = (f: (r: (typeof series)[number]) => number) => series.reduce((a, r) => a + f(r), 0);
   return {
     days,
-    totals: { views: sum((r) => r.views), impressions: sum((r) => r.impressions), chats: sum((r) => r.chats), phoneReveals: sum((r) => r.phoneReveals), saves: sum((r) => r.saves) },
+    totals: { views: sum((r) => r.views), impressions: sum((r) => r.impressions), chats: sum((r) => r.chats), phoneReveals: sum((r) => r.phoneReveals), saves: sum((r) => r.saves), likes },
     series,
     responseRate: rs.responseRate,
     responseMinutes: rs.responseMinutes,

@@ -27,6 +27,10 @@ services:
         sync: false
       - key: PUBLIC_WEB_URL
         sync: false
+      - key: ADMIN_EMAIL           # super admin login for the admin page (created at every start)
+        sync: false
+      - key: ADMIN_PASSWORD        # at least 10 characters
+        sync: false
       - key: ADMIN_WEB_URL
         sync: false
       - key: GOOGLE_CLIENT_IDS
@@ -80,4 +84,19 @@ services:
       - key: SITE_URL              # https://help-web.onrender.com
         sync: false
       - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+
+  # ---------------- Admin page (static) ----------------
+  # Sign in with ADMIN_EMAIL / ADMIN_PASSWORD from help-api. Add this site's URL to help-api CORS_ORIGINS and ADMIN_WEB_URL.
+  - type: web
+    name: help-admin
+    runtime: static
+    buildCommand: pnpm install --no-frozen-lockfile && pnpm --filter @help/admin exec vite build
+    staticPublishPath: apps/admin/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL          # https://help-api.onrender.com/api/v1
         sync: false

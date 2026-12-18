@@ -24,12 +24,13 @@ function BarChart({ data, label }: { data: number[]; label: string }) {
 }
 
 function Body({ d }: { d: ProviderInsights }) {
-  const tiles: [string, number, Key][] = [['Profile views', d.totals.views, 'views'], ['Chats started', d.totals.chats, 'chats'], ['Phone reveals', d.totals.phoneReveals, 'phoneReveals'], ['Saves', d.totals.saves, 'saves']];
+  const tiles: [string, number, Key][] = [['Profile views', d.totals.views, 'views'], ['Chats started', d.totals.chats, 'chats'], ['Saved you', d.totals.saves, 'saves']];
   return (
     <div className="flex flex-col gap-5">
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <div className="card p-4"><dd className="text-2xl font-bold text-navy">{d.totals.impressions}</dd><dt className="text-xs text-subtle">Search appearances</dt></div>
         {tiles.map(([l, v]) => <div key={l} className="card p-4"><dd className="text-2xl font-bold text-navy">{v}</dd><dt className="text-xs text-subtle">{l}</dt></div>)}
+        <div className="card p-4"><dd className="text-2xl font-bold text-navy">{d.totals.likes ?? 0}</dd><dt className="text-xs text-subtle">Liked you</dt></div>
       </dl>
       <div className="grid gap-4 lg:grid-cols-2">
         {tiles.map(([l, , k]) => (
@@ -38,10 +39,7 @@ function Body({ d }: { d: ProviderInsights }) {
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card p-5"><h2 className="font-semibold">Responsiveness</h2>
-          <dl className="mt-3 grid grid-cols-2 gap-3"><div><dd className="text-2xl font-bold text-navy">{d.responseRate !== null ? `${Math.round(d.responseRate * 100)}%` : '—'}</dd><dt className="text-xs text-subtle">Chats answered within 24h</dt></div>
-            <div><dd className="text-2xl font-bold text-navy">{d.responseMinutes !== null ? `${d.responseMinutes} min` : '—'}</dd><dt className="text-xs text-subtle">Median first reply</dt></div></dl></section>
-        <section className="card p-5"><h2 className="font-semibold">Top search terms</h2>
+        <section className="card p-5"><h2 className="font-semibold">Words people searched</h2>
           {d.topSearchTerms.length === 0 ? <p className="mt-2 text-sm text-subtle">Not enough data yet.</p> : (
             <ol className="mt-3 divide-y divide-divider text-sm">{d.topSearchTerms.map((t) => <li key={t.term} className="flex justify-between py-2"><span>{t.term}</span><span className="text-subtle">{t.count}</span></li>)}</ol>)}</section>
       </div>

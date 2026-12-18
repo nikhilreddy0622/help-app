@@ -12,6 +12,8 @@ import { Overview } from './pages/Overview';
 import { Users } from './pages/Users';
 import { Providers } from './pages/Providers';
 import { Categories } from './pages/Categories';
+import { People } from './pages/People';
+import { SectorRequests } from './pages/SectorRequests';
 import { Verifications } from './pages/Verifications';
 import { Plans } from './pages/Plans';
 import { Subscriptions, Payments } from './pages/Billing';
@@ -51,6 +53,8 @@ function App() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<Protected />}>
         <Route index element={g('overview', <Overview />)} />
+        <Route path="people" element={g('people', <People />)} />
+        <Route path="requests" element={g('requests', <SectorRequests />)} />
         <Route path="users" element={g('users', <Users />)} />
         <Route path="providers" element={g('providers', <Providers />)} />
         <Route path="categories" element={g('categories', <Categories />)} />

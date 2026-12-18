@@ -20,11 +20,12 @@ import { useLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
 import { localPhone } from '@/lib/format';
+import { WorkArea, type WorkScope } from './WorkArea';
 import { pickImage, takePhoto, uploadImage } from '@/lib/upload';
 import { ServicePicker } from './setup';
 
 const WEB_BASE = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://www.helpbharath.com';
-type Errs = Partial<Record<'photo' | 'name' | 'work' | 'workTitle' | 'place' | 'pin' | 'aadhaar' | 'licence' | 'delivery', string>>;
+type Errs = Partial<Record<'photo' | 'name' | 'email' | 'states' | 'work' | 'workTitle' | 'place' | 'pin', string>>;
 
 /** "2341 2341 2346" as you type; digits only, 12 max. */
 const groupAadhaar = (s: string) => s.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ');
@@ -66,6 +67,9 @@ export function QuickListing() {
   const [skills, setSkills] = useState<string[]>([]);
   const [skill, setSkill] = useState('');
   const [bio, setBio] = useState('');
+  const [email, setEmail] = useState('');
+  const [scope, setScope] = useState<WorkScope>('LOCAL');
+  const [states, setStates] = useState<string[]>([]);
   const addSkill = () => { const k = skill.trim(); if (k && !skills.includes(k) && skills.length < 10) setSkills([...skills, k]); setSkill(''); };
   const [place, setPlace] = useState<{ lat: number; lng: number; city: string; pin: string; locality: string } | null>(null);
   const [errs, setErrs] = useState<Errs>({});
@@ -82,7 +86,7 @@ export function QuickListing() {
     const p = mine.data;
     if (p) {
       setPhoto(p.avatarUrl ?? undefined); setName(p.displayName); setCatId(p.primaryCategoryId ?? undefined);
-      setYears(p.experienceYears); setSkills(p.skills.slice(0, 10)); setBio((p.bio ?? '').slice(0, 200));
+      setYears(p.experienceYears); setSkills(p.skills.slice(0, 10)); setBio((p.bio ?? '').slice(0, 200)); setEmail(p.contactEmail ?? ''); setScope(p.workScope ?? 'LOCAL'); setStates(p.workStates ?? []);
       if (p.lat != null && p.lng != null) setPlace({ lat: p.lat, lng: p.lng, city: p.city ?? '', pin: p.pinCode ?? '', locality: p.locality ?? '' });
     }
     setHydrated(true);
@@ -143,16 +147,18 @@ export function QuickListing() {
     const e: Errs = {};
     if (!photo) e.photo = 'Add your photo. People trust a face.';
     if (name.trim().length < 2) e.name = 'Enter your full name';
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) e.email = 'Enter a valid email, like name@gmail.com';
     if (!catId) e.work = 'Choose your work';
     if (other && workTitle.trim().length < 2) e.workTitle = 'Write what work you do';
     if (!place) e.place = 'Set where you work';
     else if (!/^[1-9]\d{5}$/.test(place.pin)) e.pin = 'Enter your 6-digit PIN code';
+    if (scope === 'STATE' && !states.length) e.states = 'Pick at least one state';
     setErrs(e);
     if (Object.keys(e).length) { feel.warn(); return; }
     const body = {
       displayName: name.trim(), avatarUrl: photo!, primaryCategoryId: catId!, workTitle: other ? workTitle.trim() : undefined,
       experienceYears: years ?? 0, city: place!.city || 'Unknown', pinCode: place!.pin, locality: place!.locality || undefined,
-      lat: place!.lat, lng: place!.lng, languages: [], skills, bio: bio.trim() || undefined,
+      lat: place!.lat, lng: place!.lng, languages: [], skills, bio: bio.trim() || undefined, contactEmail: email.trim().toLowerCase(), workScope: scope, workStates: scope === 'STATE' ? states : [],
     };
     const parsed = QuickListingSchema.safeParse(body);
     if (!parsed.success) { Alert.alert('Check your details', parsed.error.issues[0]?.message ?? 'Something is missing'); return; }
@@ -209,10 +215,11 @@ export function QuickListing() {
 
       {/* 3. Contact (from the account; changed in Account settings) */}
       <View style={{ gap: 12 }}>
-        <Label n={3} title="Contact" hint="Never shown publicly" />
+        <Label n={3} title="Contact" hint="Shown only to signed-in people who tap Email or Number" />
         <View style={{ marginLeft: 38, gap: 12 }}>
-          <Input label="Email address" value={me?.email ?? ''} editable={false} placeholder="No email added" />
-          {!me?.email ? <Button kind="secondary" size="sm" title="Add email" onPress={() => router.push('/account/linked')} style={{ alignSelf: 'flex-start' }} /> : null}
+          <Input label="Email address (optional)" value={email} onChangeText={(t) => { setEmail(t.replace(/\s/g, '')); if (errs.email) setErrs((x) => ({ ...x, email: undefined })); }}
+            placeholder={me?.email ?? 'name@gmail.com'} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" error={errs.email} />
+          {!email && me?.email ? <Button kind="secondary" size="sm" title={`Use ${me.email}`} onPress={() => setEmail(me.email!)} style={{ alignSelf: 'flex-start' }} /> : null}
           <Input label="Phone number" prefix="+91" value={me?.phone ? localPhone(me.phone) : ''} editable={false} placeholder="No phone added" />
         </View>
       </View>
@@ -271,7 +278,7 @@ export function QuickListing() {
 
       {/* 8. Location */}
       <View style={{ gap: 12 }}>
-        <Label n={8} title="Location" hint="Only your area is shown, never your address" />
+        <Label n={8} title="Work location" hint="Your area is shown, never your address" />
         <View style={{ marginLeft: 38, gap: 12 }}>
           <View style={{ borderRadius: 16, borderWidth: 1.5, borderColor: errs.place ? colors.danger : colors.border, backgroundColor: colors.white, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}><MapPin size={18} color={colors.brand} /></View>
@@ -288,11 +295,11 @@ export function QuickListing() {
           {place && !/^[1-9]\d{5}$/.test(place.pin) ? (
             <Input label="PIN code" value={place.pin} onChangeText={(t) => setPlace({ ...place, pin: t.replace(/\D/g, '').slice(0, 6) })} keyboardType="number-pad" maxLength={6} placeholder="6-digit PIN" error={errs.pin} />
           ) : null}
+          <WorkArea scope={scope} states={states} onScope={setScope} onStates={setStates} error={errs.states} />
         </View>
       </View>
 
-
-      <T v="caption" align="center">Prices, hours, photos of your work and more can be added later from My page.</T>
+      <T v="caption" align="center">Photos of your work and more can be added later from My page.</T>
 
       {/* Sheets */}
       <Sheet visible={photoSheet} onClose={() => setPhotoSheet(false)} title="Your photo">

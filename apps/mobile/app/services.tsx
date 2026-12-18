@@ -9,6 +9,7 @@ import { matchCategories } from '@help/domain';
 import { QueryBoundary, Screen } from '@/components/Screen';
 import { EmptyState, ListSkeleton, T } from '@/components/ui';
 import { useCategories } from '@/lib/hooks';
+import { RequestSector } from '@/components/RequestSector';
 import { colors } from '@/lib/theme';
 
 /**
@@ -75,6 +76,7 @@ export default function AllWork() {
           </View>
         )}
       </QueryBoundary>
+      <RequestSector initial={searching ? term.trim() : ''} />
     </Screen>
   );
 }

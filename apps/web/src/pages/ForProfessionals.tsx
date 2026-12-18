@@ -19,7 +19,7 @@ export default function ForProfessionals() {
       </div></section>
       <section className="container-page py-12">
         <div className="grid gap-4 md:grid-cols-4">
-          {[[Users, 'Local customers', 'Appear in searches within your service radius.'], [BadgeCheck, 'Trust badges', 'Mobile, ID and qualification verification.'], [CalendarClock, 'You set the hours', 'Weekly availability and time off, your way.'], [Wallet, 'No commissions', 'Customers pay you directly. One flat subscription.']].map(([I, t, d]) => {
+          {[[Users, 'Local customers', 'People near you find you by your name and your work.'], [BadgeCheck, 'Trust badges', 'Mobile, ID and qualification verification.'], [CalendarClock, 'You set the hours', 'Weekly availability and time off, your way.'], [Wallet, 'No commissions', 'Customers pay you directly. One flat subscription.']].map(([I, t, d]) => {
             const Icon = I as typeof Users;
             return <div key={t as string} className="card p-5"><span className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-tint text-teal"><Icon className="h-5 w-5" aria-hidden /></span><h2 className="mt-3 font-semibold">{t as string}</h2><p className="mt-1 text-sm text-subtle">{d as string}</p></div>;
           })}

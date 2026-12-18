@@ -28,9 +28,6 @@ export function FiltersPanel({ sp, set, onReset }: { sp: URLSearchParams; set: S
           </div>
         )}
       </Group>
-      <Group title="Rating">
-        {[['Any', null], ['3+', '3'], ['4+', '4'], ['4.5+', '4.5']].map(([l, v]) => <Chip key={l} active={eq('rating', v ?? null)} onClick={() => set({ rating: v ?? null })}>{l}</Chip>)}
-      </Group>
       <Group title="Experience">
         {[['Any', null], ['2+ yrs', '2'], ['5+ yrs', '5'], ['10+ yrs', '10']].map(([l, v]) => <Chip key={l} active={eq('exp', v ?? null)} onClick={() => set({ exp: v ?? null })}>{l}</Chip>)}
       </Group>
@@ -43,7 +40,6 @@ export function FiltersPanel({ sp, set, onReset }: { sp: URLSearchParams; set: S
       </Group>
       <Group title="Availability and trust">
         <div className="w-full">
-          <Toggle label="Available now" checked={sp.get('now') === '1'} onChange={(v) => set({ now: v ? '1' : null })} />
           <Toggle label="Verified only" description="Mobile, ID or qualification checked" checked={sp.get('verified') === '1'} onChange={(v) => set({ verified: v ? '1' : null })} />
         </div>
       </Group>

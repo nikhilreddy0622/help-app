@@ -56,6 +56,7 @@ model User {
   consents               Consent[]
   notificationPreference NotificationPreference?
   supportTickets         SupportTicket[]
+  sectorRequests         SectorRequest[]
   liveRequests           LiveRequest[]
   recommendationsGiven  Recommendation[]
 }
@@ -176,6 +177,13 @@ enum PresenceStatus {
   AWAY
 }
 
+/// Where a person offers their work (owner 2026-12-18): around their area, across chosen states, or all of India.
+enum WorkScope {
+  LOCAL
+  STATE
+  COUNTRY
+}
+
 enum ServiceMode {
   ONSITE
   REMOTE
@@ -221,6 +229,9 @@ model ProviderProfile {
   lat                   Float?
   lng                   Float?
   serviceRadiusKm       Float          @default(10)
+  workScope             WorkScope      @default(LOCAL)
+  /// State codes (AP, TG, ...) when workScope is STATE.
+  workStates            String[]       @default([])
   serviceMode           ServiceMode    @default(ONSITE)
   areasServed           String[]       @default([])
   // Availability
@@ -233,6 +244,8 @@ model ProviderProfile {
   /// Provider-hidden profile (keeps subscription, data, reviews).
   isPaused              Boolean        @default(false)
   showPhone             Boolean        @default(true)
+  /// Email the professional chooses to show. Never in public responses; revealed only to signed-in users.
+  contactEmail          String?
   autoReplyEnabled      Boolean        @default(true)
   autoReplyText         String?
   quickReplies          String[]       @default([])
@@ -912,6 +925,34 @@ enum TicketStatus {
   WAITING_ON_USER
   RESOLVED
   CLOSED
+}
+
+enum SectorRequestStatus {
+  OPEN
+  ADDED
+  DECLINED
+}
+
+/// A person asks for a sector/category that is not listed yet (owner 2026-12-18). Reviewed on the admin page.
+model SectorRequest {
+  id         String              @id @default(cuid())
+  userId     String
+  name       String
+  /// Main category it should go under, if they picked one.
+  parentId   String?
+  note       String?
+  city       String?
+  status     SectorRequestStatus @default(OPEN)
+  adminNote  String?
+  /// The category created for it, when added.
+  categoryId String?
+  resolvedBy String?
+  resolvedAt DateTime?
+  createdAt  DateTime            @default(now())
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
 
 model SupportTicket {

@@ -38,6 +38,12 @@ export interface ProviderCard {
   experienceYears: number;
   ratingAvg: number | null;
   ratingCount: number;
+  /** How many people like this profile (one like per person). */
+  likeCount: number;
+  /** How many people saved this profile. */
+  saveCount: number;
+  /** Only in signed-in search results. */
+  likedByMe?: boolean;
   distanceKm: number | null;
   locality: string | null;
   /** Approximate (~1 km) public location for maps; never the exact address. */
@@ -106,6 +112,7 @@ export interface ProviderPublicProfile extends ProviderCard {
   stateCode: string | null;
   voiceIntroUrl: string | null;
   recommendCount: number;
+  saveCount: number;
   recommendedByMe: boolean;
   /** Only set when the owner views their own profile before it is live. */
   preview?: boolean;
@@ -127,6 +134,11 @@ export interface ProviderPublicProfile extends ProviderCard {
   responseMinutes: number | null;
   /** Whether the provider allows "Show phone number" (revealed via providers.revealPhone, login required). */
   phoneAvailable: boolean;
+  /** True when the professional shows an email; the address itself comes only from the reveal endpoint. */
+  emailAvailable: boolean;
+  /** Where they offer their work. */
+  workScope: 'LOCAL' | 'STATE' | 'COUNTRY';
+  workStates: string[];
   recentReviews: ReviewDto[];
 }
 
@@ -237,7 +249,7 @@ export interface ProviderDashboard {
 
 export interface ProviderInsights {
   days: number;
-  totals: { views: number; impressions: number; chats: number; phoneReveals: number; saves: number };
+  totals: { views: number; impressions: number; chats: number; phoneReveals: number; saves: number; likes: number };
   series: { day: string; views: number; impressions: number; chats: number; phoneReveals: number; saves: number }[];
   /** Share of new chats answered within 24h, and median minutes to first reply. */
   responseRate: number | null;

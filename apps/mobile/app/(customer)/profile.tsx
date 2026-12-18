@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, Briefcase, BriefcaseBusiness, ChevronRight, FileText, Heart, Link2, LifeBuoy, LogOut, Monitor, PencilLine, ShieldCheck } from 'lucide-react-native';
+import { Bell, Briefcase, BriefcaseBusiness, ChevronRight, FileText, Bookmark, Link2, LifeBuoy, LogOut, Monitor, Trash2, PencilLine, ShieldCheck } from 'lucide-react-native';
 import { Group, Row, TabHeader } from '@/components/Screen';
 import { FeelToggle } from '@/components/FeelToggle';
 import { Avatar, Button, Card, T } from '@/components/ui';
@@ -75,10 +75,14 @@ export default function Profile() {
           <Group>
             <Row icon={ic(Bell)} label="Notifications" right={chev} onPress={() => router.push('/notifications')} />
             <FeelToggle />
-            <Row icon={ic(Heart)} label="Saved professionals" right={chev} onPress={() => router.push('/saved')} />
+            <Row icon={ic(Bookmark)} label="Saved professionals" right={chev} onPress={() => router.push('/saved')} />
           </Group>
           <AccountRows />
-          <Button kind="danger" title="Sign out" icon={<LogOut size={18} color={colors.danger} />} onPress={signOut} />
+          <Button kind="secondary" title="Sign out" icon={<LogOut size={18} color={colors.text} />} onPress={signOut} />
+          <View style={{ gap: 6, marginTop: 8 }}>
+            <Button kind="danger" title="Delete my profile" icon={<Trash2 size={18} color={colors.danger} />} onPress={() => router.push('/account/delete')} />
+            <T v="caption" align="center" color={colors.textSubtle}>Removes your profile, help card and account for good.</T>
+          </View>
         </ScrollView>
       )}
     </SafeAreaView>

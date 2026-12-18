@@ -1,4 +1,4 @@
-import { rankScore } from '@help/domain';
+import { rankScore, stateCodeFromPin } from '@help/domain';
 import type { Category, ProviderCard } from '@help/types';
 import type { DiscoverySearchInput } from '@help/validation';
 import { Prisma } from '@prisma/client';
@@ -22,8 +22,23 @@ async function hasPostgis(): Promise<boolean> {
   return postgis;
 }
 
+/**
+ * The searcher's state, for people who work across a whole state. From the PIN the app sends, else from the
+ * nearest listed person's PIN (no outside lookup on every search). Unknown -> null.
+ */
+async function searcherState(q: Pick<DiscoverySearchInput, 'lat' | 'lng'> & { pin?: string }): Promise<string | null> {
+  const fromPin = stateCodeFromPin(q.pin);
+  if (fromPin) return fromPin;
+  const [near] = await prisma.$queryRaw<{ pin: string | null }[]>`
+    SELECT p."pinCode" AS pin FROM "ProviderProfile" p
+    WHERE p."pinCode" IS NOT NULL AND p.lat IS NOT NULL AND p.lng IS NOT NULL AND ${haversine(q.lat, q.lng)} <= 60
+    ORDER BY ${haversine(q.lat, q.lng)} ASC LIMIT 1`;
+  return stateCodeFromPin(near?.pin);
+}
+
 async function candidates(q: DiscoverySearchInput, extraWhere: Prisma.Sql[] = []): Promise<Candidate[]> {
   const gis = await hasPostgis();
+  const st = await searcherState(q);
   const point = Prisma.sql`ST_SetSRID(ST_MakePoint(${q.lng}, ${q.lat}), 4326)::geography`;
   const radius = gis
     ? Prisma.sql`ST_DWithin(ST_SetSRID(ST_MakePoint(p.lng, p.lat), 4326)::geography, ${point}, ${q.radiusKm * 1000})`
@@ -36,7 +51,10 @@ async function candidates(q: DiscoverySearchInput, extraWhere: Prisma.Sql[] = []
     Prisma.sql`p."deletedAt" IS NULL`,
     Prisma.sql`p."isPaused" = false`,
     Prisma.sql`p.lat IS NOT NULL AND p.lng IS NOT NULL`,
-    radius,
+    // In range, or works across all of India, or across the searcher's state (owner 2026-12-18).
+    st
+      ? Prisma.sql`(${radius} OR p."workScope" = 'COUNTRY' OR (p."workScope" = 'STATE' AND ${st} = ANY(p."workStates")))`
+      : Prisma.sql`(${radius} OR p."workScope" = 'COUNTRY')`,
     ...extraWhere,
   ];
   let rel = Prisma.sql`0.5::float8`;
@@ -112,6 +130,7 @@ export async function searchProviders(q: DiscoverySearchInput, userId?: string):
       case 'distance': return a.c.dist_km - b.c.dist_km;
       case 'rating': return (b.p.ratingAvg ?? 0) - (a.p.ratingAvg ?? 0) || b.p.ratingCount - a.p.ratingCount;
       case 'price': return minPrice(a) - minPrice(b);
+      case 'liked': return b.p._count.recommendations - a.p._count.recommendations || b.score - a.score;
       default: return b.score - a.score;
     }
   });
@@ -128,6 +147,11 @@ export async function searchProviders(q: DiscoverySearchInput, userId?: string):
     ...slice.map((x) => toCard(x.p, { distanceKm: x.c.dist_km, now })),
   ];
 
+  if (userId && items.length) {
+    const mine = await prisma.recommendation.findMany({ where: { userId, providerId: { in: items.map((i) => i.id) } }, select: { providerId: true } });
+    const liked = new Set(mine.map((m) => m.providerId));
+    for (const i of items) i.likedByMe = liked.has(i.id);
+  }
   recordImpressions(items.map((i) => i.id)).catch((e) => logger.warn({ err: e }, 'impressions failed'));
   if (userId && q.q && !q.cursor) saveRecentSearch(userId, q.q).catch((e) => logger.warn({ err: e }, 'recent search failed'));
   return { items, nextCursor: consumed < pool.length ? encodeCursor(consumed) : null };

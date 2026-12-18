@@ -18,12 +18,10 @@ export default function Compare() {
   const full = results.map((r) => (r.data && !('redirectTo' in r.data) ? r.data : null));
   const col = 150;
   const rows: { label: string; cell: (i: number) => React.ReactNode }[] = [
-    { label: 'Rating', cell: (i) => <Rating avg={items[i]!.ratingAvg} count={items[i]!.ratingCount} /> },
-    { label: 'Reviews', cell: (i) => <T>{items[i]!.ratingCount}</T> },
+    { label: 'Likes', cell: (i) => <T>{items[i]!.likeCount}</T> },
     { label: 'Experience', cell: (i) => <T>{items[i]!.experienceYears} yrs</T> },
     { label: 'Distance', cell: (i) => <T>{distanceLabel(items[i]!.distanceKm) || '—'}</T> },
     { label: 'Starting price', cell: (i) => <T weight={600}>{items[i]!.startingPricePaise != null ? priceLabel(items[i]!.startingPricePaise, items[i]!.startingPriceUnit) : '—'}</T> },
-    { label: 'Status', cell: (i) => <View style={{ gap: 4, alignItems: 'center' }}><AvailabilityPill p={items[i]!} /><T v="caption" align="center" style={{ fontSize: 12 }}>{items[i]!.statusMessage ?? ''}</T></View> },
     { label: 'Member since', cell: (i) => (results[i]?.isPending ? <Skeleton w={40} h={14} /> : <T>{full[i] ? new Date(full[i]!.memberSince).getFullYear() : '—'}</T>) },
     { label: 'Reply time', cell: (i) => (results[i]?.isPending ? <Skeleton w={50} h={14} /> : <T>{full[i]?.responseMinutes != null ? `~${full[i]!.responseMinutes} min` : '—'}</T>) },
   ];

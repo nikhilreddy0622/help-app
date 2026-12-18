@@ -19,6 +19,7 @@ import { colors, tileColor } from '@/lib/theme';
 import { pickImage, takePhoto, uploadImage } from '@/lib/upload';
 import { useRegisterSave, useStep, type Draft } from './ctx';
 import { ServicePicker } from './setup';
+import { WorkArea, type WorkScope } from './WorkArea';
 
 /* ---------- small building blocks ---------- */
 
@@ -95,7 +96,7 @@ export function RegisterIntro({ onStart }: { onStart: () => void }) {
         <T color={colors.textMuted}>Tell us what you know, what you do and what you can help others with. We'll help you find your professional category.</T>
       </View>
       <View style={{ gap: 6 }}>
-        {['Basic info', 'Your work', 'Profile', 'Location and hours', 'Prices', 'Go live'].map((s, i) => (
+        {['Basic info', 'Your work', 'Profile', 'Work location', 'Prices', 'Go live'].map((s, i) => (
           <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 32 }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}><T v="caption" weight={500} color={colors.text}>{i + 1}</T></View>
             <T color={colors.text}>{s}</T>
@@ -357,7 +358,9 @@ type Hours = { start: number; end: number };
 export function StepPlace() {
   const { draft, patchDraft, provider, refresh } = useStep();
   const loc = useLocation();
-  const [mode, setMode] = useState<ServiceDeliveryKey | undefined>(draft.serviceDelivery);
+  const [mode, setMode] = useState<ServiceDeliveryKey | undefined>(draft.serviceDelivery ?? 'BOTH');
+  const [scope, setScope] = useState<WorkScope>(provider?.workScope ?? 'LOCAL');
+  const [states, setStates] = useState<string[]>(provider?.workStates ?? []);
   const [pt, setPt] = useState({ lat: provider?.lat ?? loc.coords.lat, lng: provider?.lng ?? loc.coords.lng });
   const [address, setAddress] = useState(provider?.locality ?? '');
   const [city, setCity] = useState(provider?.city ?? loc.place?.city ?? '');
@@ -414,9 +417,7 @@ export function StepPlace() {
     if (!mode) e.mode = 'Choose where you serve customers';
     if (!/^\d{6}$/.test(pin)) e.pin = 'Enter a 6-digit PIN code';
     if (city.trim().length < 2) e.city = 'Enter your city';
-    if (!days.length) e.days = 'Choose at least one day';
-    const bad = days.some((d) => { const h = perDay ? dayHours[d] ?? hours : hours; return h.end <= h.start; });
-    if (bad) e.hours = 'End time must be after start time';
+    if (scope === 'STATE' && !states.length) e.states = 'Pick at least one state';
     setErrs(e);
     if (Object.keys(e).length || !mode) return false;
     // Online-only: no address. Place them by PIN so nearby searches still work.
@@ -427,13 +428,13 @@ export function StepPlace() {
     const r = ProviderLocationSchema.safeParse({
       city: city.trim(), pinCode: pin, locality: needsAddress(mode) ? address.trim() || undefined : undefined, lat: at.lat, lng: at.lng,
       serviceRadiusKm: needsRadius(mode) ? radius : 10, serviceMode: mode === 'ONLINE' ? 'REMOTE' : 'ONSITE', areasServed: needsRadius(mode) ? areas : [],
+      workScope: scope, workStates: scope === 'STATE' ? states : [],
     });
     if (!r.success) { Alert.alert('Check your location', r.error.issues[0]?.message ?? 'Invalid location'); return false; }
     try {
       patchDraft({ serviceDelivery: mode });
       if (provider?.primaryCategoryId) await api.providers.updateBasics({ serviceDelivery: mode });
       await api.providers.setLocation(r.data);
-      if (touched || !hadRules) await api.availability.set({ timezone: 'Asia/Kolkata', appointmentOnly: false, rules: days.map((d) => { const h = perDay ? dayHours[d] ?? hours : hours; return { weekday: d, startMinute: h.start, endMinute: h.end }; }) });
       await refresh();
       return true;
     } catch (x) { Alert.alert('Could not save', errorMessage(x)); return false; }
@@ -441,8 +442,8 @@ export function StepPlace() {
 
   return (
     <View style={{ gap: 22 }}>
-      <Field label="Where do you serve customers?" error={errs.mode}>
-        <Choices options={SERVICE_DELIVERY} value={mode} onChange={setMode} />
+      <Field label="Where you offer your work">
+        <WorkArea scope={scope} states={states} onScope={setScope} onStates={setStates} error={errs.states} />
       </Field>
       {mode ? (
         <>
@@ -461,43 +462,8 @@ export function StepPlace() {
             <View style={{ flex: 1 }}><Input label="City" value={city} onChangeText={setCity} error={errs.city} /></View>
             <View style={{ width: 130 }}><Input label="PIN code" keyboardType="number-pad" maxLength={6} value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, ''))} error={errs.pin} /></View>
           </View>
-          {needsRadius(mode) ? (
-            <Field label="How far will you travel?">
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{RADII.map((r) => <Chip key={r} label={`${r} km`} selected={radius === r} onPress={() => setRadius(r)} />)}</View>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{areas.map((a) => <Chip key={a} selected label={a} icon={<X size={12} color="#fff" />} onPress={() => setAreas(areas.filter((x) => x !== a))} />)}</View>
-              <AddOther placeholder="Add an area you serve" onAdd={(s) => !areas.includes(s) && setAreas([...areas, s].slice(0, 30))} />
-            </Field>
-          ) : null}
         </>
       ) : null}
-      <Field label="Days available" error={errs.days}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Chip label="All days" selected={allDays} onPress={() => setDays(allDays ? [] : [...DAY_KEYS])} />
-          {DAY_KEYS.map((d) => <Chip key={d} label={DAY_NAMES[d]!} selected={days.includes(d)} onPress={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])} />)}
-        </View>
-      </Field>
-      <Field label="Working hours" error={errs.hours}>
-        {!perDay ? (
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <View style={{ flex: 1 }}><TimeField label="Start" minutes={hours.start} onChange={(m) => setHours({ ...hours, start: m })} /></View>
-            <View style={{ flex: 1 }}><TimeField label="End" minutes={hours.end} onChange={(m) => setHours({ ...hours, end: m })} /></View>
-          </View>
-        ) : (
-          <View style={{ gap: 10 }}>
-            {DAY_KEYS.filter((d) => days.includes(d)).map((d) => {
-              const h = dayHours[d] ?? hours;
-              return (
-                <View key={d} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-                  <T style={{ width: 40, paddingBottom: 14 }} weight={500} color={colors.text}>{DAY_NAMES[d]}</T>
-                  <View style={{ flex: 1 }}><TimeField label="Start" minutes={h.start} onChange={(m) => setDayHours({ ...dayHours, [d]: { ...h, start: m } })} /></View>
-                  <View style={{ flex: 1 }}><TimeField label="End" minutes={h.end} onChange={(m) => setDayHours({ ...dayHours, [d]: { ...h, end: m } })} /></View>
-                </View>
-              );
-            })}
-          </View>
-        )}
-        <Button kind="ghost" size="sm" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} title={perDay ? 'Same hours every day' : 'Different hours on some days'} onPress={() => setPerDay(!perDay)} />
-      </Field>
     </View>
   );
 }

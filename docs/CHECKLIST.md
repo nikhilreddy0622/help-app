@@ -326,3 +326,19 @@ Done (typecheck clean for mobile, web and API; domain tests 29/29). The local DB
   - The sign-in screen has a back button.
 - **People near you removed** (owner, same day) from Home, Messages, Profile, Get listed and the website home.
 - **Colour**: "Available" pills, status dots and ratings are ink instead of green.
+
+## 2026-12-18 — recognition-first cleanup, work location, admin (uncommitted)
+Done (typechecked: mobile, ios, web, admin, api; domain tests 29/29; checked in local preview against the local test DB):
+- No Free/Busy/Away status anywhere; "Show me in search" moved to Profile settings.
+- Likes (red heart) + saves (bookmark) with counts; reviews, prices, working hours removed from profiles.
+- Work location: Around my area / Across states / All of India (ProviderProfile.workScope, workStates; migration 20261218130000_work_scope). Search includes state-wide and India-wide people.
+- Category requests (SectorRequest; migration 20261218140000_sector_requests): app, website, and "Others" at sign-up. Admin page reviews them.
+- Admin: People and places page, richer Users list, Categories grouped with People count and guarded Remove (409 CATEGORY_IN_USE), super admin created from ADMIN_EMAIL/ADMIN_PASSWORD at every API start, help-admin static site in render.yaml.
+- More categories tile on Home; Insights simplified (likes instead of reply rate).
+- Chat Report/Block menu.
+- iOS app synced to the Android app, keeping Sign in with Apple and no in-app payments.
+Remaining / known:
+- Nothing committed or pushed. Migrations run on Render at deploy.
+- API test suite not run (no test DB on the embedded Postgres).
+- apps/ios local `pnpm install` failed on a locked file while dev servers ran; the lockfile already lists the new iOS packages.
+- Admin "Edit" cannot move a sub-category back to a main sector (parent can only be changed to another sector).

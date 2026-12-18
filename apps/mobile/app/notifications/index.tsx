@@ -18,7 +18,7 @@ import { colors } from '@/lib/theme';
 
 type Filter = 'ALL' | 'STATUS' | 'MESSAGES' | 'PAYMENTS' | 'REVIEWS';
 const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'ALL', label: 'All' }, { key: 'STATUS', label: 'Status' }, { key: 'MESSAGES', label: 'Messages' }, { key: 'PAYMENTS', label: 'Payments' }, { key: 'REVIEWS', label: 'Reviews' },
+  { key: 'ALL', label: 'All' }, { key: 'STATUS', label: 'Status' }, { key: 'MESSAGES', label: 'Messages' }, { key: 'PAYMENTS', label: 'Payments' },
 ];
 type Data = InfiniteData<Paged<NotificationDto>, string | undefined>;
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, MapPin, Star } from 'lucide-react';
+import { BadgeCheck, MapPin, Star, Heart, Bookmark } from 'lucide-react';
 import { workSince } from '@help/domain';
 import type { ProviderCard as Card } from '@help/types';
 import { priceUnitLabel, tileColor } from '@help/ui-tokens';
@@ -32,7 +32,7 @@ export function ProPhoto({ p, className = '', dot = true }: { p: Pick<Card, 'dis
     <span className={`relative flex flex-none items-center justify-center overflow-hidden ${className}`} style={{ background: t.bg, color: t.fg }}>
       {p.avatarUrl && !failed ? <img src={p.avatarUrl} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
         : <span className="text-3xl font-semibold">{initials(p.displayName)}</span>}
-      {dot && p.availableNow && <span aria-label="Available now" className="absolute bottom-1.5 right-1.5 h-3 w-3 rounded-full bg-live ring-2 ring-white" />}
+      {false && dot && p.availableNow && <span aria-label="Available now" className="absolute bottom-1.5 right-1.5 h-3 w-3 rounded-full bg-live ring-2 ring-white" />}
     </span>
   );
 }
@@ -50,7 +50,7 @@ export function ProviderCardView({ p }: { p: Card }) {
     <article className="group relative min-w-0">
       <span className="relative block">
         <ProPhoto p={p} dot={false} className="aspect-square w-full rounded-md" />
-        {p.availableNow && <span className="absolute bottom-2 right-2 inline-flex h-6 items-center gap-1.5 rounded-full bg-white/95 px-2 text-xs text-ink"><span className="h-2 w-2 rounded-full bg-live" aria-hidden />Available</span>}
+        {false && p.availableNow && <span className="absolute bottom-2 right-2 inline-flex h-6 items-center gap-1.5 rounded-full bg-white/95 px-2 text-xs text-ink"><span className="h-2 w-2 rounded-full bg-live" aria-hidden />Available</span>}
       </span>
       <div className="pt-2">
         <div className="flex items-center gap-1.5">
@@ -58,7 +58,7 @@ export function ProviderCardView({ p }: { p: Card }) {
             <Link to={`/professionals/${p.slug}`} className="after:absolute after:inset-0 after:content-['']" style={{ color: '#1F1B16' }}>{p.displayName}</Link>
           </h3>
           {p.badges.identity && <BadgeCheck className="h-3.5 w-3.5 flex-none text-subtle" aria-label="ID verified" />}
-          <span className="ml-auto flex-none">{p.isNew || p.ratingAvg == null || p.ratingCount === 0 ? <span className="text-xs text-muted">New</span> : <RatingBadge avg={p.ratingAvg} count={p.ratingCount} showCount={false} />}</span>
+          <span className="ml-auto flex flex-none items-center gap-2.5 text-xs font-semibold tabular-nums text-ink"><span className="flex items-center gap-1" aria-label={`${p.likeCount ?? 0} likes`}><Heart className="h-3.5 w-3.5" stroke="#D2392E" aria-hidden />{p.likeCount ?? 0}</span><span className="flex items-center gap-1" aria-label={`${p.saveCount ?? 0} saves`}><Bookmark className="h-3.5 w-3.5" aria-hidden />{p.saveCount ?? 0}</span></span>
         </div>
         <p className="truncate text-sm text-subtle">{workSince(p.categoryName, p.experienceYears)}</p>
         <div className="flex items-center gap-2">

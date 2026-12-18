@@ -143,17 +143,15 @@ function StatusCard({ presence }: { presence: Presence }) {
 function Stronger({ p }: { p: MyProvider }) {
   const router = useRouter();
   const items = [
-    { key: 'services', done: p.services.length > 0, title: 'Add your prices', hint: 'People message more when they see a price' },
     { key: 'about', done: (p.bio ?? '').trim().length >= 20, title: 'Write a few lines about you', hint: 'Your story, in your words' },
     { key: 'portfolio', done: p.portfolio.length > 0, title: 'Add photos of your work', hint: 'Show, don\'t tell' },
-    { key: 'hours', done: true, title: 'Check your working hours', hint: 'Mon–Sat, 9 AM–7 PM is set for you' },
   ];
   const left = items.filter((i) => !i.done);
   if (!left.length) return null;
   return (
     <Card style={{ gap: 4 }}>
       <T v="heading" style={{ marginBottom: 4 }}>Make your page stronger</T>
-      {[...left, items[3]!].filter((v, i, a) => a.indexOf(v) === i).map((it, i) => (
+      {left.map((it, i) => (
         <Press key={it.key} onPress={() => router.push(`/onboarding?section=${it.key}&edit=1`)} feedback="tap" accessibilityRole="button" accessibilityLabel={it.title}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.divider }}>
           <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: it.done ? colors.live : colors.borderStrong, backgroundColor: it.done ? colors.live : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
@@ -194,8 +192,8 @@ export default function Dashboard() {
     idNumber: formatHelpId(p.helpId, p.stateCode), since: new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }), link, recommends: p.recommendCount, live: p.isDiscoverable, hasVoice: !!p.voiceIntroUrl, presence: q.data?.presence.status ?? null,
   } : null;
   const back: CardBackData | null = p ? {
-    idNumber: formatHelpId(p.helpId, p.stateCode), services: p.services.map((s) => ({ title: s.title, price: priceLabel(s.pricePaise, s.priceUnit) })),
-    hours: hoursSummary(p.workingRules), languages: p.languages, recommends: p.recommendCount,
+    idNumber: formatHelpId(p.helpId, p.stateCode), services: [], skills: p.skills,
+    languages: p.languages, recommends: p.recommendCount,
   } : null;
   const header = <TabHeader title="Home" subtitle={me?.name ? `Namaste, ${me.name.split(' ')[0]}` : undefined} right={<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><ModeSwitch /><BellButton /></View>} />;
   return (
@@ -214,16 +212,15 @@ export default function Dashboard() {
         {(d) => (
           <>
             <SubscriptionBanner sub={d.subscription} onPress={() => router.push(d.subscription ? '/subscription' : '/onboarding?section=plan')} />
-            <StatusCard presence={d.presence} />
             <Card style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
                 <T v="heading">Last 30 days</T>
                 <Press onPress={() => router.push('/insights')} feedback="tap" hitSlop={8} accessibilityRole="button"><T weight={600} color={colors.brand} style={{ fontSize: 14 }}>More</T></Press>
               </View>
               <StatGrid>
+                {p ? <StatTile label="Total likes" value={p.recommendCount} /> : null}
                 <StatTile label="Page views" value={d.profileViews30d} />
                 <StatTile label="Chats" value={d.chatsStarted30d} />
-                <StatTile label="Calls" value={d.phoneReveals30d} />
                 <StatTile label="Saves" value={d.saves30d} />
               </StatGrid>
             </Card>

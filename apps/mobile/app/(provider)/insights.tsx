@@ -47,7 +47,6 @@ export default function Insights() {
           {(d) => {
             const labels = d.series.map((s) => fmt(s.day));
             const views = d.series.map((x) => x.views);
-            const pct = d.responseRate != null ? `${Math.round(d.responseRate * (d.responseRate <= 1 ? 100 : 1))}%` : '—';
             return (
               <>
                 <Card style={{ gap: 12 }}>
@@ -60,22 +59,22 @@ export default function Insights() {
                   </View>
                   {d.totals.views ? <Bars values={views} labels={labels} /> : (
                     <View style={{ height: 96, borderRadius: 12, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
-                      <T v="caption" align="center" color={colors.textSubtle}>No views yet. Share your card and keep your status fresh to get your first visitors.</T>
+                      <T v="caption" align="center" color={colors.textSubtle}>No views yet. Share your card to get your first visitors.</T>
                     </View>
                   )}
                 </Card>
                 <Card style={{ gap: 12 }}>
-                  <T v="heading">Contacts</T>
+                  <T v="heading">People who connected</T>
                   <StatGrid>
-                    <StatTile label="Chats started" value={d.totals.chats} />
-                    <StatTile label="Number seen" value={d.totals.phoneReveals} />
+                    <StatTile label="Liked you" value={d.totals.likes ?? 0} />
                     <StatTile label="Saved you" value={d.totals.saves} />
-                    <StatTile label="Replied in 24h" value={pct} />
+                    <StatTile label="Chats started" value={d.totals.chats} />
+                    <StatTile label="Shown in search" value={d.totals.impressions} />
                   </StatGrid>
                 </Card>
                 <Card style={{ gap: 10 }}>
-                  <T v="heading">What people searched</T>
-                  {d.topSearchTerms.length === 0 ? <T v="caption" color={colors.textSubtle}>The words people used to find you will show here.</T> : d.topSearchTerms.map((t) => (
+                  <T v="heading">Words people searched</T>
+                  {d.topSearchTerms.length === 0 ? <T v="caption" color={colors.textSubtle}>When signed-in people search words that match your work, they show here.</T> : d.topSearchTerms.map((t) => (
                     <View key={t.term} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T>{t.term}</T><T color={colors.textMuted}>{t.count}</T></View>
                   ))}
                 </Card>

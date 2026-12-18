@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Check, Copy, MessageSquare, Phone, Star } from 'lucide-react';
+import { Check, Copy, Mail, MessageSquare, Phone, Star } from 'lucide-react';
 import type { ProviderPublicProfile } from '@help/types';
 import { errorMessage, useApi } from '../../lib/api';
 import { useAuth } from '../../state/AuthContext';
@@ -24,8 +24,11 @@ export function ContactPanel({ p }: { p: ProviderPublicProfile }) {
   const [copied, setCopied] = useState(false);
   const start = useMutation({ mutationFn: () => api.conversations.start(p.id, text.trim()), onSuccess: (c) => nav(`/account/messages/${c.id}`) });
   const phone = useMutation({ mutationFn: () => api.providers.revealPhone(p.id) });
+  const email = useMutation({ mutationFn: () => api.providers.revealEmail(p.id) });
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const copyEmail = async () => { try { await navigator.clipboard.writeText(email.data?.email ?? ''); setCopiedEmail(true); setTimeout(() => setCopiedEmail(false), 2000); } catch { /* blocked */ } };
   const copy = async () => { try { await navigator.clipboard.writeText(phone.data?.phone ?? ''); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* blocked */ } };
-  const away = p.status === 'AWAY' || p.status === 'BUSY';
+  const away = false; // no Free/Busy/Away status shown (owner 2026-12-18)
 
   return (
     <div className="card p-5">
@@ -53,6 +56,16 @@ export function ContactPanel({ p }: { p: ProviderPublicProfile }) {
           <Button size="lg" variant="secondary" icon={<Phone className="h-5 w-5" />} loading={phone.isPending} onClick={() => (authed ? phone.mutate() : nav(next))}>Show phone number</Button>
         ))}
         {phone.isError && <p role="alert" className="text-sm font-medium text-danger">{errorMessage(phone.error)}</p>}
+        {p.emailAvailable && (email.data ? (
+          <div className="flex items-center justify-between gap-2 rounded-md bg-surface px-3 py-2.5 text-sm font-medium text-ink">
+            <span className="flex min-w-0 items-center gap-2"><Mail className="h-4 w-4 flex-none" aria-hidden /><span className="select-all truncate font-semibold">{email.data.email}</span></span>
+            <button type="button" onClick={() => void copyEmail()} className="inline-flex h-8 flex-none items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-xs font-semibold hover:bg-surface">
+              {copiedEmail ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}{copiedEmail ? 'Copied' : 'Copy'}</button>
+          </div>
+        ) : (
+          <Button size="lg" variant="secondary" icon={<Mail className="h-5 w-5" />} loading={email.isPending} onClick={() => (authed ? email.mutate() : nav(next))}>Show email</Button>
+        ))}
+        {email.isError && <p role="alert" className="text-sm font-medium text-danger">{errorMessage(email.error)}</p>}
       </div>
       <p className="mt-3 text-center text-xs text-muted">Free for customers. Log in is required to chat or see the phone number.</p>
     </div>

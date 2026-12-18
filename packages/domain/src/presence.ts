@@ -52,7 +52,7 @@ export function effectivePresence(p: PresenceInput, now: Date): Presence {
 }
 
 function presenceLabel(status: PresenceStatus, availableNow: boolean, until: Date | null, tz: string, now: Date): string {
-  if (status === 'AVAILABLE') return availableNow ? 'Available now' : 'Outside working hours';
+  if (status === 'AVAILABLE') return availableNow ? 'Available now' : 'Not available right now';
   const word = status === 'BUSY' ? 'Busy' : 'Away';
   if (!until) return word;
   const sameDay = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(until) === new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(now);

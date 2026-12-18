@@ -1,23 +1,29 @@
 import { api } from '../lib/api';
 import { get } from '../lib/format';
-import { Button, PageHeader, useActions } from '../components/ui';
-import { ListView } from '../components/ListView';
+import { useState } from 'react';
+import { Button, Input, PageHeader, useActions } from '../components/ui';
+import { ListView, useDebounced } from '../components/ListView';
 import { col } from '../components/cols';
 
 export function Users() {
   const { run } = useActions();
+  const [city, setCity] = useState(() => new URLSearchParams(location.search).get('city') ?? '');
+  const dcity = useDebounced(city.trim());
   return (
     <>
-      <PageHeader title="Users" subtitle="Customers and provider accounts" />
+      <PageHeader title="Users" subtitle="Everyone on help: who they are, what they do and where they are" />
       <ListView
         id="users"
         fetcher={(q) => api.admin.users(q)}
         search="Search name, email or phone"
+        toolbarExtra={<Input aria-label="Filter by city" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} className="w-40" />}
+        fixedParams={{ city: dcity || undefined }}
+        initialFilters={new URLSearchParams(location.search).get('role') ? { role: new URLSearchParams(location.search).get('role')! } : undefined}
         filters={[
           { name: 'status', label: 'Status', options: [{ value: 'ACTIVE', label: 'Active' }, { value: 'SUSPENDED', label: 'Suspended' }] },
-          { name: 'role', label: 'Role', options: [{ value: 'CUSTOMER', label: 'Customer' }, { value: 'PROVIDER', label: 'Provider' }] },
+          { name: 'role', label: 'Type', options: [{ value: 'CUSTOMER', label: 'Customers' }, { value: 'PROVIDER', label: 'Professionals' }] },
         ]}
-        columns={[col.name(), col.contact(), col.text('Role', 'role'), col.status(), col.date('Joined')]}
+        columns={[col.name(), col.contact(), col.text('Type', 'role'), col.text('Work', 'work'), col.text('Location', 'location'), col.text('Works in', 'workArea'), col.status(), col.date('Joined')]}
         actions={(r) => {
           const suspended = get(r, 'status') === 'SUSPENDED';
           const name = String(get(r, 'name', 'email') ?? 'this user');

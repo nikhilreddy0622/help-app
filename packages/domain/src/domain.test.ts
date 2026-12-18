@@ -50,7 +50,7 @@ describe('presence', () => {
     const rules = [{ weekday: 6, startMinute: 9 * 60, endMinute: 12 * 60 }];
     const p = effectivePresence({ ...base, rules }, now); // 15:30 IST, outside 9–12
     expect(p.availableNow).toBe(false);
-    expect(p.label).toBe('Outside working hours');
+    expect(p.label).toBe('Not available right now');
   });
   it('stale status is not fresh', () => {
     expect(effectivePresence({ ...base, statusUpdatedAt: new Date(now.getTime() - 3 * day) }, now).fresh).toBe(false);

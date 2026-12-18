@@ -4,6 +4,7 @@ import { authRouter } from './modules/auth/routes';
 import { availabilityRouter } from './modules/availability/routes';
 import { conversationsRouter } from './modules/conversations/routes';
 import { categoriesRouter, discoveryRouter } from './modules/discovery/routes';
+import { sectorRequestsRouter } from './modules/discovery/requests';
 import { jobsRouter } from './modules/jobs/routes';
 import { mediaRouter } from './modules/media/routes';
 import { notificationsRouter } from './modules/notifications/routes';
@@ -19,6 +20,7 @@ export const apiRouter = Router();
 
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/users', usersRouter);
+apiRouter.use('/categories/requests', sectorRequestsRouter);
 apiRouter.use('/categories', categoriesRouter);
 apiRouter.use('/discovery', discoveryRouter);
 apiRouter.use('/providers', providersRouter);

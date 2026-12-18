@@ -50,6 +50,8 @@ export interface Paged<T> { items: T[]; meta: PageMeta }
 export interface MyProvider {
   id: string; slug: string; status: 'DRAFT' | 'PUBLISHED' | 'HIDDEN' | 'SUSPENDED'; isDiscoverable: boolean;
   displayName: string; headline: string | null; bio: string | null; avatarUrl: string | null; coverUrl: string | null;
+  contactEmail: string | null;
+  workScope: 'LOCAL' | 'STATE' | 'COUNTRY'; workStates: string[];
   primaryCategoryId: string | null; experienceYears: number; languages: string[]; qualifications: string[]; skills: string[];
   city: string | null; pinCode: string | null; locality: string | null; lat: number | null; lng: number | null;
   serviceRadiusKm: number; serviceMode: 'ONSITE' | 'REMOTE' | 'BOTH'; areasServed: string[];
@@ -62,6 +64,7 @@ export interface MyProvider {
   /** Weekly hours: weekday 0 = Sunday, minutes from midnight. */
   workingRules: { weekday: number; startMinute: number; endMinute: number }[];
   recommendCount: number;
+  saveCount: number;
   /** Private registration details (only the owner sees these). */
   details: { gender: string | null; currentlyWorking: boolean | null; qualificationLevel: string | null; licenceStatus: string | null; licenceNumber: string | null; workSetup: string | null; serviceDelivery: string | null; aadhaarLast4: string | null };
   verification: { mobile: boolean; identity: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED'; qualification: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' };
@@ -74,6 +77,13 @@ export interface AvailabilityDto {
 /** Faces of nearby people per kind of work (home tiles). Public data only: name, photo, profile slug. */
 export interface WorkFace { id: string; slug: string; displayName: string; avatarUrl: string | null; experienceYears: number | null; availableNow: boolean; verified: boolean }
 export interface WorkFaces { [categoryId: string]: { count: number; people: WorkFace[] } }
+export interface SectorRequestMine { id: string; name: string; status: 'OPEN' | 'ADDED' | 'DECLINED'; adminNote: string | null; createdAt: string }
+export interface AdminPeople {
+  newUsers30d: number; newProviders30d: number; openSectorRequests: number;
+  userCities: { name: string; count: number }[]; providerCities: { name: string; count: number }[];
+  providerStates: { name: string; count: number }[]; topCategories: { name: string; count: number }[];
+  workScopes: Partial<Record<'LOCAL' | 'STATE' | 'COUNTRY', number>>;
+}
 export interface HomeFeed { categories: Category[]; availableNow: ProviderCard[]; topRated: ProviderCard[]; recentlyActive: ProviderCard[] }
 export interface UploadSignature { uploadUrl: string; fields: Record<string, string>; publicUrlBase: string; maxBytes: number }
 export interface ReverseGeocodeResult { city: string | null; pinCode: string | null; locality: string | null; state: string | null; label: string | null }
@@ -187,7 +197,12 @@ export function createApiClient(opts: ClientOptions) {
       removeRecentSearch: (id: string) => del<{ removed: true }>(`/users/me/recent-searches/${id}`),
       block: (userId: string) => post<{ blocked: true }>(`/users/${userId}/block`),
     },
-    categories: { list: () => get<Category[]>('/categories') },
+    categories: {
+      list: () => get<Category[]>('/categories'),
+      /** "My work is not listed": ask the team to add it. */
+      request: (b: { name: string; parentId?: string; note?: string }) => post<SectorRequestMine>('/categories/requests', b),
+      myRequests: () => get<SectorRequestMine[]>('/categories/requests/mine'),
+    },
     discovery: {
       search: (q: Partial<DiscoverySearchInput> & { lat: number; lng: number }) => paged<ProviderCard>('/discovery/search', q as Query),
       home: (q: { lat: number; lng: number }) => get<HomeFeed>('/discovery/home', q),
@@ -247,6 +262,7 @@ export function createApiClient(opts: ClientOptions) {
       setQuickReplies: (replies: string[]) => put<{ replies: string[] }>('/providers/me/quick-replies', { replies }),
       /** Customer action (login required): returns the provider's phone if they allow it; logged as a contact. */
       revealPhone: (providerId: string) => post<{ phone: string }>(`/providers/${providerId}/phone`),
+      revealEmail: (providerId: string) => post<{ email: string }>(`/providers/${providerId}/email`),
       submitVerification: (b: { type: 'IDENTITY' | 'QUALIFICATION'; documentUrl: string; label?: string }) => post<{ id: string; status: string }>('/providers/me/verifications', b),
     },
     availability: {
@@ -331,6 +347,13 @@ export function createApiClient(opts: ClientOptions) {
       categories: () => get<(Category & { isActive: boolean; sortOrder: number })[]>('/admin/categories'),
       createCategory: (b: CategoryInput) => post<Category>('/admin/categories', b),
       updateCategory: (id: string, b: Partial<CategoryInput>) => patch<Category>(`/admin/categories/${id}`, b),
+      /** Refused with CATEGORY_IN_USE while anyone is registered under it. */
+      deleteCategory: (id: string) => del<{ removed: boolean; hidden: boolean }>(`/admin/categories/${id}`),
+      categoryUsage: () => get<Record<string, number>>('/admin/categories/usage'),
+      sectorRequests: (q?: Query) => paged<AdminRow>('/admin/sector-requests', q),
+      resolveSectorRequest: (id: string, b: { decision: 'ADD' | 'DECLINE'; name?: string; parentId?: string; note?: string }) =>
+        post<{ status: string; categoryId: string | null; handled: number }>(`/admin/sector-requests/${id}/resolve`, b),
+      people: () => get<AdminPeople>('/admin/people'),
       verifications: (q?: Query) => paged<AdminRow>('/admin/verifications', q),
       decideVerification: (id: string, decision: 'APPROVE' | 'REJECT', note?: string) => post<AdminRow>(`/admin/verifications/${id}/decision`, { decision, note }),
       plans: () => get<(SubscriptionPlanDto & { isActive: boolean })[]>('/admin/plans'),

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Bookmark, Flag, MessageSquare, Share2 } from 'lucide-react';
@@ -29,6 +29,9 @@ function Actions({ p, onReport }: { p: ProviderPublicProfile; onReport: () => vo
   const block = useMutation({ mutationFn: () => api.blockProvider(p.id), onSuccess: () => { setBlockOpen(false); nav('/search'); } });
   const saved = useQuery({ queryKey: ['saved-ids'], enabled: status === 'authed', queryFn: async () => (await api.users.saved()).items.map((x) => x.id) });
   const isSaved = saved.data?.includes(p.id) ?? false;
+  // Count from the page load; nudged by one when you save or unsave here.
+  const initialSaved = useRef<boolean | null>(null);
+  if (initialSaved.current === null && saved.data) initialSaved.current = isSaved;
   const toggle = useMutation({
     mutationFn: async () => { if (isSaved) await api.users.unsave(p.id); else await api.users.save(p.id); },
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['saved-ids'] }); void qc.invalidateQueries({ queryKey: ['saved'] }); },
@@ -45,7 +48,7 @@ function Actions({ p, onReport }: { p: ProviderPublicProfile; onReport: () => vo
     <div className="flex flex-wrap gap-2">
       <button type="button" className={b} onClick={() => void share()}><Share2 className="h-4 w-4" aria-hidden />{copied ? 'Link copied' : 'Share'}</button>
       <button type="button" className={b} aria-pressed={isSaved} disabled={toggle.isPending} onClick={() => (status === 'authed' ? toggle.mutate() : nav(`/login?next=${encodeURIComponent(loc.pathname)}`))}>
-        <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-teal text-teal' : ''}`} aria-hidden />{isSaved ? 'Saved' : 'Save'}
+        <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-teal text-teal' : ''}`} aria-hidden />{isSaved ? 'Saved' : 'Save'}<span className="tabular-nums text-muted">· {Math.max(0, (p.saveCount ?? 0) + (initialSaved.current === null ? 0 : Number(isSaved) - Number(initialSaved.current)))}</span>
       </button>
       <button type="button" className={b} onClick={onReport}><Flag className="h-4 w-4" aria-hidden />Report</button>
       <button type="button" className={b} onClick={() => (status === 'authed' ? setBlockOpen(true) : nav(`/login?next=${encodeURIComponent(loc.pathname)}`))}><Ban className="h-4 w-4" aria-hidden />Block</button>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, MapPin, UserRound } from 'lucide-react';
+import { ArrowRight, LayoutGrid, MapPin, UserRound } from 'lucide-react';
 import type { ProviderCard } from '@help/types';
 import { tileColor } from '@help/ui-tokens';
 import { Avatar } from '../components/ui/Bits';
@@ -99,15 +99,15 @@ export default function Landing() {
     <>
       <Seo title="Find people near you and the work they do" description="Every person, every profession, one digital identity. Find professionals near you across 55 industries, or get your own help card." path="/" jsonLd={[siteLd]} />
 
-      {/* Area, then search, pinned under the site header. */}
+      {/* Search, then the area centred under it, pinned under the site header. */}
       <section className="sticky top-16 z-30 border-b border-divider bg-white">
         <div className="container-page max-w-3xl pb-4 pt-4">
           <h1 className="sr-only">Find people near you and the work they do</h1>
-          <div className="mb-3 flex items-center gap-2">
+          <SmartSearch hero />
+          <div className="mt-3 flex items-center justify-center gap-2">
             <MapPin className="h-5 w-5 flex-none" style={{ color: '#17140F' }} aria-hidden />
             <LocationPicker className="w-64" />
           </div>
-          <SmartSearch hero />
         </div>
       </section>
 
@@ -132,6 +132,14 @@ export default function Landing() {
                     </li>
                   );
                 })}
+                <li>
+                  <Link to="/services" className="tile-press flex flex-col items-center gap-2 text-center" style={{ color: '#17140F' }}>
+                    <span className="flex aspect-[1.35] w-full items-center justify-center rounded-2xl border-[1.5px] border-dashed border-[#CFC8BC] bg-white">
+                      <LayoutGrid className="h-8 w-8" aria-hidden />
+                    </span>
+                    <span className="line-clamp-2 min-h-[2.5em] text-[13px] font-semibold leading-tight md:text-sm">More categories</span>
+                  </Link>
+                </li>
               </ul>
             )}
           </QueryBoundary>

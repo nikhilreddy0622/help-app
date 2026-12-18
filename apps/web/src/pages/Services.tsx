@@ -7,6 +7,7 @@ import { categoriesQuery } from '../lib/queries';
 import { Seo } from '../components/ui/Seo';
 import { QueryBoundary, SkeletonList } from '../components/ui/States';
 import { CategoryIcon } from '../components/provider/CategoryIcon';
+import { RequestSector } from '../components/provider/RequestSector';
 
 type Cat = { id: string; parentId: string | null };
 /** Catalogue order: the 20 main sectors first (PDF order), then the rest. */
@@ -51,6 +52,7 @@ export default function Services() {
             </>
           )}
         </QueryBoundary>
+        <div className="mt-10 max-w-md"><RequestSector /></div>
       </div>
     </div>
   );

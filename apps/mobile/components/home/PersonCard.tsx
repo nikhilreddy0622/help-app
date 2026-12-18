@@ -18,7 +18,7 @@ export function PersonCard({ p, width = 148, onPress }: { p: ProviderCard; width
       style={{ width, gap: 8 }}>
       <View style={{ width, height: Math.round(width * 1.12), borderRadius: 18, overflow: 'hidden', backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
         {p.avatarUrl ? <Image source={{ uri: p.avatarUrl }} style={{ width: '100%', height: '100%' }} /> : <UserRound size={44} color={colors.borderStrong} />}
-        {p.availableNow ? (
+        {false && p.availableNow ? (
           <View style={{ position: 'absolute', left: 8, top: 8, flexDirection: 'row', alignItems: 'center', gap: 5, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.94)' }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live }} />
             <T weight={600} style={{ fontSize: 11.5, lineHeight: 14 }}>Free now</T>
