@@ -5,7 +5,6 @@ import { useRouter } from 'expo-router';
 import { BellButton, TabHeader } from '@/components/Screen';
 import { ConversationList } from '@/components/ConversationList';
 import { Button, T } from '@/components/ui';
-import { NearbyPeople } from '@/components/NearbyPeople';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
 
@@ -24,7 +23,6 @@ export default function InboxTab() {
               <T color={colors.textSubtle}>Sign in to message anyone on help. Your number stays private until you choose to share it.</T>
               <Button title="Sign in" onPress={() => router.push('/auth/welcome')} />
             </View>
-            <NearbyPeople title="Start with someone near you" />
           </ScrollView>
         )}
     </SafeAreaView>

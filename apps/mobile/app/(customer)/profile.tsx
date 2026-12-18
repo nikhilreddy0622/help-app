@@ -7,7 +7,6 @@ import { Bell, Briefcase, BriefcaseBusiness, ChevronRight, FileText, Heart, Link
 import { Group, Row, TabHeader } from '@/components/Screen';
 import { FeelToggle } from '@/components/FeelToggle';
 import { Avatar, Button, Card, T } from '@/components/ui';
-import { NearbyPeople } from '@/components/NearbyPeople';
 import { useSession } from '@/lib/session';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { localPhone } from '@/lib/format';
@@ -48,7 +47,6 @@ export default function Profile() {
             <T color={colors.textSubtle}>Sign in to save people you trust, message them and leave reviews. If you do a kind of work yourself, you can show it here too.</T>
             <Button title="Sign in or create account" onPress={() => router.push('/auth/welcome')} />
           </View>
-          <NearbyPeople />
           <View style={{ paddingHorizontal: 20 }}><Group><Row icon={ic(LifeBuoy)} label="Help and safety" right={chev} onPress={() => router.push('/account/help')} /><Row icon={ic(FileText)} label="Legal" right={chev} onPress={() => router.push('/account/legal')} /></Group></View>
         </ScrollView>
       ) : (

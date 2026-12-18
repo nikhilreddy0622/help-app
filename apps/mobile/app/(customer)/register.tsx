@@ -5,7 +5,6 @@ import { useRouter } from 'expo-router';
 import { BadgeIndianRupee, MapPin, MessageCircle, UserRound } from 'lucide-react-native';
 import { Button, T } from '@/components/ui';
 import { IdCard } from '@/components/identity/IdCard';
-import { NearbyPeople } from '@/components/NearbyPeople';
 import { useLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
@@ -58,7 +57,6 @@ export default function Register() {
           ))}
         </View>
 
-        <NearbyPeople title="Already on help near you" />
       </ScrollView>
     </SafeAreaView>
   );

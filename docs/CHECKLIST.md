@@ -324,4 +324,5 @@ Done (typecheck clean for mobile, web and API; domain tests 29/29). The local DB
   - The bottom tab bar now shows on category and All categories pages.
   - Swiping sideways moves between Home, Discover, Messages and Profile.
   - The sign-in screen has a back button.
+- **People near you removed** (owner, same day) from Home, Messages, Profile, Get listed and the website home.
 - **Colour**: "Available" pills, status dots and ratings are ink instead of green.

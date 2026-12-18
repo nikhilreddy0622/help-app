@@ -67,7 +67,7 @@ function SampleCard() {
   );
 }
 
-/** Home: area and search on top, people near you, the 20 main categories, then the help card. */
+/** Home: area and search on top, the 20 main categories, then the help card. */
 export default function Landing() {
   const api = useApi();
   const cats = useQuery(categoriesQuery(api));
@@ -112,15 +112,6 @@ export default function Landing() {
       </section>
 
       <div className="container-page mt-8 max-w-5xl space-y-12 pb-16">
-        <section aria-label="People near you">
-          <SectionHead title="People near you" to="/search" action="See all" />
-          {feed.isPending ? (
-            <div className="flex gap-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="aspect-[4/5] w-[150px] rounded-2xl" />)}</div>
-          ) : people.length ? (
-            <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:gap-4">{people.map((p) => <li key={p.id}><PersonTile p={p} /></li>)}</ul>
-          ) : <p className="text-sm text-muted">No one listed here yet. Be the first.</p>}
-        </section>
-
         <section aria-label="Explore categories">
           <SectionHead title="Explore categories" to="/services" action="More categories" />
           <QueryBoundary query={cats}

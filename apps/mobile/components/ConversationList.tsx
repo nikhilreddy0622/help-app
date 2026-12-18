@@ -50,7 +50,7 @@ export function ConversationList({ role, emptyAction, onEmptyAction }: { role: '
           actionLabel={emptyAction} onAction={onEmptyAction}
           stepsTitle="Finding someone"
           steps={[
-            { icon: <Search size={18} color={colors.ink} />, title: 'Search by name, work or help ID', body: 'Or open "People near you" on Home.' },
+            { icon: <Search size={18} color={colors.ink} />, title: 'Search by name, work or help ID', body: 'Or open a category on Home.' },
             { icon: <MessageCircle size={18} color={colors.ink} />, title: 'Tap Chat on their page', body: 'Your number stays private.' },
           ]} />
       ) : (

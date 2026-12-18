@@ -105,20 +105,6 @@ export default function Home() {
         </View>
 
         <View style={{ gap: 32, paddingTop: 12 }}>
-          {/* People near you */}
-          <View style={{ gap: 14 }}>
-            <SectionHead title="People near you" action="See all" onPress={() => router.push('/explore')} />
-            {feedQ.isError ? <ErrorState what="people near you" error={feedQ.error} onRetry={() => feedQ.refetch()} /> : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={148 + GAP} contentContainerStyle={{ gap: GAP, paddingHorizontal: PAD }}>
-                {!feedQ.data
-                  ? Array.from({ length: 4 }, (_, i) => <View key={i} style={{ gap: 8 }}><Skeleton w={148} h={166} r={18} /><Skeleton w={110} h={14} /><Skeleton w={80} h={12} /></View>)
-                  : people.length
-                    ? people.map((p) => <PersonCard key={p.id} p={p} onPress={() => router.push(`/provider/${p.slug}`)} />)
-                    : <T color={colors.textMuted} style={{ paddingVertical: 20 }}>No one listed here yet. Be the first.</T>}
-              </ScrollView>
-            )}
-          </View>
-
           {/* Explore categories: the 20 main sectors; the rest live under More categories. */}
           <View style={{ gap: 14 }}>
             <SectionHead title="Explore categories" action="More categories" onPress={() => router.push('/services')} />
