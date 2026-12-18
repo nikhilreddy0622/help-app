@@ -1,5 +1,6 @@
 import { HelpIdHit, useOpenHelpId } from '@/components/HelpIdHit';
 import { parseHelpId } from '@help/domain';
+import { CustomerTabBar } from '@/components/CustomerTabBar';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -85,6 +86,7 @@ export default function CategoryScreen() {
           ))}
         </View>
       </ScrollView>
+      <CustomerTabBar />
     </View>
   );
 }

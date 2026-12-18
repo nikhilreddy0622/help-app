@@ -1,5 +1,6 @@
 import { HelpIdHit, useOpenHelpId } from '@/components/HelpIdHit';
 import { parseHelpId } from '@help/domain';
+import { CustomerTabBar } from '@/components/CustomerTabBar';
 import React, { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -35,7 +36,7 @@ export default function AllWork() {
   const openWork = (id: string, name: string) => router.push({ pathname: '/results', params: { categoryId: id, categoryName: name } });
 
   return (
-    <Screen title="All categories" contentStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 16 }} onRefresh={async () => { await q.refetch(); }}>
+    <Screen title="All categories" footer={<CustomerTabBar />} contentStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 16 }} onRefresh={async () => { await q.refetch(); }}>
       <View style={{ height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
         <Search size={18} color={colors.text} />
         <TextInput value={term} onChangeText={setTerm} placeholder="Search" placeholderTextColor={colors.textMuted} accessibilityLabel="Find a kind of work or a help ID" returnKeyType="search" onSubmitEditing={() => openHelpId(term)}
