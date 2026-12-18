@@ -56,6 +56,8 @@ export interface MyProvider {
   services: ServiceOffering[]; portfolio: PortfolioItem[]; credentials: CredentialDto[]; completeness: number; missingForPublish: string[];
   memberSince: string;
   helpId: string;
+  /** State code shown before the help ID ("AP"); null when the PIN is unknown. */
+  stateCode: string | null;
   voiceIntroUrl: string | null;
   /** Weekly hours: weekday 0 = Sunday, minutes from midnight. */
   workingRules: { weekday: number; startMinute: number; endMinute: number }[];

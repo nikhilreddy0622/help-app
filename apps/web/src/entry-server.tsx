@@ -87,7 +87,7 @@ const SSR_ROUTES: SsrRoute[] = [
 // Client-rendered areas answer 200 with an empty shell; anything else unknown is a real 404.
 /** Shown inside #root on client-rendered pages while the JS bundle downloads; React replaces it on first render. */
 const BOOT_LOADER = `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4F5F7;font-family:Inter,system-ui,sans-serif" aria-label="Loading"><img src="/favicon.svg" width="64" height="64" alt="" style="border-radius:16px;animation:hb 1.2s ease-in-out infinite"/><span style="color:#5E6C84;font-size:14px">Loading help…</span><style>@keyframes hb{50%{opacity:.45}}</style></div>`;
-const CLIENT_ONLY = /^\/(login|account|pro|notifications|support|compare|jobs)(\/|$)/;
+const CLIENT_ONLY = /^\/(login|account|pro|notifications|support|compare)(\/|$)/;
 
 const serialize = (v: unknown) => JSON.stringify(v).replace(/</g, '\u003c');
 const headString = (h: HelmetServerState) => [h.title, h.meta, h.link, h.script].map((x) => x.toString()).join('\n');

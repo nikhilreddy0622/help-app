@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { formatHelpId, newHelpId, parseHelpId, workSince } from './identity';
+import { formatHelpId, newHelpId, parseHelpId, stateCodeFromPin, workSince } from './identity';
 
 describe('help ID', () => {
   it('formats, parses and generates', () => {
-    expect(formatHelpId('81855133')).toBe('HLP 8185 5133');
-    expect(formatHelpId(null)).toBe('HLP •••• ••••');
+    expect(formatHelpId('81855133')).toBe('IN 8185 5133');
+    expect(formatHelpId('81855133', 'AP')).toBe('AP 8185 5133');
+    expect(formatHelpId(null, 'KA')).toBe('KA •••• ••••');
+    expect(parseHelpId('AP 8185 5133')).toBe('81855133');
+    expect(stateCodeFromPin('523001')).toBe('AP');
+    expect(stateCodeFromPin('560034')).toBe('KA');
+    expect(stateCodeFromPin('500081')).toBe('TG');
+    expect(stateCodeFromPin('110001')).toBe('DL');
+    expect(stateCodeFromPin('12')).toBeNull();
     expect(parseHelpId('HLP 8185 5133')).toBe('81855133');
     expect(parseHelpId('hlp-8185-5133')).toBe('81855133');
     expect(parseHelpId('8185 5133')).toBe('81855133');

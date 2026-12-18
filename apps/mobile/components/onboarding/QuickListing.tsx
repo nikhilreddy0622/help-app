@@ -3,10 +3,10 @@ import { ActivityIndicator, Dimensions, Platform, TextInput, View } from 'react-
 import { Alert } from '@/lib/alert';
 import { useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, ChevronDown, ImagePlus, Lock, MapPin, UserRound } from 'lucide-react-native';
+import { Camera, ChevronDown, ImagePlus, MapPin, UserRound } from 'lucide-react-native';
 import { Image } from 'expo-image';
-import { EXPERIENCE_BUCKETS, SERVICE_DELIVERY, formatHelpId, shortWork, isRegulated, workSince, type ServiceDeliveryKey } from '@help/domain';
-import { QuickListingSchema, isValidAadhaar } from '@help/validation';
+import { EXPERIENCE_BUCKETS, formatHelpId, shortWork, workSince } from '@help/domain';
+import { QuickListingSchema } from '@help/validation';
 import MapView from '@/components/Map';
 import { Screen } from '@/components/Screen';
 import { Button, Chip, Input, Press, Sheet, T } from '@/components/ui';
@@ -19,6 +19,7 @@ import { useCategories } from '@/lib/hooks';
 import { useLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
+import { localPhone } from '@/lib/format';
 import { pickImage, takePhoto, uploadImage } from '@/lib/upload';
 import { ServicePicker } from './setup';
 
@@ -44,7 +45,7 @@ function Label({ n, title, hint }: { n: number; title: string; hint?: string }) 
 const Err = ({ m }: { m?: string }) => (m ? <T v="caption" color={colors.danger} style={{ marginLeft: 38 }}>{m}</T> : null);
 
 /**
- * One page to get a work card (owner 2026-12-17): photo, name, work, years, where and how, Aadhaar. Then pay ₹9 and go live.
+ * One page to get a help card (owner sample, 2026-12-18): photo, name, contact, profession, experience, skills, about, location. No verification steps. Then pay ₹9 and go live.
  * Everything else (prices, hours, about, work photos) is optional and lives on "My page" afterwards.
  */
 export function QuickListing() {
@@ -62,11 +63,11 @@ export function QuickListing() {
   const [workTitle, setWorkTitle] = useState('');
   const [other, setOther] = useState(false);
   const [years, setYears] = useState<number | undefined>();
-  const [delivery, setDelivery] = useState<ServiceDeliveryKey | undefined>();
+  const [skills, setSkills] = useState<string[]>([]);
+  const [skill, setSkill] = useState('');
+  const [bio, setBio] = useState('');
+  const addSkill = () => { const k = skill.trim(); if (k && !skills.includes(k) && skills.length < 10) setSkills([...skills, k]); setSkill(''); };
   const [place, setPlace] = useState<{ lat: number; lng: number; city: string; pin: string; locality: string } | null>(null);
-  const [aadhaar, setAadhaar] = useState('');
-  const [aadhaarOnFile, setAadhaarOnFile] = useState<string | null>(null);
-  const [licence, setLicence] = useState('');
   const [errs, setErrs] = useState<Errs>({});
   const [busy, setBusy] = useState<'photo' | 'save' | 'place' | null>(null);
   const [photoSheet, setPhotoSheet] = useState(false);
@@ -81,8 +82,7 @@ export function QuickListing() {
     const p = mine.data;
     if (p) {
       setPhoto(p.avatarUrl ?? undefined); setName(p.displayName); setCatId(p.primaryCategoryId ?? undefined);
-      setYears(p.experienceYears); setDelivery((p.details.serviceDelivery as ServiceDeliveryKey | null) ?? undefined);
-      setLicence(p.details.licenceNumber ?? ''); setAadhaarOnFile(p.details.aadhaarLast4);
+      setYears(p.experienceYears); setSkills(p.skills.slice(0, 10)); setBio((p.bio ?? '').slice(0, 200));
       if (p.lat != null && p.lng != null) setPlace({ lat: p.lat, lng: p.lng, city: p.city ?? '', pin: p.pinCode ?? '', locality: p.locality ?? '' });
     }
     setHydrated(true);
@@ -116,14 +116,13 @@ export function QuickListing() {
   const cat = cats.data?.find((c) => c.id === catId);
   const group = cat?.parentId ? cats.data?.find((c) => c.id === cat.parentId) : null;
   const workName = other ? workTitle.trim() : cat?.name ?? '';
-  const regulated = isRegulated(workName || cat?.name, cat?.keywords ?? []);
   const areaLine = place ? [place.locality, place.city].filter(Boolean).join(', ') : null;
   const card = useMemo(() => ({
     name: name.trim() || 'Your name',
     work: workName ? workSince(shortWork(workName), years) : 'Your work',
     area: areaLine,
     photo,
-    idNumber: formatHelpId(mine.data?.helpId),
+    idNumber: formatHelpId(mine.data?.helpId, mine.data?.stateCode),
     since: new Date(mine.data?.memberSince ?? Date.now()).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }),
     live: !!mine.data?.isDiscoverable,
   }), [name, workName, years, areaLine, photo, mine.data]);
@@ -146,19 +145,14 @@ export function QuickListing() {
     if (name.trim().length < 2) e.name = 'Enter your full name';
     if (!catId) e.work = 'Choose your work';
     if (other && workTitle.trim().length < 2) e.workTitle = 'Write what work you do';
-    if (!delivery) e.delivery = 'Choose how you work';
     if (!place) e.place = 'Set where you work';
     else if (!/^[1-9]\d{5}$/.test(place.pin)) e.pin = 'Enter your 6-digit PIN code';
-    const aRaw = aadhaar.replace(/\s/g, '');
-    if (!aadhaarOnFile || aRaw) { if (!isValidAadhaar(aRaw)) e.aadhaar = aRaw.length === 12 ? 'This Aadhaar number is not valid. Check the digits.' : 'Enter your 12-digit Aadhaar number'; }
-    if (regulated && licence.trim().length < 3) e.licence = 'This work needs your licence or registration number';
     setErrs(e);
     if (Object.keys(e).length) { feel.warn(); return; }
-    if (!aRaw && aadhaarOnFile) { e.aadhaar = 'Enter your Aadhaar number again to save changes'; setErrs(e); feel.warn(); return; }
     const body = {
       displayName: name.trim(), avatarUrl: photo!, primaryCategoryId: catId!, workTitle: other ? workTitle.trim() : undefined,
-      experienceYears: years ?? 0, serviceDelivery: delivery!, city: place!.city || 'Unknown', pinCode: place!.pin, locality: place!.locality || undefined,
-      lat: place!.lat, lng: place!.lng, aadhaar: aRaw, licenceNumber: regulated ? licence.trim() : undefined, languages: [],
+      experienceYears: years ?? 0, city: place!.city || 'Unknown', pinCode: place!.pin, locality: place!.locality || undefined,
+      lat: place!.lat, lng: place!.lng, languages: [], skills, bio: bio.trim() || undefined,
     };
     const parsed = QuickListingSchema.safeParse(body);
     if (!parsed.success) { Alert.alert('Check your details', parsed.error.issues[0]?.message ?? 'Something is missing'); return; }
@@ -168,9 +162,7 @@ export function QuickListing() {
       await setKv('help.onboardDraft', null);
       await qc.invalidateQueries();
       await refreshMe();
-      const fresh = await mine.refetch();
-      setAadhaar('');
-      setAadhaarOnFile(fresh.data?.details.aadhaarLast4 ?? null);
+      await mine.refetch();
       if (subQ.data?.entitled) { setStage('done'); return; }
       feel.success();
       setStage('pay');
@@ -215,9 +207,19 @@ export function QuickListing() {
         </View>
       </View>
 
-      {/* 3. Work */}
+      {/* 3. Contact (from the account; changed in Account settings) */}
       <View style={{ gap: 12 }}>
-        <Label n={3} title="Your work" hint="Farming, plumbing, teaching, tailoring… anything" />
+        <Label n={3} title="Contact" hint="Never shown publicly" />
+        <View style={{ marginLeft: 38, gap: 12 }}>
+          <Input label="Email address" value={me?.email ?? ''} editable={false} placeholder="No email added" />
+          {!me?.email ? <Button kind="secondary" size="sm" title="Add email" onPress={() => router.push('/account/linked')} style={{ alignSelf: 'flex-start' }} /> : null}
+          <Input label="Phone number" prefix="+91" value={me?.phone ? localPhone(me.phone) : ''} editable={false} placeholder="No phone added" />
+        </View>
+      </View>
+
+      {/* 4. Work */}
+      <View style={{ gap: 12 }}>
+        <Label n={4} title="Profession" hint="Farming, plumbing, teaching, tailoring… anything" />
         <View style={{ marginLeft: 38, gap: 10 }}>
           <Press onPress={() => setPicker(true)} feedback="tap" accessibilityRole="button" accessibilityLabel={cat ? `Work: ${other ? workTitle || group?.name : cat.name}. Change` : 'Choose your work'}
             style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: errs.work ? colors.danger : colors.border, backgroundColor: colors.white, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -232,17 +234,44 @@ export function QuickListing() {
         </View>
       </View>
 
-      {/* 4. Years */}
+      {/* 5. Experience */}
       <View style={{ gap: 12 }}>
-        <Label n={4} title="How long have you done this work?" />
+        <Label n={5} title="Experience" />
         <View style={{ marginLeft: 38, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {EXPERIENCE_BUCKETS.map((b) => <Chip key={b.label} label={b.label} selected={years != null && (years === b.years || (b.years === 0 ? years <= 1 : b.years === 3 ? years >= 2 && years < 5 : b.years === 7 ? years >= 5 && years < 10 : years >= 10))} onPress={() => setYears(b.years)} />)}
         </View>
       </View>
 
-      {/* 5. Where and how */}
+      {/* 6. Skills */}
       <View style={{ gap: 12 }}>
-        <Label n={5} title="Where you work" hint="Only your area is shown, never your address" />
+        <Label n={6} title="Skills" hint="Add up to 10" />
+        <View style={{ marginLeft: 38, gap: 10 }}>
+          {skills.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {skills.map((k) => <Chip key={k} label={`${k}  ✕`} selected onPress={() => setSkills((x) => x.filter((y) => y !== k))} />)}
+            </View>
+          ) : null}
+          {skills.length < 10 ? (
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+              <View style={{ flex: 1 }}><Input value={skill} onChangeText={setSkill} placeholder="Type a skill" maxLength={40} returnKeyType="done" onSubmitEditing={addSkill} /></View>
+              <Button kind="secondary" title="Add" onPress={addSkill} disabled={!skill.trim()} />
+            </View>
+          ) : null}
+        </View>
+      </View>
+
+      {/* 7. About */}
+      <View style={{ gap: 12 }}>
+        <Label n={7} title="About yourself" hint="Optional" />
+        <View style={{ marginLeft: 38, gap: 4 }}>
+          <Input value={bio} onChangeText={(t) => setBio(t.slice(0, 200))} placeholder="A line about you and your work" multiline maxLength={200} style={{ minHeight: 80, textAlignVertical: 'top' }} />
+          <T v="caption" align="right">{bio.length}/200</T>
+        </View>
+      </View>
+
+      {/* 8. Location */}
+      <View style={{ gap: 12 }}>
+        <Label n={8} title="Location" hint="Only your area is shown, never your address" />
         <View style={{ marginLeft: 38, gap: 12 }}>
           <View style={{ borderRadius: 16, borderWidth: 1.5, borderColor: errs.place ? colors.danger : colors.border, backgroundColor: colors.white, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}><MapPin size={18} color={colors.brand} /></View>
@@ -259,36 +288,9 @@ export function QuickListing() {
           {place && !/^[1-9]\d{5}$/.test(place.pin) ? (
             <Input label="PIN code" value={place.pin} onChangeText={(t) => setPlace({ ...place, pin: t.replace(/\D/g, '').slice(0, 6) })} keyboardType="number-pad" maxLength={6} placeholder="6-digit PIN" error={errs.pin} />
           ) : null}
-          <T weight={600} color={colors.textSubtle} style={{ marginTop: 4 }}>How do you work?</T>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {SERVICE_DELIVERY.map((d) => <Chip key={d.key} label={d.label} selected={delivery === d.key} onPress={() => { setDelivery(d.key); setErrs((e) => ({ ...e, delivery: undefined })); }} />)}
-          </View>
-          {errs.delivery ? <T v="caption" color={colors.danger}>{errs.delivery}</T> : null}
         </View>
       </View>
 
-      {/* 6. Aadhaar */}
-      <View style={{ gap: 12 }}>
-        <Label n={6} title="Aadhaar number" hint="Required for every work card" />
-        <View style={{ marginLeft: 38, gap: 8 }}>
-          <Input value={aadhaar} onChangeText={(t) => { setAadhaar(groupAadhaar(t)); if (errs.aadhaar) setErrs((e) => ({ ...e, aadhaar: undefined })); }}
-            placeholder={aadhaarOnFile ? `On file: XXXX XXXX ${aadhaarOnFile}` : '1234 5678 9012'} keyboardType="number-pad" maxLength={14}
-            secureTextEntry={Platform.OS !== 'web' && aadhaar.length === 14} error={errs.aadhaar} accessibilityLabel="Aadhaar number" />
-          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-            <Lock size={14} color={colors.textMuted} style={{ marginTop: 2 }} />
-            <T v="caption" style={{ flex: 1 }}>We keep only the last 4 digits. Your Aadhaar is never shown to anyone.</T>
-          </View>
-        </View>
-      </View>
-
-      {regulated ? (
-        <View style={{ gap: 12 }}>
-          <Label n={7} title="Licence or registration number" hint="Needed for medical, legal and similar work" />
-          <View style={{ marginLeft: 38 }}>
-            <Input value={licence} onChangeText={setLicence} placeholder="e.g. TSMC/12345" autoCapitalize="characters" error={errs.licence} maxLength={60} />
-          </View>
-        </View>
-      ) : null}
 
       <T v="caption" align="center">Prices, hours, photos of your work and more can be added later from My page.</T>
 

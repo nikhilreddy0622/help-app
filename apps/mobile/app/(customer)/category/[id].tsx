@@ -17,7 +17,6 @@ function ServiceRow({ s, onPress, last, ink }: { s: Category; onPress: () => voi
       style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, backgroundColor: pressed ? colors.surfaceMuted : colors.white, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider })}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ink, opacity: 0.6 }} />
       <T style={{ flex: 1 }} weight={600} color={colors.text}>{s.name}</T>
-      {s.providerCount ? <View style={{ paddingHorizontal: 8, height: 22, borderRadius: 11, backgroundColor: colors.successBg, justifyContent: 'center' }}><T v="micro" color={colors.successFg}>{s.providerCount} near you</T></View> : null}
       <ChevronRight size={18} color={colors.textMuted} />
     </Press>
   );
@@ -58,7 +57,6 @@ export default function CategoryScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingTop: 10 }}>
             <View style={{ flex: 1, gap: 4 }}>
               <T v="display" style={{ fontSize: 26, lineHeight: 31 }}>{group?.name ?? 'Services'}</T>
-              <T weight={600} color={tone.fg}>{all.length} {all.length === 1 ? 'kind of work' : 'kinds of work'}{group?.providerCount ? ` · ${group.providerCount} ${group.providerCount === 1 ? 'person' : 'people'} near you` : ''}</T>
             </View>
             <View style={{ width: 76, height: 76, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center' }}>
               <CatIcon name={group?.icon} size={38} color={tone.fg} />
@@ -67,7 +65,7 @@ export default function CategoryScreen() {
           {all.length > 8 ? (
             <View style={[{ marginHorizontal: 16, marginTop: 18, height: 48, borderRadius: 14, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }, shadowSm]}>
               <Search size={19} color={tone.fg} strokeWidth={2.5} />
-              <TextInput value={term} onChangeText={setTerm} placeholder={`Search in ${group?.name ?? 'this category'}`} placeholderTextColor={colors.textMuted} accessibilityLabel="Search services or a help ID" returnKeyType="search" onSubmitEditing={() => openHelpId(term)}
+              <TextInput value={term} onChangeText={setTerm} placeholder="Search" placeholderTextColor={colors.textMuted} accessibilityLabel="Search services or a help ID" returnKeyType="search" onSubmitEditing={() => openHelpId(term)}
                 style={{ flex: 1, height: 48, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }} />
             </View>
           ) : null}

@@ -1,3 +1,4 @@
+import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { Tabs, Redirect } from 'expo-router';
@@ -68,13 +69,30 @@ function Bar({ state, emitter, navigateToTab, tabs }: BarProps & { tabs: TabDef[
   );
 }
 
+/** A quick sideways flick moves to the next or previous tab, like turning a page. Vertical scrolling is untouched. */
+function SwipeTabs({ order, current, go, children }: { order: string[]; current: string; go: (name: string) => void; children: React.ReactNode }) {
+  const i = order.indexOf(current);
+  const move = (d: number) => { const n = order[i + d]; if (i >= 0 && n) { feel.nav(); go(n); } };
+  const gesture = Gesture.Exclusive(
+    Gesture.Fling().direction(Directions.LEFT).runOnJS(true).onEnd(() => move(1)),
+    Gesture.Fling().direction(Directions.RIGHT).runOnJS(true).onEnd(() => move(-1)),
+  );
+  if (i < 0) return <>{children}</>;
+  return <GestureDetector gesture={gesture}><View style={{ flex: 1 }} collapsable={false}>{children}</View></GestureDetector>;
+}
+
 /** Shared tab navigator. Redirects when the saved mode does not match the tab group.
  *  `hidden` lists routes that live in the group but should NOT show as tabs (reachable by navigation only). */
 export function ModeTabs({ mode, tabs, redirect, hidden = [] }: { mode: Mode; tabs: TabDef[]; redirect: string; hidden?: string[] }) {
   const { mode: current } = useSession();
   if (current !== mode) return <Redirect href={redirect as never} />;
+  // Swipe left/right between the main tabs (the raised "Get listed" button is skipped).
+  const order = tabs.filter((t) => !t.raised).map((t) => t.name);
   return (
-    <Tabs backBehavior="initialRoute" tabBar={(p) => <Bar {...p} tabs={tabs} />} screenOptions={{ headerShown: false, animation: 'fade' }}>
+    <Tabs backBehavior="history" tabBar={(p) => <Bar {...p} tabs={tabs} />} screenOptions={{ headerShown: false, animation: 'fade' }}
+      screenLayout={({ children, route, navigation }) => (
+        <SwipeTabs order={order} current={route.name} go={(name) => navigation.navigate(name as never)}>{children}</SwipeTabs>
+      )}>
       {tabs.map((t) => <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />)}
       {hidden.map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)}
     </Tabs>

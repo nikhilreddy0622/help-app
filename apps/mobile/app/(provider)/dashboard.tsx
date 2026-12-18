@@ -191,10 +191,10 @@ export default function Dashboard() {
   const link = p ? `${WEB_BASE}/professionals/${p.slug}` : '';
   const card: IdCardData | null = p ? {
     name: p.displayName, work: workSince(work, p.experienceYears), area: [p.locality, p.city].filter(Boolean).join(', ') || null, photo: p.avatarUrl,
-    idNumber: formatHelpId(p.helpId), since: new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }), link, recommends: p.recommendCount, live: p.isDiscoverable, hasVoice: !!p.voiceIntroUrl, presence: q.data?.presence.status ?? null,
+    idNumber: formatHelpId(p.helpId, p.stateCode), since: new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }), link, recommends: p.recommendCount, live: p.isDiscoverable, hasVoice: !!p.voiceIntroUrl, presence: q.data?.presence.status ?? null,
   } : null;
   const back: CardBackData | null = p ? {
-    idNumber: formatHelpId(p.helpId), services: p.services.map((s) => ({ title: s.title, price: priceLabel(s.pricePaise, s.priceUnit) })),
+    idNumber: formatHelpId(p.helpId, p.stateCode), services: p.services.map((s) => ({ title: s.title, price: priceLabel(s.pricePaise, s.priceUnit) })),
     hours: hoursSummary(p.workingRules), languages: p.languages, recommends: p.recommendCount,
   } : null;
   const header = <TabHeader title="Home" subtitle={me?.name ? `Namaste, ${me.name.split(' ')[0]}` : undefined} right={<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><ModeSwitch /><BellButton /></View>} />;
@@ -243,13 +243,6 @@ export default function Dashboard() {
                 <Button title="Finish now" onPress={() => router.push('/onboarding')} style={{ alignSelf: 'flex-start' }} />
               </Card>
             ) : p ? <Stronger p={p} /> : null}
-            <Card onPress={() => router.push('/my-jobs')} accessibilityLabel="Manage your job postings">
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}><Briefcase size={19} color={colors.brand} /></View>
-                <View style={{ flex: 1 }}><T v="heading">Need a helper?</T><T v="caption">Post a job for people nearby</T></View>
-                <ChevronRight size={20} color={colors.textMuted} />
-              </View>
-            </Card>
           </>
         )}
       </QueryBoundary>

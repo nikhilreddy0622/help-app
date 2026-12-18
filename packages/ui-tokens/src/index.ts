@@ -25,7 +25,7 @@ export const colors = {
   accent: '#EDE6DB',
   accentSoft: '#F4EFE7',
   accentInk: '#3D3326',
-  rating: '#1E8E4E',
+  rating: '#17140F',
   // Surfaces: warm chalk screen, white paper cards, hairline borders.
   bg: '#F7F4EF',
   card: '#FFFFFF',
@@ -40,7 +40,7 @@ export const colors = {
   success: '#1E8E4E',
   successBg: '#E3F5EA',
   successFg: '#16673A',
-  live: '#22A55A',
+  live: '#17140F', // owner 2026-12-18: status marks in ink, not green
   warning: '#C97A06',
   warningBg: '#FFF2D9',
   warningFg: '#7F4A00',
@@ -90,7 +90,7 @@ export const touchTarget = 44;
 
 /** Provider presence → pill colours (dot + text). Labels come from the API (statusLabel). */
 export const presenceStyle: Record<'AVAILABLE' | 'BUSY' | 'AWAY' | 'PAUSED', { bg: string; fg: string; dot: string; name: string }> = {
-  AVAILABLE: { bg: colors.successBg, fg: colors.successFg, dot: colors.live, name: 'Available' },
+  AVAILABLE: { bg: colors.surfaceMuted, fg: colors.ink, dot: colors.ink, name: 'Available' },
   BUSY: { bg: colors.warningBg, fg: colors.warningFg, dot: colors.warning, name: 'Busy' },
   AWAY: { bg: colors.surfaceMuted, fg: colors.textSubtle, dot: colors.textMuted, name: 'Away' },
   PAUSED: { bg: colors.surfaceMuted, fg: colors.textSubtle, dot: colors.borderStrong, name: 'Hidden from customers' },

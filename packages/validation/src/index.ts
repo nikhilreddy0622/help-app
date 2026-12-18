@@ -129,13 +129,17 @@ export const QuickListingSchema = z.object({
   /** What they typed when their work wasn't in the list ("Others"). */
   workTitle: z.string().trim().min(2).max(100).optional(),
   experienceYears: z.number().int().min(0).max(70),
-  serviceDelivery: ServiceDelivery,
+  /** Owner 2026-12-18: registration is the simple sample form; how they work is set later on My page. */
+  serviceDelivery: ServiceDelivery.default('BOTH'),
   city: z.string().trim().min(2).max(80),
   pinCode,
   locality: z.string().trim().max(120).optional(),
   lat,
   lng,
-  aadhaar: aadhaarNumber,
+  /** Optional (owner 2026-12-18: no verification steps at sign-up). */
+  aadhaar: aadhaarNumber.optional(),
+  skills: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+  bio: z.string().trim().max(200).optional(),
   licenceNumber: z.string().trim().min(3).max(60).optional(),
   languages: z.array(z.string().min(2).max(20)).max(10).default([]),
 });

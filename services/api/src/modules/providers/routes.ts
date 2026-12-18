@@ -10,7 +10,7 @@ import { AppError, ah, conflict, created, forbidden, notFound, ok, page, parse }
 import { optionalUser, requireUser } from '../../middleware/auth';
 import { refreshDiscoverability } from './entitlement';
 import { recordView, reviewDto, serviceDto } from './cards';
-import { CREDENTIAL_LIMIT, isRegulated, parseHelpId, shortWork } from '@help/domain';
+import { CREDENTIAL_LIMIT, parseHelpId, shortWork } from '@help/domain';
 import { createHmac } from 'node:crypto';
 import {
   assertCategory, confirmStatus, credentialDto, contactSettings, dashboard, insights, setStatus, setVisibility, ensureSlug, myProviderDto, publicProfile, publishProvider, recompute, requireOwnProvider, unpublishProvider, upsertSkills,
@@ -66,12 +66,12 @@ me.post('/quick', ah(async (req, res) => {
   const b = parse(QuickListingSchema, req.body);
   await assertCategory(b.primaryCategoryId);
   const cat = await prisma.category.findUniqueOrThrow({ where: { id: b.primaryCategoryId }, select: { name: true, keywords: true } });
-  if (isRegulated(cat.name, [...cat.keywords, b.workTitle ?? '']) && !b.licenceNumber) {
-    throw new AppError(422, 'LICENCE_REQUIRED', 'This work needs your licence or registration number');
+  // Aadhaar is optional now; when given, only the last 4 digits and a keyed hash are kept.
+  const aadhaarHash = b.aadhaar ? createHmac('sha256', env.JWT_REFRESH_SECRET).update(`aadhaar:${b.aadhaar}`).digest('hex') : undefined;
+  if (aadhaarHash) {
+    const owner = await prisma.providerProfile.findFirst({ where: { aadhaarHash }, select: { userId: true } });
+    if (owner && owner.userId !== req.user!.id) throw conflict('This Aadhaar number is already used by another profile', 'AADHAAR_TAKEN');
   }
-  const aadhaarHash = createHmac('sha256', env.JWT_REFRESH_SECRET).update(`aadhaar:${b.aadhaar}`).digest('hex');
-  const owner = await prisma.providerProfile.findFirst({ where: { aadhaarHash }, select: { userId: true } });
-  if (owner && owner.userId !== req.user!.id) throw conflict('This Aadhaar number is already used by another profile', 'AADHAAR_TAKEN');
   const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.id }, select: { phoneVerified: true } });
   const years = b.experienceYears;
   const work = b.workTitle ?? shortWork(cat.name);
@@ -80,7 +80,9 @@ me.post('/quick', ah(async (req, res) => {
     headline: `${work}${years ? ` · ${years >= 10 ? '10+' : years} yrs` : ''}`.slice(0, 100),
     serviceDelivery: b.serviceDelivery, serviceMode: b.serviceDelivery === 'ONLINE' ? ('REMOTE' as const) : ('ONSITE' as const),
     city: b.city, pinCode: b.pinCode, locality: b.locality, lat: b.lat, lng: b.lng,
-    aadhaarLast4: b.aadhaar.slice(-4), aadhaarHash, licenceNumber: b.licenceNumber, licenceStatus: b.licenceNumber ? 'YES' : undefined,
+    ...(b.aadhaar ? { aadhaarLast4: b.aadhaar.slice(-4), aadhaarHash } : {}),
+    ...(b.licenceNumber ? { licenceNumber: b.licenceNumber, licenceStatus: 'YES' as const } : {}),
+    ...(b.bio != null ? { bio: b.bio } : {}),
     ...(b.languages.length ? { languages: b.languages } : {}),
   };
   const existing = await prisma.providerProfile.findFirst({ where: { userId: req.user!.id, deletedAt: null }, select: { id: true } });
@@ -88,7 +90,8 @@ me.post('/quick', ah(async (req, res) => {
     ? await prisma.providerProfile.update({ where: { id: existing.id }, data })
     : await prisma.providerProfile.create({ data: { ...data, userId: req.user!.id, slug: `p-${Math.random().toString(36).slice(2, 10)}`, mobileVerified: user.phoneVerified } });
   await prisma.user.update({ where: { id: req.user!.id }, data: { avatarUrl: b.avatarUrl } });
-  if (b.workTitle) await upsertSkills(p.id, [b.workTitle.slice(0, 40)]);
+  const skills = [...new Set([...(b.workTitle ? [b.workTitle.slice(0, 40)] : []), ...b.skills])];
+  if (skills.length) await upsertSkills(p.id, skills);
   if (!(await prisma.availabilityRule.count({ where: { providerId: p.id } }))) {
     await prisma.availabilityRule.createMany({ data: [1, 2, 3, 4, 5, 6].map((weekday) => ({ providerId: p.id, weekday, startMinute: 540, endMinute: 1140 })) });
   }
@@ -291,7 +294,7 @@ providersRouter.use('/me', me);
 /** Find a listed professional by help ID ("HLP 8185 5133", "81855133"). Returns only the public page slug. */
 providersRouter.get('/id/:helpId', ah(async (req, res) => {
   const id = parseHelpId(String(req.params.helpId));
-  if (!id) throw new AppError(422, 'BAD_HELP_ID', 'That is not a help ID. It looks like HLP 1234 5678.');
+  if (!id) throw new AppError(422, 'BAD_HELP_ID', 'That is not a help ID. It looks like AP 1234 5678.');
   const p = await prisma.providerProfile.findFirst({ where: { helpId: id, isDiscoverable: true, deletedAt: null }, select: { slug: true } });
   if (!p) throw notFound('help ID');
   ok(res, { slug: p.slug });

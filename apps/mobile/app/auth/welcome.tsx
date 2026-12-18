@@ -1,10 +1,10 @@
 import React, { useCallback, useState } from 'react';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { Dimensions, Platform, ScrollView, View } from 'react-native';
+import { Dimensions, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Alert } from '@/lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Mail, Phone } from 'lucide-react-native';
+import { ArrowLeft, Mail, Phone } from 'lucide-react-native';
 import { Logo } from '@/components/Logo';
 import { IdCard } from '@/components/identity/IdCard';
 import { Button, T } from '@/components/ui';
@@ -34,9 +34,15 @@ export default function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.ink }}>
       <SafeAreaView edges={['top']} style={{ paddingHorizontal: 24, paddingTop: 16, gap: 22 }}>
-        <Logo size={32} light />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+            <ArrowLeft size={22} color="#fff" />
+          </Pressable>
+          <Logo size={32} light />
+        </View>
         <View style={{ alignItems: 'center', paddingVertical: 4 }}>
-          <IdCard sample width={Math.min(Dimensions.get('window').width - 48, 340)} data={{ name: 'Lakshmi Devi', work: 'Tailor since 2009', area: 'Your neighbourhood', idNumber: 'HLP 2026 0001', since: 'Dec 2026', live: true }} />
+          <IdCard sample width={Math.min(Dimensions.get('window').width - 48, 340)} data={{ name: 'Lakshmi Devi', work: 'Tailor since 2009', area: 'Your neighbourhood', idNumber: 'AP 2026 0001', since: 'Dec 2026', live: true }} />
         </View>
         <View style={{ gap: 8, paddingBottom: 24 }}>
           <T v="display" color="#fff" style={{ fontSize: 30, lineHeight: 36 }}>Every kind of work, right around you</T>

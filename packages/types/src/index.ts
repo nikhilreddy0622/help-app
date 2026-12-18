@@ -102,6 +102,8 @@ export interface ReviewDto {
 export interface ProviderPublicProfile extends ProviderCard {
   /** Public help ID digits ("81855133"); show with formatHelpId. */
   helpId: string;
+  /** State code shown before the help ID ("AP"); null when the PIN is unknown. */
+  stateCode: string | null;
   voiceIntroUrl: string | null;
   recommendCount: number;
   recommendedByMe: boolean;

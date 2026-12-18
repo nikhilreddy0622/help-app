@@ -34,7 +34,7 @@ export default function Register() {
         </View>
 
         <View style={{ alignItems: 'center' }}>
-          <IdCard sample width={w} data={{ name: me?.name?.trim() || 'Your name', work: 'Your work since 2015', area: loc.label.split(',')[0], idNumber: 'HLP 0000 0000', since: 'today' }} />
+          <IdCard sample width={w} data={{ name: me?.name?.trim() || 'Your name', work: 'Your work since 2015', area: loc.label.split(',')[0], idNumber: 'IN 0000 0000', since: 'today' }} />
         </View>
 
         <View style={{ paddingHorizontal: 20, gap: 10 }}>

@@ -308,3 +308,20 @@ Done (typecheck clean; API 46/46; checked in preview):
 Needs the next app build: the new icons and splash.
 
 - **Verification research**: `docs/VERIFICATION_PLAN.md`, a proposal for a trust ladder with a progress tracker, DigiLocker ID checks, admin work review and an optional background check. Waiting for owner approval; nothing built yet.
+
+## 2026-12-18: business review round (notes and sample registration)
+Done (typecheck clean for mobile, web and API; domain tests 29/29). The local DB (Docker) would not start, so **API tests were not run this round**.
+- **Home (app and website)**: location on top with Search right under it; People near you; "Explore categories" with the 20 main sectors in fixed PDF order (Health first, the same in every region); "More categories" opens the full list; the help card at the bottom with View / Get my help card.
+- **More categories**: industries 21–55 from the two new documents (512 professions) were added to `sectors.json`, and a migration (`20261218090000_more_categories`) adds them.
+- **No counts** on category tiles, lists or category pages. Search boxes say only "Search".
+- **Jobs removed** from the app (screens, Home card, Discover chip, Profile and dashboard links) and the website (routes, menu, footer). The API endpoints stay for now, unused.
+- **Registration**: the simple sample form, with photo, name, email and phone (from the account), profession, experience, skills, about (200), and location.
+  - No Aadhaar, licence or "how do you work".
+  - The server accepts this (`aadhaar` optional, `skills`, `bio`).
+  - The website's sign-up drops the services, hours, portfolio and verification steps.
+- **help card**: redrawn to the sketch. Photo on the left; name, work and area on the right; help ID with state code ("AP 8182 2176", from the PIN) bottom-left; "help Bharat" bottom-right. Search still accepts "HLP …" and plain digits.
+- **Navigation**:
+  - The bottom tab bar now shows on category and All categories pages.
+  - Swiping sideways moves between Home, Discover, Messages and Profile.
+  - The sign-in screen has a back button.
+- **Colour**: "Available" pills, status dots and ratings are ink instead of green.

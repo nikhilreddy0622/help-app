@@ -16,6 +16,7 @@ export default {
         canvas: colors.bg,
         card: colors.card,
         ink: colors.text,
+        marigold: colors.marigold,
         muted: colors.textMuted,
         subtle: colors.textSubtle,
         line: { DEFAULT: colors.border, strong: colors.borderStrong },

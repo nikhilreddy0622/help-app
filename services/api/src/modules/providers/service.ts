@@ -1,4 +1,4 @@
-import { missingForPublish, profileCompleteness, slugify, sortCredentials, type CompletenessInput, newHelpId } from '@help/domain';
+import { missingForPublish, profileCompleteness, slugify, sortCredentials, type CompletenessInput, newHelpId, stateCodeFromPin } from '@help/domain';
 import type { ContactSettings, CredentialDto, PortfolioItem, ProviderDashboard, ProviderInsights, ProviderPublicProfile } from '@help/types';
 import type { SetStatusInput } from '@help/validation';
 import type { MyProvider } from '@help/api-client';
@@ -154,6 +154,7 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
     missingForPublish: missing,
     memberSince: p.createdAt.toISOString(),
     helpId: p.helpId ?? (await ensureHelpId(p.id)),
+    stateCode: stateCodeFromPin(p.pinCode),
     voiceIntroUrl: p.voiceIntroUrl,
     workingRules: p.availability,
     recommendCount: await prisma.recommendation.count({ where: { providerId: p.id } }),
@@ -202,6 +203,7 @@ export async function publicProfile(where: Prisma.ProviderProfileWhereInput, opt
     responseMinutes: p.responseMinutes,
     recentReviews: p.reviews.map(reviewDto),
     helpId,
+    stateCode: stateCodeFromPin(p.pinCode),
     voiceIntroUrl: p.voiceIntroUrl,
     recommendCount: p._count.recommendations,
     recommendedByMe,

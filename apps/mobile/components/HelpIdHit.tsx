@@ -38,13 +38,13 @@ export function HelpIdHit({ text, how = 'push', style }: { text: string; how?: '
   const id = parseHelpId(text);
   if (!id) return null;
   return (
-    <Pressable onPress={() => open(text, how)} accessibilityRole="button" accessibilityLabel={`Open help ID ${formatHelpId(id)}`}
+    <Pressable onPress={() => open(text, how)} accessibilityRole="button" accessibilityLabel={`Open help ID ${id.slice(0, 4)} ${id.slice(4)}`}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, paddingRight: 16, borderRadius: 18, backgroundColor: pressed ? colors.surfaceMuted : colors.white, borderWidth: 1, borderColor: colors.border }, style]}>
       <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
         <IdCard size={20} color="#fff" />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <T weight={600} style={{ fontSize: 15 }}>Open {formatHelpId(id)}</T>
+        <T weight={600} style={{ fontSize: 15 }}>Open help ID {id.slice(0, 4)} {id.slice(4)}</T>
         <T v="caption" color={colors.textSubtle}>help ID · go straight to this person’s page</T>
       </View>
       {busy ? <ActivityIndicator color={colors.ink} /> : <ChevronRight size={18} color={colors.textMuted} />}

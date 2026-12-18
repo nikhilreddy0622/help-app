@@ -50,14 +50,16 @@ describe('one-page listing (POST /providers/me/quick)', () => {
     expect(dup.body.error.code).toBe('AADHAAR_TAKEN');
   });
 
-  t('regulated work needs a licence number', async () => {
-    const cat = await leafCategory(/doctor|lawyer|advocate/i);
-    if (!cat) return;
+  t('the simple form needs no Aadhaar, licence or delivery; saves skills and about', async () => {
+    const cat = await leafCategory(/doctor|lawyer|advocate/i) ?? await leafCategory();
     const s = await loginPhone();
-    await prisma.providerProfile.updateMany({ where: { aadhaarLast4: '1096' }, data: { aadhaarHash: null, aadhaarLast4: null } });
-    const r = await api().post(`${V1}/providers/me/quick`).set(s.auth).send(body(cat.id, AADHAAR[2]!)).expect(422);
-    expect(r.body.error.code).toBe('LICENCE_REQUIRED');
-    await api().post(`${V1}/providers/me/quick`).set(s.auth).send(body(cat.id, AADHAAR[2]!, { licenceNumber: 'KMC/12345' })).expect(200);
+    const b = body(cat!.id, '', { skills: ['C++', 'DSA'], bio: 'Eager to learn and help others.' }) as Record<string, unknown>;
+    delete b.aadhaar; delete b.serviceDelivery;
+    const r = await api().post(`${V1}/providers/me/quick`).set(s.auth).send(b).expect(200);
+    expect(r.body.data.skills).toEqual(expect.arrayContaining(['C++', 'DSA']));
+    expect(r.body.data.bio).toBe('Eager to learn and help others.');
+    expect(r.body.data.details.aadhaarLast4).toBeNull();
+    expect(r.body.data.stateCode).toBe('KA');
   });
 });
 

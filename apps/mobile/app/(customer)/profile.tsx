@@ -49,7 +49,7 @@ export default function Profile() {
             <Button title="Sign in or create account" onPress={() => router.push('/auth/welcome')} />
           </View>
           <NearbyPeople />
-          <View style={{ paddingHorizontal: 20 }}><Group><Row icon={ic(Briefcase)} label="Jobs board" right={chev} onPress={() => router.push('/jobs')} /><Row icon={ic(LifeBuoy)} label="Help and safety" right={chev} onPress={() => router.push('/account/help')} /><Row icon={ic(FileText)} label="Legal" right={chev} onPress={() => router.push('/account/legal')} /></Group></View>
+          <View style={{ paddingHorizontal: 20 }}><Group><Row icon={ic(LifeBuoy)} label="Help and safety" right={chev} onPress={() => router.push('/account/help')} /><Row icon={ic(FileText)} label="Legal" right={chev} onPress={() => router.push('/account/legal')} /></Group></View>
         </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
@@ -78,7 +78,6 @@ export default function Profile() {
             <Row icon={ic(Bell)} label="Notifications" right={chev} onPress={() => router.push('/notifications')} />
             <FeelToggle />
             <Row icon={ic(Heart)} label="Saved professionals" right={chev} onPress={() => router.push('/saved')} />
-            <Row icon={ic(Briefcase)} label="Jobs board" right={chev} onPress={() => router.push('/jobs')} />
           </Group>
           <AccountRows />
           <Button kind="danger" title="Sign out" icon={<LogOut size={18} color={colors.danger} />} onPress={signOut} />

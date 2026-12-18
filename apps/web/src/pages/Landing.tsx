@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, MapPin } from 'lucide-react';
-import type { Category } from '@help/types';
-import type { WorkFaces } from '@help/api-client';
+import { ArrowRight, MapPin, UserRound } from 'lucide-react';
+import type { ProviderCard } from '@help/types';
+import { tileColor } from '@help/ui-tokens';
 import { Avatar } from '../components/ui/Bits';
 import { useApi } from '../lib/api';
 import { categoriesQuery } from '../lib/queries';
@@ -11,56 +11,69 @@ import { useUserLocation } from '../state/LocationContext';
 import { Seo } from '../components/ui/Seo';
 import { QueryBoundary, Skeleton } from '../components/ui/States';
 import { LocationPicker } from '../components/provider/LocationPicker';
-import { SmartSearch, categoryHref } from '../components/search/SmartSearch';
+import { CategoryIcon } from '../components/provider/CategoryIcon';
+import { SmartSearch } from '../components/search/SmartSearch';
 import { useSite } from '../state/SiteContext';
 
-const MAX_ROWS = 6;
-const PER_ROW = 12;
+/** Home shows the owner's 20 main sectors, always in the same order (PDF order, Health first). */
+const SECTORS_SHOWN = 20;
 
-type Faces = WorkFaces[string] | undefined;
-
-/** A kind of work, shown through the people near you who do it. No icons: the faces are the picture. */
-/** A kind of work in the same shape as a person's photo card: a square photo of someone nearby who does it, then the work. */
-function WorkTile({ c, faces }: { c: Category; faces: Faces }) {
-  const { location } = useUserLocation();
-  const n = faces?.count ?? 0;
-  const [lead, ...others] = faces?.people ?? [];
+function SectionHead({ title, to, action }: { title: string; to?: string; action?: string }) {
   return (
-    <Link to={categoryHref(c, location)} className="group block" style={{ color: '#1F1B16' }}>
-      <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-md bg-surface">
-        {lead?.avatarUrl ? <img src={lead.avatarUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
-          : lead ? <Avatar name={lead.displayName} size={72} /> : <span className="px-3 text-center text-xs text-muted">No one nearby yet</span>}
-        {others.length > 0 && <span className="absolute bottom-2 left-2 flex">{others.map((p, i) => <span key={p.slug} className={`rounded-full ring-2 ring-white ${i ? '-ml-2' : ''}`}><Avatar name={p.displayName} src={p.avatarUrl} size={28} /></span>)}</span>}
+    <div className="mb-4 flex items-center justify-between gap-4">
+      <h2 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h2>
+      {to && action ? (
+        <Link to={to} className="flex items-center gap-1 text-sm font-semibold hover:underline" style={{ color: '#17140F' }}>
+          {action}<ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+function PersonTile({ p }: { p: ProviderCard }) {
+  return (
+    <Link to={`/professionals/${p.slug}`} className="group block w-[150px] flex-none snap-start md:w-[176px]" style={{ color: '#17140F' }}>
+      <span className="flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl bg-surface">
+        {p.avatarUrl ? <img src={p.avatarUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /> : <Avatar name={p.displayName} size={72} />}
       </span>
-      <span className="mt-2 block truncate text-[15px] font-semibold">{c.name}</span>
-      <span className="block text-sm text-muted">{n ? `${n} near you` : 'Be the first'}</span>
+      <span className="mt-2 block truncate text-[15px] font-semibold">{p.displayName}</span>
+      <span className="block truncate text-sm text-muted">{p.categoryName}</span>
     </Link>
   );
 }
 
-function GroupRow({ group, services, faces }: { group: Category; services: Category[]; faces: WorkFaces }) {
+/** The help card (owner sketch): photo left; name, work, area right; help ID bottom-left; "help Bharat" bottom-right. */
+function SampleCard() {
   return (
-    <section aria-labelledby={`g-${group.id}`}>
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 id={`g-${group.id}`} className="text-xl tracking-tight md:text-2xl">{group.name}</h2>
-        <Link to={`/services/${group.slug}`} aria-label={`All ${group.name}`} className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-surface hover:bg-line" style={{ color: '#1F1B16' }}><ArrowRight className="h-4 w-4" aria-hidden /></Link>
+    <div className="relative mx-auto aspect-[1.62] w-full max-w-[360px] overflow-hidden rounded-[22px] bg-ink p-5 text-left text-white shadow-xl">
+      <span className="absolute inset-x-0 top-0 h-1 bg-marigold" aria-hidden />
+      <span className="absolute right-4 top-3 text-[11px] font-semibold text-[#BDB3A4]">Sample</span>
+      <div className="flex h-full flex-col justify-between">
+        <div className="flex items-center gap-4">
+          <span className="flex h-[112px] w-[96px] flex-none items-center justify-center rounded-xl border-2 border-marigold bg-[#2E271E]"><UserRound className="h-10 w-10 text-[#8C8273]" aria-hidden /></span>
+          <span className="min-w-0">
+            <span className="block truncate text-xl font-bold leading-tight">Your name</span>
+            <span className="mt-1 block truncate text-[15px] font-semibold text-[#FFC56B]">Your work</span>
+            <span className="mt-1 flex items-center gap-1 text-[13px] text-[#BDB3A4]"><MapPin className="h-3.5 w-3.5" aria-hidden />Your area</span>
+          </span>
+        </div>
+        <div className="flex items-end justify-between">
+          <span><span className="block text-[10.5px] text-[#8C8273]">help ID</span><span className="block text-[15px] font-semibold tracking-[0.1em] tabular-nums">IN 0000 0000</span></span>
+          <span className="text-[15px] font-bold">help <span className="text-marigold">Bharat</span></span>
+        </div>
       </div>
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:gap-4">
-        {services.slice(0, PER_ROW).map((s) => (
-          <li key={s.id} className="w-[40%] flex-none snap-start sm:w-[28%] md:w-[188px]"><WorkTile c={s} faces={faces[s.id]} /></li>
-        ))}
-      </ul>
-    </section>
+    </div>
   );
 }
 
-/** Home: a single search box, the area, then each category as a scrolling row of its services (Airbnb-style). */
+/** Home: area and search on top, people near you, the 20 main categories, then the help card. */
 export default function Landing() {
   const api = useApi();
   const cats = useQuery(categoriesQuery(api));
   const { origin } = useSite();
   const { location } = useUserLocation();
-  const faces = useQuery({ queryKey: ['faces', location.lat, location.lng], queryFn: () => api.discovery.faces({ lat: location.lat, lng: location.lng }), staleTime: 60_000 }).data ?? {};
+  const feed = useQuery({ queryKey: ['home-feed', location.lat, location.lng], queryFn: () => api.discovery.home({ lat: location.lat, lng: location.lng }), staleTime: 60_000 });
   const siteLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
@@ -69,47 +82,78 @@ export default function Landing() {
     ],
   });
 
-  const rows = useMemo(() => {
+  const people = useMemo(() => {
+    const f = feed.data;
+    if (!f) return [] as ProviderCard[];
+    const seen = new Set<string>();
+    return [...f.availableNow, ...f.recentlyActive, ...f.topRated].filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true))).slice(0, 12);
+  }, [feed.data]);
+
+  // Fixed order for every region: the catalogue's own order, never re-sorted by what is nearby.
+  const sectors = useMemo(() => {
     const all = cats.data ?? [];
-    const near = (c: Category) => faces[c.id]?.count ?? 0;
-    // People first: work with people near you leads each row, and rows with more people nearby come first.
-    const list = all.filter((c) => !c.parentId).map((g, gi) => {
-      const services = all.filter((c) => c.parentId === g.id).map((c, i) => ({ c, i })).sort((a, b) => near(b.c) - near(a.c) || a.i - b.i).map((x) => x.c);
-      return { group: g, services, people: services.reduce((t, c) => t + near(c), 0), gi };
-    }).filter((r) => r.services.length > 0).sort((a, b) => b.people - a.people || a.gi - b.gi);
-    return list;
-  }, [cats.data, faces]);
+    return all.filter((c) => !c.parentId && all.some((k) => k.parentId === c.id)).slice(0, SECTORS_SHOWN);
+  }, [cats.data]);
 
   return (
     <>
-      <Seo title="Find trusted local professionals near you" description="Find electricians, plumbers, tutors, beauticians and 450+ other services near you. Compare ratings, prices and availability, then chat or call. Free for customers." path="/" jsonLd={[siteLd]} />
+      <Seo title="Find people near you and the work they do" description="Every person, every profession, one digital identity. Find professionals near you across 55 industries, or get your own help card." path="/" jsonLd={[siteLd]} />
 
-      {/* Search and area stay pinned under the site header while the rows scroll. */}
+      {/* Area, then search, pinned under the site header. */}
       <section className="sticky top-16 z-30 border-b border-divider bg-white">
-        <div className="container-page flex flex-col items-center pb-4 pt-5 md:pb-5 md:pt-6">
+        <div className="container-page max-w-3xl pb-4 pt-4">
           <h1 className="sr-only">Find people near you and the work they do</h1>
-          <div className="w-full max-w-2xl"><SmartSearch hero /></div>
-          <div className="mt-3 flex items-center gap-2">
-            <MapPin className="h-5 w-5 flex-none text-brand" aria-hidden />
+          <div className="mb-3 flex items-center gap-2">
+            <MapPin className="h-5 w-5 flex-none" style={{ color: '#17140F' }} aria-hidden />
             <LocationPicker className="w-64" />
           </div>
+          <SmartSearch hero />
         </div>
       </section>
 
-      <div className="container-page mt-8 space-y-10">
-        <QueryBoundary query={cats}
-          skeleton={<div className="space-y-10">{[0, 1, 2].map((i) => <div key={i}><Skeleton className="mb-3 h-6 w-48" /><div className="flex gap-4">{[0, 1, 2, 3, 4].map((j) => <Skeleton key={j} className="aspect-square w-[160px] rounded-md" />)}</div></div>)}</div>}
-          isEmpty={(d) => d.length === 0} empty={<p className="text-sm text-subtle">Services will appear here soon.</p>}>
-          {() => (
-            <>
-              {(rows.some((r) => r.people) ? rows.filter((r) => r.people) : rows).slice(0, MAX_ROWS).map((r) => <GroupRow key={r.group.id} group={r.group} services={r.services} faces={faces} />)}
-              <Link to="/services" className="flex items-center justify-between gap-4 rounded-2xl border border-line p-5 hover:bg-surface" style={{ color: '#1F1B16' }}>
-                <span><span className="block font-semibold">Browse all kinds of work</span><span className="block text-sm text-muted">{rows.length} groups, A to Z</span></span>
-                <ArrowRight className="h-5 w-5" aria-hidden />
-              </Link>
-            </>
-          )}
-        </QueryBoundary>
+      <div className="container-page mt-8 max-w-5xl space-y-12 pb-16">
+        <section aria-label="People near you">
+          <SectionHead title="People near you" to="/search" action="See all" />
+          {feed.isPending ? (
+            <div className="flex gap-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="aspect-[4/5] w-[150px] rounded-2xl" />)}</div>
+          ) : people.length ? (
+            <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:gap-4">{people.map((p) => <li key={p.id}><PersonTile p={p} /></li>)}</ul>
+          ) : <p className="text-sm text-muted">No one listed here yet. Be the first.</p>}
+        </section>
+
+        <section aria-label="Explore categories">
+          <SectionHead title="Explore categories" to="/services" action="More categories" />
+          <QueryBoundary query={cats}
+            skeleton={<div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="aspect-[1.35] rounded-2xl" />)}</div>}
+            isEmpty={(d) => d.length === 0} empty={<p className="text-sm text-subtle">Categories will appear here soon.</p>}>
+            {() => (
+              <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-5">
+                {sectors.map((g) => {
+                  const t = tileColor(g.name);
+                  return (
+                    <li key={g.id}>
+                      <Link to={`/services/${g.slug}`} className="tile-press flex flex-col items-center gap-2 text-center" style={{ color: '#17140F' }}>
+                        <span className="flex aspect-[1.35] w-full items-center justify-center rounded-2xl" style={{ background: t.bg, color: t.fg }}>
+                          <CategoryIcon slug={g.slug} icon={g.icon} className="h-8 w-8" />
+                        </span>
+                        <span className="line-clamp-2 min-h-[2.5em] text-[13px] font-medium leading-tight md:text-sm">{g.name}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </QueryBoundary>
+        </section>
+
+        <section aria-label="Your help card" className="rounded-3xl border border-line bg-white p-6 md:flex md:items-center md:gap-10 md:p-10">
+          <div className="mb-6 md:mb-0 md:flex-1">
+            <h2 className="text-2xl font-semibold tracking-tight">Get your help card</h2>
+            <p className="mt-2 text-subtle">Every person, every profession: one card so people near you can find you.</p>
+            <Link to="/for-professionals" className="mt-5 inline-flex h-12 items-center rounded-xl bg-ink px-6 font-semibold text-white hover:bg-black">Get my help card</Link>
+          </div>
+          <div className="md:flex-1"><SampleCard /></div>
+        </section>
       </div>
     </>
   );

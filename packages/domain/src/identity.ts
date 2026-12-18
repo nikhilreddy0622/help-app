@@ -8,16 +8,32 @@ export function workSince(work: string, experienceYears: number | null | undefin
   return `${w} since ${now.getFullYear() - Math.floor(experienceYears)}`;
 }
 
-/** help ID: 8 digits, first 1–9. Stored as digits ("81855133"), shown as "HLP 8185 5133". */
+/** help ID: 8 digits, first 1–9. Stored as digits ("81855133"), shown with the state code: "AP 8185 5133". */
 export const HELP_ID_RE = /^[1-9]\d{7}$/;
-export function formatHelpId(digits: string | null | undefined): string {
-  if (!digits || !HELP_ID_RE.test(digits)) return 'HLP •••• ••••';
-  return `HLP ${digits.slice(0, 4)} ${digits.slice(4)}`;
+export function formatHelpId(digits: string | null | undefined, state?: string | null): string {
+  const pre = state && /^[A-Z]{2}$/.test(state) ? state : 'IN';
+  if (!digits || !HELP_ID_RE.test(digits)) return `${pre} •••• ••••`;
+  return `${pre} ${digits.slice(0, 4)} ${digits.slice(4)}`;
 }
-/** Reads what people type or scan: "HLP 8185 5133", "hlp-81855133", "8185 5133". Returns the 8 digits or null. */
+/** Reads what people type or scan: "AP 8185 5133", "HLP 8185 5133", "hlp-81855133", "8185 5133". Returns the 8 digits or null. */
 export function parseHelpId(input: string): string | null {
-  const d = input.trim().replace(/^hlp/i, '').replace(/[\s\-.]/g, '');
+  const d = input.trim().replace(/^[a-z]{2,3}(?=[\s\-.]*\d)/i, '').replace(/[\s\-.]/g, '');
   return HELP_ID_RE.test(d) ? d : null;
+}
+
+/** State/UT code from an Indian PIN code (India Post ranges). Unknown → null. */
+const PIN_STATE: [number, number, string][] = [
+  [110, 110, 'DL'], [120, 136, 'HR'], [160, 160, 'CH'], [140, 159, 'PB'], [171, 177, 'HP'], [194, 194, 'LA'], [180, 193, 'JK'],
+  [246, 249, 'UK'], [262, 263, 'UK'], [200, 285, 'UP'], [300, 345, 'RJ'], [360, 396, 'GJ'], [403, 403, 'GA'], [400, 445, 'MH'],
+  [450, 488, 'MP'], [490, 497, 'CG'], [500, 509, 'TG'], [515, 535, 'AP'], [560, 591, 'KA'], [605, 605, 'PY'], [600, 643, 'TN'],
+  [670, 695, 'KL'], [737, 737, 'SK'], [744, 744, 'AN'], [700, 743, 'WB'], [751, 770, 'OD'], [781, 788, 'AS'], [790, 792, 'AR'],
+  [793, 794, 'ML'], [795, 795, 'MN'], [796, 796, 'MZ'], [797, 798, 'NL'], [799, 799, 'TR'],
+  [813, 816, 'JH'], [822, 822, 'JH'], [825, 835, 'JH'], [800, 855, 'BR'],
+];
+export function stateCodeFromPin(pin: string | null | undefined): string | null {
+  if (!pin || !/^\d{6}$/.test(pin)) return null;
+  const n = Number(pin.slice(0, 3));
+  return PIN_STATE.find(([a, z]) => n >= a && n <= z)?.[2] ?? null;
 }
 /** A fresh random help ID (caller retries on the rare clash; the column is unique). */
 export function newHelpId(rand: () => number = Math.random): string {

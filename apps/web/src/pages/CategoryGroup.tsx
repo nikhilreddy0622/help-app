@@ -49,7 +49,6 @@ export default function CategoryGroup() {
           <div className="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" className="mb-3 text-sm font-medium" style={{ color: t.fg }}><Link to="/" style={{ color: t.fg }}>Home</Link> / <Link to="/services" style={{ color: t.fg }}>Services</Link></nav>
             <h1 className="text-3xl md:text-5xl">{group.name}</h1>
-            <p className="mt-2 font-semibold" style={{ color: t.fg }}>{services.length} services{group.providerCount ? ` · ${group.providerCount} professionals` : ''}</p>
             {services.length > 8 && (
               <label className="mt-5 flex h-12 max-w-md items-center gap-2 rounded-md bg-white px-4 shadow-sm">
                 <Search className="h-5 w-5" style={{ color: t.fg }} aria-hidden />
@@ -71,7 +70,6 @@ export default function CategoryGroup() {
                   <Link to={`/c/${s.slug}/${location.citySlug}`} className="flex min-h-[56px] items-center gap-3 px-5 font-semibold hover:bg-surface" style={{ color: '#1F1B16' }}>
                     <span className="h-2 w-2 flex-none rounded-full" style={{ background: t.fg, opacity: 0.6 }} aria-hidden />
                     <span className="flex-1">{s.name}</span>
-                    {s.providerCount ? <span className="rounded-full bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-fg">{s.providerCount} pro{s.providerCount === 1 ? '' : 's'}</span> : null}
                     <ChevronRight className="h-5 w-5 text-muted" aria-hidden />
                   </Link>
                 </li>

@@ -67,7 +67,7 @@ export function SmartSearch({ initial = '', hero = false, onSearch }: { initial?
         <label htmlFor={hero ? 'home-q' : 'page-q'} className="sr-only">Search people or their work</label>
         <input id={hero ? 'home-q' : 'page-q'} value={text} autoComplete="off" onFocus={() => setOpen(true)} onChange={(e) => { setText(e.target.value); setOpen(true); }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-          placeholder="Name or work, e.g. Ravi or plumber" className="h-full min-w-0 flex-1 border-0 bg-transparent text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0" />
+          placeholder="Search" className="h-full min-w-0 flex-1 border-0 bg-transparent text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0" />
         {text && <button type="button" onClick={() => setText('')} aria-label="Clear search" className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface"><X className="h-4 w-4" aria-hidden /></button>}
         <button type="submit" aria-label="Search" className={`flex flex-none items-center justify-center gap-2 rounded-full bg-brand font-bold text-white transition-transform active:scale-[0.97] ${hero ? 'h-12 px-5' : 'h-10 w-10'}`} style={{ color: '#fff' }}>
           <SearchIcon className="h-5 w-5" strokeWidth={2.5} aria-hidden />{hero && <span className="hidden sm:inline">Search</span>}

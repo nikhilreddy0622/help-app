@@ -90,7 +90,7 @@ export default function SearchScreen() {
         </Pressable>
         <View style={{ flex: 1, height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }}>
           <Search size={18} color={colors.text} strokeWidth={2.5} />
-          <TextInput autoFocus value={text} onChangeText={setText} onSubmitEditing={() => submit()} returnKeyType="search" placeholder="Name, work or help ID" placeholderTextColor={colors.textMuted} accessibilityLabel="Search people or their work"
+          <TextInput autoFocus value={text} onChangeText={setText} onSubmitEditing={() => submit()} returnKeyType="search" placeholder="Search" placeholderTextColor={colors.textMuted} accessibilityLabel="Search people or their work"
             style={{ flex: 1, height: 46, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }} />
           {text ? <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={8}><X size={18} color={colors.textMuted} /></Pressable> : null}
         </View>
@@ -126,7 +126,7 @@ export default function SearchScreen() {
               <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}><IdIcon size={20} color="#fff" /></View>
               <View style={{ flex: 1, gap: 2 }}>
                 <T weight={600} style={{ fontSize: 15 }}>Have a help ID?</T>
-                <T v="caption" color={colors.textSubtle}>Type the number from someone’s work card, like HLP 8182 2176, to open their page.</T>
+                <T v="caption" color={colors.textSubtle}>Type the number from someone’s work card, like AP 8182 2176, to open their page.</T>
               </View>
             </View>
           </>
@@ -135,7 +135,7 @@ export default function SearchScreen() {
             {helpId ? (
               <>
                 <Heading>help ID</Heading>
-                <RowItem title={`Open ${formatHelpId(helpId)}`} sub="Go straight to this person’s page"
+                <RowItem title={`Open help ID ${helpId.slice(0, 4)} ${helpId.slice(4)}`} sub="Go straight to this person’s page"
                   icon={<View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}><IdIcon size={20} color="#fff" /></View>}
                   onPress={() => submit()} />
               </>

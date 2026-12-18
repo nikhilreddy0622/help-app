@@ -9,6 +9,7 @@ export default function CustomerTabs() {
     <ModeTabs
       mode="customer"
       redirect="/dashboard"
+      hidden={['category/[id]', 'services']}
       tabs={[
         { name: 'index', title: 'Home', icon: (p) => <Home {...p} /> },
         { name: 'explore', title: 'Discover', icon: (p) => <UsersRound {...p} /> },

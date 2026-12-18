@@ -94,7 +94,7 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
           <View style={[{ flex: 1, height: 58, borderRadius: 29, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, borderWidth: 1, borderColor: colors.border }, shadowMd]}>
             <View style={{ flexShrink: 0 }}><Search size={20} color={colors.text} strokeWidth={2.5} /></View>
             <TextInput
-              value={text} onChangeText={setText} placeholder={categoryName ? `Search in ${categoryName}` : 'Name, work or help ID'} placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel="Search by name, work or help ID" onSubmitEditing={() => openHelpId(text)}
+              value={text} onChangeText={setText} placeholder="Search" placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel="Search by name, work or help ID" onSubmitEditing={() => openHelpId(text)}
               style={{ flex: 1, minWidth: 0, height: 56, fontFamily: 'Figtree_500Medium', fontSize: 15, color: colors.text }}
             />
             {text ? <Pressable onPress={() => setText('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search"><X size={18} color={colors.textMuted} /></Pressable> : null}
@@ -117,7 +117,6 @@ export default function Explore({ standalone }: { standalone?: boolean }) {
           </ScrollView>
         ) : !text && !categoryId ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
-            <Chip label="Jobs near you" icon={<BriefcaseBusiness size={14} color={colors.text} />} onPress={() => router.push('/jobs')} />
             {recent.data?.length ? <T v="caption" style={{ marginLeft: 6 }}>Recent</T> : null}
             {(recent.data ?? []).slice(0, 6).map((r) => <Chip key={r.id} label={r.query} onPress={() => { if (!openHelpId(r.query)) { setText(r.query); setQuery(r.query); } }} />)}
             {recent.data?.length ? <Pressable onPress={() => void clearRecent()} accessibilityRole="button" accessibilityLabel="Clear recent searches" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, height: 36 }}>

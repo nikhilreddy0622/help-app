@@ -54,7 +54,7 @@ export default function Help() {
       <div className="relative mt-5">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-teal" aria-hidden />
         <label htmlFor="faq-q" className="sr-only">Search help articles</label>
-        <input id="faq-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for answers" className="h-12 w-full rounded-lg border border-line-strong bg-white pl-10 pr-3 text-[15px]" />
+        <input id="faq-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-12 w-full rounded-lg border border-line-strong bg-white pl-10 pr-3 text-[15px]" />
       </div>
       <p className="sr-only" aria-live="polite">{groups.reduce((n, [, i]) => n + i.length, 0)} articles found</p>
       {groups.length === 0 ? (

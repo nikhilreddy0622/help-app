@@ -71,7 +71,7 @@ export default function ProviderProfile() {
   const isOwner = !!p.preview || (!!myProvider.data && myProvider.data.id === p.id);
   const card = {
     name: p.displayName, work: workSince(shortWork(p.categoryName), p.experienceYears), area: p.locality ?? null,
-    photo: p.avatarUrl, idNumber: formatHelpId(p.helpId), live: !p.preview, link, recommends: p.recommendCount, hasVoice: !!p.voiceIntroUrl, presence: p.status,
+    photo: p.avatarUrl, idNumber: formatHelpId(p.helpId, p.stateCode), live: !p.preview, link, recommends: p.recommendCount, hasVoice: !!p.voiceIntroUrl, presence: p.status,
   };
   const back = {
     idNumber: card.idNumber, services: p.services.map((s) => ({ title: s.title, price: priceLabel(s.pricePaise, s.priceUnit) })),
