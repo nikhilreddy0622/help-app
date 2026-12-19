@@ -13,13 +13,12 @@ const FAQ: Record<string, Faq[]> = {
     { q: 'Why can I not see a phone number?', a: 'Phone numbers are shown only to signed-in customers who tap Show phone number, and some professionals choose chat only.' },
     { q: 'What is an auto-reply?', a: 'When a professional is Busy or Away they can send an automatic reply to new chats. These are labelled Auto-reply in the chat.' },
     { q: 'Can I compare professionals?', a: 'Yes. Tap Compare on up to three cards in search or your saved list, then open the comparison table.' },
-    { q: 'How do I leave a review?', a: 'After you chat with a professional and they reply, you can review them from the chat or their profile. Reviews are labelled Contacted via help.' },
   ],
   'Payments and subscriptions': [
     { q: 'Do customers pay to use help?', a: 'No. help is free for customers. You pay the professional directly for their work.' },
     { q: 'How does the professional subscription work?', a: 'Building a profile is free. A subscription makes you discoverable and lets customers contact you. Payments are handled securely by Razorpay.' },
     { q: 'My payment went through but my plan is not active.', a: 'Your plan switches on only after our server confirms the payment. This usually takes a few seconds. If it takes longer, it activates automatically once confirmed. If it still does not, contact support from this page.' },
-    { q: 'What happens if a payment fails?', a: 'You get a 3-day grace period with full access. Your profile, reviews and conversations are never deleted.' },
+    { q: 'What happens if a payment fails?', a: 'You get a 3-day grace period with full access. Your profile and conversations are never deleted.' },
     { q: 'Where are my receipts?', a: 'Open Subscription and billing in the professional area and choose Receipt next to any payment.' },
   ],
   Safety: [

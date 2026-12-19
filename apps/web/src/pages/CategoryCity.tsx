@@ -44,7 +44,7 @@ export default function CategoryCity() {
       <div className="rounded-xl p-6 md:p-8" style={{ background: tileColor(cat.slug).bg }}>
       <nav aria-label="Breadcrumb" className="mb-3 text-sm font-semibold" style={{ color: tileColor(cat.slug).fg }}><Link to="/" style={{ color: 'inherit' }}>Home</Link> / {parent ? <><Link to={`/services/${parent.slug}`} style={{ color: 'inherit' }}>{parent.name}</Link> / </> : null}<span aria-current="page">{name}</span></nav>
       <h1 className="text-3xl md:text-5xl">{name} in {city.name}</h1>
-      <p className="mt-2 max-w-2xl text-subtle">Compare verified {name.toLowerCase()} within 25 km of {city.name}. Reviews come only from customers who contacted the professional through help, and phone numbers are shown only on request.</p>
+      <p className="mt-2 max-w-2xl text-subtle">Find {name.toLowerCase()} near {city.name}. See their work, likes and saves, then chat in the app.</p>
       </div>
       {(() => {
         const subs = (cats.data ?? []).filter((c) => c.parentId === cat.id);

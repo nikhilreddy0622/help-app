@@ -12,16 +12,10 @@ export function profileJsonLd(p: ProviderPublicProfile, origin: string) {
     areaServed: p.areasServed.length ? p.areasServed : p.locality ?? undefined,
     address: p.locality ? { '@type': 'PostalAddress', addressLocality: p.locality, addressCountry: 'IN' } : undefined,
     makesOffer: p.services.slice(0, 10).map((s) => ({
-      '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title }, priceCurrency: 'INR', price: s.pricePaise / 100,
+      '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title },
     })),
   };
-  if (p.ratingAvg !== null && p.ratingCount > 0) {
-    business.aggregateRating = { '@type': 'AggregateRating', ratingValue: p.ratingAvg, reviewCount: p.ratingCount, bestRating: 5, worstRating: 1 };
-    business.review = p.recentReviews.slice(0, 5).map((r) => ({
-      '@type': 'Review', author: { '@type': 'Person', name: r.authorName }, datePublished: r.createdAt.slice(0, 10), reviewBody: r.comment ?? undefined,
-      reviewRating: { '@type': 'Rating', ratingValue: r.overall, bestRating: 5 },
-    }));
-  }
+
   const person = {
     '@type': 'Person', '@id': `${url}#person`, name: p.displayName, jobTitle: p.categoryName, image: p.avatarUrl ?? undefined,
     knowsLanguage: p.languages, knowsAbout: p.skills, worksFor: { '@id': `${url}#business` },

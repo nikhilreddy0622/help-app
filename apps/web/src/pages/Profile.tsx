@@ -13,7 +13,7 @@ import { Seo } from '../components/ui/Seo';
 import { Button, LinkButton } from '../components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/States';
 import { ProfileView } from '../components/provider/ProfileView';
-import { ContactPanel, ReviewGate } from '../components/provider/ContactPanel';
+import { ContactPanel } from '../components/provider/ContactPanel';
 import { ReportModal } from '../components/provider/ReportModal';
 import { Modal } from '../components/ui/Modal';
 import { errorMessage } from '../lib/api';
@@ -84,14 +84,14 @@ export default function ProfilePage() {
     <>
       <Seo
         title={`${p.displayName}, ${p.categoryName}${p.locality ? ` in ${p.locality}` : ''}`}
-        description={`${p.headline}. ${p.ratingAvg ? `Rated ${p.ratingAvg.toFixed(1)} from ${p.ratingCount} reviews. ` : ''}${p.experienceYears} years of experience. Chat or call directly on help.`}
+        description={`${p.headline}. ${p.experienceYears} years of experience. Like, save or chat on help.`}
         path={`/professionals/${p.slug}`} image={p.avatarUrl} type="profile" jsonLd={[profileJsonLd(p, origin)]}
       />
       <div className="container-page grid gap-8 pb-24 md:pt-0 lg:grid-cols-[1fr_340px] lg:pb-8 lg:pt-4">
         <div className="min-w-0">
           <div className="hidden pb-3 text-sm text-subtle lg:block"><Link to="/search">Search</Link> / <span>{p.displayName}</span></div>
           <div className="mb-4 hidden md:block"><Actions p={p} onReport={() => setReport(true)} /></div>
-          <ProfileView p={p} reviewSlot={<ReviewGate p={p} />} />
+          <ProfileView p={p} />
           <div className="mt-6 md:hidden px-4"><Actions p={p} onReport={() => setReport(true)} /></div>
         </div>
         <aside className="hidden lg:block"><div className="sticky top-24"><ContactPanel p={p} /></div></aside>

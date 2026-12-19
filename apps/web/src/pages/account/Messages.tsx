@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, MessageSquare, Send, Star } from 'lucide-react';
+import { ArrowLeft, MessageSquare, Send } from 'lucide-react';
 import type { ConversationDto, MessageDto } from '@help/types';
 import { errorMessage, useApi } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
@@ -12,7 +12,6 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/States';
 import { Seo } from '../../components/ui/Seo';
-import { ReviewForm } from '../../components/reviews/ReviewForm';
 
 type Page = { items: MessageDto[]; next: string | null }; // items newest first
 
@@ -22,7 +21,6 @@ function Chat({ conv, backTo }: { conv: ConversationDto; backTo: string }) {
   const { me } = useAuth();
   const id = conv.id;
   const [text, setText] = useState('');
-  const [review, setReview] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const q = useQuery({
     queryKey: ['messages', id], refetchInterval: 60_000,
@@ -59,12 +57,6 @@ function Chat({ conv, backTo }: { conv: ConversationDto; backTo: string }) {
         </div>
         {conv.role === 'customer' && <Link to={`/professionals/${conv.provider.slug}`} className="text-sm font-semibold">View profile</Link>}
       </div>
-      {conv.canReview && (
-        <div className="flex items-center justify-between gap-3 bg-teal-tint px-4 py-2.5 text-sm">
-          <span className="text-teal-800">How was {conv.provider.displayName}? Share a review.</span>
-          <Button size="sm" icon={<Star className="h-4 w-4" />} onClick={() => setReview(true)}>Write a review</Button>
-        </div>
-      )}
       <div className="flex-1 overflow-y-auto p-4" role="log" aria-live="polite" aria-label="Messages">
         {q.isPending ? <SkeletonList rows={4} height="h-10" /> : q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : msgs.length === 0 ? (
           <p className="py-10 text-center text-sm text-subtle">No messages yet. Say hello.</p>
@@ -98,7 +90,6 @@ function Chat({ conv, backTo }: { conv: ConversationDto; backTo: string }) {
         <Button type="submit" loading={send.isPending} disabled={!text.trim()} aria-label="Send message" icon={<Send className="h-4 w-4" />}>Send</Button>
       </form>
       {send.isError && <p role="alert" className="px-4 pb-3 text-sm font-medium text-danger">{errorMessage(send.error)}</p>}
-      <Modal open={review} onClose={() => setReview(false)} title={`Review ${conv.provider.displayName}`}><p className="mb-3 text-sm text-subtle">Your review is labelled &ldquo;Contacted via help&rdquo;.</p><ReviewForm providerId={conv.provider.id} onDone={() => setTimeout(() => setReview(false), 1200)} /></Modal>
     </div>
   );
 }

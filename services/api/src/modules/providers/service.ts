@@ -289,16 +289,18 @@ async function responseStats(providerId: string) {
 export async function dashboard(providerId: string): Promise<ProviderDashboard> {
   const since = new Date(Date.now() - 30 * 86_400_000);
   const p = await prisma.providerProfile.findUniqueOrThrow({ where: { id: providerId } });
-  const [stats, kinds, sub, missing, presence, rs] = await Promise.all([
+  const [stats, kinds, sub, missing, presence, rs, likes30d] = await Promise.all([
     prisma.providerDailyStat.aggregate({ where: { providerId, day: { gte: since } }, _sum: { views: true, impressions: true } }),
     prisma.contactEvent.groupBy({ by: ['kind'], where: { providerId, createdAt: { gte: since } }, _count: { _all: true } }),
     currentSubscription(providerId),
     recompute(providerId),
     presenceDto(providerId),
     responseStats(providerId),
+    prisma.recommendation.count({ where: { providerId, createdAt: { gte: since } } }),
   ]);
   const n = (k: string) => kinds.find((x) => x.kind === k)?._count._all ?? 0;
   return {
+    likes30d,
     profileViews30d: stats._sum.views ?? 0,
     searchImpressions30d: stats._sum.impressions ?? 0,
     chatsStarted30d: n('CHAT_STARTED'),

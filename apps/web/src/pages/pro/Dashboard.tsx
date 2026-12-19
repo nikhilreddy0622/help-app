@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, BarChart3, Bookmark, ChevronRight, CreditCard, Eye, MessageSquare, Phone, Zap } from 'lucide-react';
+import { AlertTriangle, BarChart3, Bookmark, ChevronRight, CreditCard, Eye, MessageSquare, Heart, Zap } from 'lucide-react';
 import type { SubscriptionDto } from '@help/types';
 import { useApi } from '../../lib/api';
 import { formatDate } from '../../lib/format';
@@ -47,7 +47,7 @@ export default function Dashboard() {
               {[
                 [<Eye key="v" className="h-5 w-5" />, 'Profile views (30d)', d.profileViews30d],
                 [<MessageSquare key="c" className="h-5 w-5" />, 'Chats started (30d)', d.chatsStarted30d],
-                [<Phone key="p" className="h-5 w-5" />, 'Phone reveals (30d)', d.phoneReveals30d],
+                [<Heart key="l" className="h-5 w-5" />, 'Likes (30d)', d.likes30d],
                 [<Bookmark key="s" className="h-5 w-5" />, 'Saves (30d)', d.saves30d],
               ].map(([icon, label, value]) => (
                 <div key={label as string} className="card p-4"><span className="text-teal">{icon}</span><dd className="mt-2 text-2xl font-bold text-navy">{value as number}</dd><dt className="text-xs text-subtle">{label as string}</dt></div>

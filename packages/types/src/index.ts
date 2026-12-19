@@ -236,6 +236,7 @@ export interface ProviderDashboard {
   searchImpressions30d: number;
   chatsStarted30d: number;
   phoneReveals30d: number;
+  likes30d: number;
   saves30d: number;
   presence: { status: PresenceStatus; statusLabel: string; statusMessage: string | null; statusUntil: string | null; statusUpdatedAt: string | null; isPaused: boolean };
   ratingAvg: number | null;
