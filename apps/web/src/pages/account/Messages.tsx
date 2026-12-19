@@ -8,7 +8,6 @@ import { timeAgo } from '../../lib/format';
 import { areaOf } from '../../lib/links';
 import { useAuth } from '../../state/AuthContext';
 import { Avatar } from '../../components/ui/Bits';
-import { PresencePill } from '../../components/ui/Presence';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/States';
@@ -57,7 +56,6 @@ function Chat({ conv, backTo }: { conv: ConversationDto; backTo: string }) {
         <Avatar name={conv.counterpart.name} src={conv.counterpart.avatarUrl} size={36} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-navy">{conv.counterpart.name}</p>
-          {conv.role === 'customer' && <PresencePill status={conv.provider.status} label={conv.provider.statusLabel} />}
         </div>
         {conv.role === 'customer' && <Link to={`/professionals/${conv.provider.slug}`} className="text-sm font-semibold">View profile</Link>}
       </div>

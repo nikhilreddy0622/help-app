@@ -8,7 +8,6 @@ import { useAuth } from '../../state/AuthContext';
 import { Button, LinkButton } from '../ui/Button';
 import { Textarea } from '../ui/Field';
 import { Modal } from '../ui/Modal';
-import { PresenceNote, PresencePill } from '../ui/Presence';
 import { ReviewForm } from '../reviews/ReviewForm';
 
 /** Sticky contact panel: status, first-message composer (Chat) and "Show phone number". */
@@ -32,7 +31,6 @@ export function ContactPanel({ p }: { p: ProviderPublicProfile }) {
 
   return (
     <div className="card p-5">
-      <div className="flex flex-col gap-1"><div><PresencePill status={p.status} label={p.statusLabel} /></div><PresenceNote message={p.statusMessage} updatedAt={p.statusUpdatedAt} /></div>
       {away && <p className="mt-3 rounded-md bg-surface p-3 text-sm text-subtle">{p.status === 'AWAY' ? `${p.statusLabel}` : p.statusLabel}. You can still message and they will reply when they are back.</p>}
       <div className="mt-4 flex flex-col gap-2.5">
         {!composer ? (

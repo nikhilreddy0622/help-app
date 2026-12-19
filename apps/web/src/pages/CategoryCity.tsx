@@ -37,7 +37,7 @@ export default function CategoryCity() {
     <div className="container-page py-6 md:py-8">
       <Seo
         title={`${name} in ${city.name}`}
-        description={`Find verified ${name.toLowerCase()} in ${city.name}. Compare ratings, prices and availability, then chat or call directly.`}
+        description={`Find verified ${name.toLowerCase()} in ${city.name}. See their work, likes and saves, then chat in the app.`}
         path={path}
         jsonLd={[...(items.length ? [listJsonLd(`${name} in ${city.name}`, items, origin)] : []), breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name, path: `/search?category=${cat.slug}` }, { name: city.name, path }], origin)]}
       />

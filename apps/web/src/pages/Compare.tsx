@@ -8,7 +8,6 @@ import { isRedirect, profileQuery } from '../lib/queries';
 import { formatINR } from '../lib/format';
 import { useCompare } from '../state/CompareContext';
 import { Seo } from '../components/ui/Seo';
-import { PresencePill } from '../components/ui/Presence';
 import { Avatar, Stars, VerificationBadgeRow } from '../components/ui/Bits';
 import { EmptyState, ErrorState, SkeletonList } from '../components/ui/States';
 import { LinkButton, Button } from '../components/ui/Button';
@@ -25,10 +24,8 @@ export default function Compare() {
     ['Likes', (p) => String(p.recommendCount)],
     ['Experience', (p) => `${p.experienceYears} years`],
     ['Member since', (p) => new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })],
-    ['Reply time', (p) => (p.responseMinutes ? `~${p.responseMinutes} min` : 'Not enough data')],
     ['Distance', (p) => (p.distanceKm !== null ? `${p.distanceKm.toFixed(1)} km` : '—')],
     ['Service radius', (p) => `${p.serviceRadiusKm} km`],
-    ['Status', (p) => <PresencePill status={p.status} label={p.statusLabel} />],
     ['Verification', (p) => <VerificationBadgeRow badges={p.badges} />],
     ['Languages', (p) => p.languages.join(', ') || '—'],
     ['Services', (p) => (p.services.length ? <ul className="space-y-0.5">{p.services.slice(0, 4).map((s) => <li key={s.id}>{s.title}</li>)}</ul> : '—')],

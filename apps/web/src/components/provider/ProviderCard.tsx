@@ -6,7 +6,6 @@ import type { ProviderCard as Card } from '@help/types';
 import { priceUnitLabel, tileColor } from '@help/ui-tokens';
 import { formatINR } from '../../lib/format';
 import { Tag } from '../ui/Bits';
-import { PresencePill } from '../ui/Presence';
 import { EmptyState, ErrorState, Skeleton } from '../ui/States';
 import { Button } from '../ui/Button';
 import { useCompare } from '../../state/CompareContext';

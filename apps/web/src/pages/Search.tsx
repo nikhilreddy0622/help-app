@@ -50,7 +50,7 @@ export default function SearchPage() {
 
   return (
     <div className="container-page py-6 md:py-8">
-      <Seo title={title} description={`Compare verified ${activeCat?.name?.toLowerCase() ?? 'local professionals'} near ${cityName} by rating, price and availability.`} path="/search" noindex={sp.toString() !== ''} />
+      <Seo title={title} description={`Compare verified ${activeCat?.name?.toLowerCase() ?? 'local professionals'} near ${cityName} by their work, likes and saves.`} path="/search" noindex={sp.toString() !== ''} />
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>

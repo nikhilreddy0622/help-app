@@ -12,7 +12,6 @@ import { formatDate, formatINR, minuteLabel, WEEKDAYS } from '../../lib/format';
 import { Avatar, SectionTitle, Stars, VerificationBadgeRow } from '../ui/Bits';
 import { Button } from '../ui/Button';
 import { ErrorState } from '../ui/States';
-import { PresenceNote, PresencePill } from '../ui/Presence';
 import { Lightbox } from './Lightbox';
 import { Credentials } from './Credentials';
 import { LikeButton } from './LikeButton';
@@ -93,7 +92,6 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
         <h1 className="mt-3 text-2xl md:text-4xl">{p.displayName}</h1>
         <p className="mt-1 text-[15px] text-ink">{p.headline} · {p.experienceYears} years</p>
         <p className="mt-1 flex items-start gap-1.5 text-sm text-subtle"><MapPin className="mt-0.5 h-4 w-4 flex-none text-brand" aria-hidden />{[workAreaLabel(p.workScope ?? 'LOCAL', p.workStates ?? [], p.locality), p.languages.join(', ')].filter(Boolean).join(' · ')}</p>
-        <div className="mt-3 flex flex-col gap-1"><div><PresencePill status={p.status} label={p.statusLabel} /></div><PresenceNote message={p.statusMessage} updatedAt={p.statusUpdatedAt} /></div>
         <div className="mt-3"><VerificationBadgeRow badges={p.badges} qualification={p.qualifications[0]} /></div>
         <div className="card mt-4 flex divide-x divide-line py-2">
           <LikeButton p={p} />

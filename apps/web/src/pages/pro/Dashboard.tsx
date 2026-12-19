@@ -5,7 +5,6 @@ import type { SubscriptionDto } from '@help/types';
 import { useApi } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { Seo } from '../../components/ui/Seo';
-import { StatusCard } from '../../components/provider/StatusCard';
 import { LinkButton } from '../../components/ui/Button';
 import { QueryBoundary, SkeletonList } from '../../components/ui/States';
 
@@ -35,7 +34,6 @@ export default function Dashboard() {
       <QueryBoundary query={q} skeleton={<SkeletonList rows={3} height="h-28" />}>
         {(d) => (
           <>
-            <StatusCard presence={d.presence} />
             <SubscriptionBanner sub={d.subscription} />
             {d.completeness < 100 && (
               <div className="card p-5">
@@ -58,7 +56,6 @@ export default function Dashboard() {
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <Link to="/pro/insights" className="inline-flex items-center gap-1.5 font-semibold"><BarChart3 className="h-4 w-4" aria-hidden />See insights</Link>
               <Link to="/pro/subscription" className="inline-flex items-center gap-1.5 font-semibold"><CreditCard className="h-4 w-4" aria-hidden />Subscription and billing</Link>
-              <span className="text-subtle">{d.ratingAvg ? `Rating ${d.ratingAvg.toFixed(1)} (${d.ratingCount})` : 'No reviews yet'}{d.responseRate !== null ? ` · ${Math.round(d.responseRate * 100)}% reply rate` : ''}</span>
             </div>
           </>
         )}
