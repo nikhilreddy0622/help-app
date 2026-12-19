@@ -45,6 +45,9 @@ const schema = z.object({
   FCM_SERVICE_ACCOUNT_B64: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional(),
   RUN_JOBS: z.enum(["true", "false", "1", "0"]).default("true").transform((v) => v === "true" || v === "1"),
+  // Cross-instance realtime via Postgres LISTEN/NOTIFY. Only needed with 2+ API instances; it holds a
+  // database connection open forever, which stops Neon from sleeping. Off for a single instance.
+  REALTIME_FANOUT: z.enum(["true", "false", "1", "0"]).default("false").transform((v) => v === "true" || v === "1"),
 });
 
 export type Env = z.infer<typeof schema>;

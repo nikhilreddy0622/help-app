@@ -30,6 +30,7 @@ function deliverLocal(userId: string, event: RealtimeEvent) {
 /** Deliver to the user's local connections and publish for other instances. Never throws. */
 export async function emitToUser(userId: string, event: RealtimeEvent): Promise<void> {
   deliverLocal(userId, event);
+  if (!env.REALTIME_FANOUT) return;
   try {
     let wire: unknown = event;
     if (Buffer.byteLength(JSON.stringify(event)) > 7000 && event.type === 'notification.created') {
@@ -47,6 +48,7 @@ let starting: Promise<void> | null = null;
 let stopped = false;
 
 export function ensureListener(): Promise<void> {
+  if (!env.REALTIME_FANOUT) return Promise.resolve();
   if (client || starting) return starting ?? Promise.resolve();
   stopped = false;
   starting = (async () => {

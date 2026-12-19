@@ -26,7 +26,9 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => env.NODE_ENV === 'test' || req.path === '/v1/notifications/stream' }));
 
-  app.get('/health', ah(async (_req, res) => {
+  // Render pings /health every few seconds. It must not touch the database, or Neon never sleeps.
+  app.get('/health', (_req, res) => { res.json({ ok: true }); });
+  app.get('/health/db', ah(async (_req, res) => {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ ok: true });
   }));

@@ -1,4 +1,3 @@
-import PgBoss from 'pg-boss';
 import { env } from '../config/env';
 import { retryEmails } from '../integrations/email';
 import { notifySafe } from '../integrations/notify';
@@ -100,38 +99,50 @@ export async function renewalReminders(now = new Date()) {
     }), 'renewal');
 }
 
-const TASKS: { name: string; cron: string; tz?: string; run: () => Promise<unknown> }[] = [
-  { name: 'subscription-sweep', cron: '0 * * * *', run: () => subscriptionSweep() },
-  { name: 'status-auto-return', cron: '*/15 * * * *', run: () => statusAutoReturn() },
-  { name: 'status-nudge', cron: '0 9 * * *', tz: 'Asia/Kolkata', run: () => statusNudges() },
-  { name: 'renewal-reminders', cron: '0 9 * * *', tz: 'Asia/Kolkata', run: () => renewalReminders() },
-  { name: 'email-retry', cron: '*/10 * * * *', run: () => retryEmails() },
-];
+/**
+ * One tick per hour, in this process. pg-boss polled Postgres every few seconds, which kept the Neon
+ * database awake 24/7 (about 180 compute hours a month). An hourly tick wakes it for a few minutes
+ * an hour at most. Runs in one API instance (RUN_JOBS=false on any extra instance).
+ * Status nudges are gone with the Available/Busy/Away feature.
+ */
+let timer: NodeJS.Timeout | null = null;
+let ticking = false;
 
-let boss: PgBoss | null = null;
+function istHour(now: Date) {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }).format(now));
+}
+
+export async function hourlyTick(now = new Date()) {
+  if (ticking) return;
+  ticking = true;
+  try {
+    await safely('subscription-sweep', () => subscriptionSweep(now));
+    await safely('status-auto-return', () => statusAutoReturn(now));
+    await safely('email-retry', () => retryEmails());
+    if (istHour(now) === 9) await safely('renewal-reminders', () => renewalReminders());
+  } catch (e) {
+    logger.error({ err: e }, 'hourly tick failed');
+  } finally {
+    ticking = false;
+  }
+}
 
 export async function startJobs(): Promise<void> {
   await ensureListener();
-  try {
-    boss = new PgBoss({ connectionString: env.DATABASE_URL, schema: 'pgboss' });
-    boss.on('error', (e) => logger.error({ err: e }, 'pg-boss error'));
-    await boss.start();
-    for (const t of TASKS) {
-      await boss.createQueue(t.name);
-      await boss.schedule(t.name, t.cron, undefined, t.tz ? { tz: t.tz } : undefined);
-      await boss.work(t.name, async () => {
-        await safely(t.name, t.run);
-      });
-    }
-    logger.info('background jobs scheduled');
-  } catch (e) {
-    logger.error({ err: e }, 'could not start job scheduler');
-    boss = null;
-  }
+  if (timer) return;
+  // First run a minute after boot, then at the top of every hour.
+  setTimeout(() => void hourlyTick(), 60_000).unref();
+  const msToNextHour = HOUR - (Date.now() % HOUR) + 5_000;
+  setTimeout(() => {
+    void hourlyTick();
+    timer = setInterval(() => void hourlyTick(), HOUR);
+    timer.unref();
+  }, msToNextHour).unref();
+  logger.info('background jobs scheduled (hourly)');
 }
 
 export async function stopJobs(): Promise<void> {
   await stopRealtime().catch(() => undefined);
-  if (boss) await boss.stop({ graceful: true, timeout: 10_000 }).catch(() => undefined);
-  boss = null;
+  if (timer) clearInterval(timer);
+  timer = null;
 }
