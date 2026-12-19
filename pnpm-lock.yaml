@@ -75,7 +75,13 @@ importers:
 
   apps/ios:
     dependencies:
+      '@expo-google-fonts/figtree':
+        specifier: ^0.4.1
+        version: 0.4.1
       '@expo-google-fonts/inter':
+        specifier: ^0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/sora':
         specifier: ^0.4.2
         version: 0.4.2
       '@expo/metro-runtime':
@@ -123,6 +129,9 @@ importers:
       expo-apple-authentication:
         specifier: ~58.0.3
         version: 58.0.3(expo@58.0.25)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      expo-audio:
+        specifier: ~58.0.12
+        version: 58.0.12(expo-asset@58.0.21(expo@58.0.25)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(expo@58.0.25)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       expo-clipboard:
         specifier: ~58.0.4
         version: 58.0.4(expo@58.0.25)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
@@ -159,15 +168,24 @@ importers:
       expo-secure-store:
         specifier: ~58.0.3
         version: 58.0.3(expo@58.0.25)
+      expo-sharing:
+        specifier: ~58.0.24
+        version: 58.0.24(expo@58.0.25)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
       expo-splash-screen:
         specifier: ~58.0.14
         version: 58.0.14(expo@58.0.25)(typescript@5.9.3)
       expo-status-bar:
         specifier: ~58.0.5
         version: 58.0.5(expo@58.0.25)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      expo-updates:
+        specifier: ~58.0.24
+        version: 58.0.24(expo@58.0.25)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       lucide-react-native:
         specifier: ^1.73.0
         version: 1.73.0(@types/react@19.3.0)(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      qrcode-generator:
+        specifier: ^1.5.2
+        version: 1.5.2
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -192,6 +210,9 @@ importers:
       react-native-svg:
         specifier: 15.16.0
         version: 15.16.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      react-native-view-shot:
+        specifier: 6.1.1
+        version: 6.1.1(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       react-native-web:
         specifier: ^0.21.4
         version: 0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -6537,7 +6558,7 @@ snapshots:
       2g: 1.0.1(typescript@5.9.3)
       '@expo/code-signing-certificates': 0.0.7
       '@expo/config': 58.0.12(typescript@5.9.3)
-      '@expo/config-plugins': 58.0.13(typescript@5.9.3)
+      '@expo/config-plugins': 58.0.14(typescript@5.9.3)
       '@expo/devcert': 1.2.2
       '@expo/env': 2.6.0
       '@expo/image-utils': 0.12.7(typescript@5.9.3)
@@ -6656,7 +6677,7 @@ snapshots:
 
   '@expo/config@58.0.12(typescript@5.9.3)':
     dependencies:
-      '@expo/config-plugins': 58.0.13(typescript@5.9.3)
+      '@expo/config-plugins': 58.0.14(typescript@5.9.3)
       '@expo/config-types': 58.0.3
       '@expo/json-file': 11.2.1
       '@expo/platforms': 58.0.1
@@ -6724,7 +6745,7 @@ snapshots:
 
   '@expo/inline-modules@0.2.10(typescript@5.9.3)':
     dependencies:
-      '@expo/config-plugins': 58.0.13(typescript@5.9.3)
+      '@expo/config-plugins': 58.0.14(typescript@5.9.3)
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -6873,7 +6894,7 @@ snapshots:
   '@expo/prebuild-config@58.0.20(typescript@5.9.3)':
     dependencies:
       '@expo/config': 58.0.12(typescript@5.9.3)
-      '@expo/config-plugins': 58.0.13(typescript@5.9.3)
+      '@expo/config-plugins': 58.0.14(typescript@5.9.3)
       '@expo/config-types': 58.0.3
       '@expo/image-utils': 0.12.7(typescript@5.9.3)
       '@expo/json-file': 11.2.1
