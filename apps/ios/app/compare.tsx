@@ -23,7 +23,6 @@ export default function Compare() {
     { label: 'Distance', cell: (i) => <T>{distanceLabel(items[i]!.distanceKm) || '—'}</T> },
     { label: 'Starting price', cell: (i) => <T weight={600}>{items[i]!.startingPricePaise != null ? priceLabel(items[i]!.startingPricePaise, items[i]!.startingPriceUnit) : '—'}</T> },
     { label: 'Member since', cell: (i) => (results[i]?.isPending ? <Skeleton w={40} h={14} /> : <T>{full[i] ? new Date(full[i]!.memberSince).getFullYear() : '—'}</T>) },
-    { label: 'Reply time', cell: (i) => (results[i]?.isPending ? <Skeleton w={50} h={14} /> : <T>{full[i]?.responseMinutes != null ? `~${full[i]!.responseMinutes} min` : '—'}</T>) },
   ];
   return (
     <Screen title="Compare" scroll={false}>

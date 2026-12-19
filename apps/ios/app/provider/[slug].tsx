@@ -118,7 +118,7 @@ export default function ProviderProfile() {
             {p.headline && !p.headline.startsWith(shortWork(p.categoryName)) && !p.headline.startsWith(p.categoryName) ? <T color={colors.textSubtle}>{p.headline}</T> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Fact top={<T v="heading">{p.experienceYears ? `${p.experienceYears} yrs` : 'New'}</T>} sub="experience" />
-              <Fact top={<T v="heading">{p.responseMinutes != null ? `~${p.responseMinutes}m` : '—'}</T>} sub="reply time" />
+              <Fact top={<T v="heading">{new Date(p.memberSince).getFullYear()}</T>} sub="on help since" />
             </View>
             <StatusNote message={p.statusMessage} updatedAt={p.statusUpdatedAt} />
           </View>
