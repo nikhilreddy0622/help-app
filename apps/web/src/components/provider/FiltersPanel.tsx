@@ -13,7 +13,6 @@ export function FiltersPanel({ sp, set, onReset }: { sp: URLSearchParams; set: S
   const radius = Number(sp.get('radius') ?? 10);
   const custom = !DISTANCES.includes(radius);
   const [customOpen, setCustomOpen] = useState(custom);
-  const [price, setPrice] = useState(sp.get('price') ?? '');
   const eq = (k: string, v: string | null) => (sp.get(k) ?? null) === v;
   return (
     <div>
@@ -31,14 +30,7 @@ export function FiltersPanel({ sp, set, onReset }: { sp: URLSearchParams; set: S
       <Group title="Experience">
         {[['Any', null], ['2+ yrs', '2'], ['5+ yrs', '5'], ['10+ yrs', '10']].map(([l, v]) => <Chip key={l} active={eq('exp', v ?? null)} onClick={() => set({ exp: v ?? null })}>{l}</Chip>)}
       </Group>
-      <Group title="Maximum price">
-        <form className="flex w-full items-center gap-2" onSubmit={(e) => { e.preventDefault(); set({ price: price || null }); }}>
-          <label htmlFor="f-price" className="sr-only">Maximum starting price in rupees</label>
-          <span className="text-sm text-subtle">Up to ₹</span>
-          <input id="f-price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} onBlur={() => set({ price: price || null })} placeholder="No limit" className="h-10 w-28 rounded-md border border-line-strong px-3 text-sm" />
-        </form>
-      </Group>
-      <Group title="Availability and trust">
+      <Group title="Trust">
         <div className="w-full">
           <Toggle label="Verified only" description="Mobile, ID or qualification checked" checked={sp.get('verified') === '1'} onChange={(v) => set({ verified: v ? '1' : null })} />
         </div>

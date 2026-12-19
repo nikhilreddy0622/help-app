@@ -12,8 +12,8 @@ const cols: { title: string; links: [string, string][] }[] = [
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-line bg-white">
-      <div className="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-5">
-        <div>
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-5">
+        <div className="col-span-2 lg:col-span-1">
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-subtle">{BRAND.tagline}. Free for customers.</p>
         </div>

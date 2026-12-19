@@ -39,13 +39,12 @@ export function ProPhoto({ p, className = '', dot = true }: { p: Pick<Card, 'dis
 
 /**
  * The one card for a person, used everywhere (matches the app): square photo first, then name and rating,
- * the identity line ("Electrician since 2012"), and distance with the starting price.
+ * the identity line ("Electrician since 2012"), and distance.
  */
 export function ProviderCardView({ p }: { p: Card }) {
   const cmp = useCompare();
   const on = cmp.has(p.slug);
   const where = p.distanceKm !== null ? `${p.distanceKm.toFixed(1)} km` : p.locality;
-  const price = p.startingPricePaise !== null ? `${formatINR(p.startingPricePaise)}${p.startingPriceUnit ? ` ${priceUnitLabel[p.startingPriceUnit] ?? ''}` : ''}` : null;
   return (
     <article className="group relative min-w-0">
       <span className="relative block">
@@ -62,7 +61,7 @@ export function ProviderCardView({ p }: { p: Card }) {
         </div>
         <p className="truncate text-sm text-subtle">{workSince(p.categoryName, p.experienceYears)}</p>
         <div className="flex items-center gap-2">
-          <p className="min-w-0 flex-1 truncate text-sm text-muted">{[where, price].filter(Boolean).join(' · ')}</p>
+          <p className="min-w-0 flex-1 truncate text-sm text-muted">{where}</p>
           <button type="button" aria-pressed={on} disabled={!on && cmp.full} onClick={() => cmp.toggle({ slug: p.slug, name: p.displayName })} className={`relative z-10 text-xs disabled:opacity-50 ${on ? 'text-brand' : 'text-muted hover:text-ink'}`}>{on ? 'Added' : 'Compare'}</button>
         </div>
         {p.sponsored && <p className="text-xs text-muted">Sponsored</p>}

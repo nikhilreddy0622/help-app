@@ -22,6 +22,7 @@ import { ToastHost } from '@/components/Toast';
 import { DialogHost } from '@/components/Dialog';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { persistOptions, queryClient, startConnectivity } from '@/lib/query';
+import { useOtaUpdates } from '@/lib/updates';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 configureNotifications();
@@ -30,6 +31,7 @@ void initFeel();
 
 function Gate() {
   const { ready } = useSession();
+  useOtaUpdates();
   // Hold the splash until the saved session AND saved data are restored: no white flash, no empty first paint.
   const restoring = useIsRestoring();
   const done = ready && !restoring;

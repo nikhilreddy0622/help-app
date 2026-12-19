@@ -97,8 +97,8 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
         <div className="mt-3"><VerificationBadgeRow badges={p.badges} qualification={p.qualifications[0]} /></div>
         <div className="card mt-4 flex divide-x divide-line py-2">
           <LikeButton p={p} />
+          <Stat value={String(p.saveCount ?? 0)} label={(p.saveCount ?? 0) === 1 ? 'save' : 'saves'} />
           <Stat value={new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })} label="member since" />
-          <Stat value={p.responseMinutes ? `~${p.responseMinutes} min` : '—'} label="reply time" />
         </div>
 
         {p.area ? (
