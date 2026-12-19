@@ -11,6 +11,7 @@ export async function ensureEnvAdmin(log: Logger) {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { log.warn('ADMIN_EMAIL is not an email address (like you@gmail.com); admin login not set up'); return; }
   if (password.length < 10) { log.warn('ADMIN_PASSWORD is shorter than 10 characters; admin login not set up'); return; }
   const a = await prisma.adminUser.findUnique({ where: { email } });
   if (a && a.isActive && a.role === 'SUPER_ADMIN' && (await bcrypt.compare(password, a.passwordHash))) return;
