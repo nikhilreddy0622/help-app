@@ -15,3 +15,6 @@ services/api/uploads/
 marketing/_src/
 marketing/_tools/node_modules/
 marketing/**/.*.video.mp4
+
+# Apple App Store Connect API keys (secret)
+*.p8
