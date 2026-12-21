@@ -44,7 +44,7 @@ export default function Profile() {
           <TabHeader title="Profile" />
           <View style={{ marginHorizontal: 20, padding: 20, gap: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.border, marginTop: -8 }}>
             <T v="heading">Your place on help</T>
-            <T color={colors.textSubtle}>Sign in to save people you trust, message them and leave reviews. If you do a kind of work yourself, you can show it here too.</T>
+            <T color={colors.textSubtle}>Sign in to like and save people you trust and message them. If you do a kind of work yourself, you can show it here too.</T>
             <Button title="Sign in or create account" onPress={() => router.push('/auth/welcome')} />
           </View>
           <View style={{ paddingHorizontal: 20 }}><Group><Row icon={ic(LifeBuoy)} label="Help and safety" right={chev} onPress={() => router.push('/account/help')} /><Row icon={ic(FileText)} label="Legal" right={chev} onPress={() => router.push('/account/legal')} /></Group></View>
