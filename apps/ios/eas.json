@@ -33,10 +33,7 @@
   },
   "submit": {
     "production": {
-      "ios": {
-        "ascAppId": "REPLACE_WITH_APPLE_ID_OF_THE_APP",
-        "appleTeamId": "REPLACE_WITH_TEAM_ID"
-      }
+      "ios": {}
     }
   }
 }
