@@ -84,8 +84,7 @@ Answer "None" to every content question. For **"Unrestricted web access"** answe
 ## App Review Information
 
 - **Sign-in required:** Yes
-- **User name:** the review email you set as REVIEW_LOGIN_EMAIL in Render
-- **Password:** the 6-digit code you set as REVIEW_LOGIN_CODE in Render
+- **User name and password:** see docs/APP_STORE_REVIEW_LOGIN.local.md (private file on this computer, not in git)
 - **Contact:** your name, phone and email
 
 **Notes for the reviewer**

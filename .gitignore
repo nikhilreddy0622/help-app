@@ -18,3 +18,6 @@ marketing/**/.*.video.mp4
 
 # Apple App Store Connect API keys (secret)
 *.p8
+
+# Local-only notes with secrets
+*.local.md
