@@ -44,6 +44,10 @@ const schema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional(),
   FCM_SERVICE_ACCOUNT_B64: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional(),
+  // App Store / Play review login: this one email signs in with this fixed 6-digit code and no email is sent.
+  // Both must be set to turn it on. Use a demo-only address; never a real user's email.
+  REVIEW_LOGIN_EMAIL: z.string().email().optional(),
+  REVIEW_LOGIN_CODE: z.string().regex(/^\d{6}$/).optional(),
   RUN_JOBS: z.enum(["true", "false", "1", "0"]).default("true").transform((v) => v === "true" || v === "1"),
   // Cross-instance realtime via Postgres LISTEN/NOTIFY. Only needed with 2+ API instances; it holds a
   // database connection open forever, which stops Neon from sleeping. Off for a single instance.

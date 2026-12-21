@@ -45,6 +45,12 @@ async function deliver(channel: OtpChannel, identifier: string, code: string, ch
   }
 }
 
+/** The store-review account: fixed code, no delivery. Off unless both env values are set. */
+export function isReviewLogin(identifier: string, channel: OtpChannel): boolean {
+  return channel === 'EMAIL' && !!env.REVIEW_LOGIN_EMAIL && !!env.REVIEW_LOGIN_CODE
+    && identifier.trim().toLowerCase() === env.REVIEW_LOGIN_EMAIL.trim().toLowerCase();
+}
+
 export async function requestOtp(identifier: string, channel: OtpChannel = 'PHONE'): Promise<{ resendAfterSec: number }> {
   const since = new Date(Date.now() - 3_600_000);
   const recent = await prisma.otpChallenge.findMany({ where: { phone: identifier, createdAt: { gte: since } }, orderBy: { createdAt: 'desc' } });
@@ -53,9 +59,11 @@ export async function requestOtp(identifier: string, channel: OtpChannel = 'PHON
   if (last && Date.now() - last.createdAt.getTime() < RESEND_COOLDOWN_MS) {
     throw new AppError(429, 'OTP_COOLDOWN', 'Please wait before requesting another OTP');
   }
-  const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+  const review = isReviewLogin(identifier, channel);
+  const code = review ? env.REVIEW_LOGIN_CODE! : String(randomInt(0, 1_000_000)).padStart(6, '0');
   const ch = await prisma.otpChallenge.create({ data: { channel, phone: identifier, codeHash: sha256(`${identifier}:${code}`), expiresAt: new Date(Date.now() + OTP_TTL_MS) } });
-  await deliver(channel, identifier, code, ch.id);
+  if (review) logger.info({ email: identifier }, 'review login code issued (no email sent)');
+  else await deliver(channel, identifier, code, ch.id);
   return { resendAfterSec: RESEND_COOLDOWN_MS / 1000 };
 }
 

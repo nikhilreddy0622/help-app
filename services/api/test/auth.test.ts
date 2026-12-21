@@ -120,3 +120,25 @@ describe('Sign in with Apple', () => {
     expect(me.body.data.linked.apple).toBe(true);
   });
 });
+
+describe('store review login', () => {
+  t('the review email signs in with the fixed code and no other email does', async () => {
+    const { env } = await import('../src/config/env');
+    const before = { e: env.REVIEW_LOGIN_EMAIL, c: env.REVIEW_LOGIN_CODE };
+    env.REVIEW_LOGIN_EMAIL = 'review-test@help.local';
+    env.REVIEW_LOGIN_CODE = '246810';
+    try {
+      await prisma.otpChallenge.deleteMany({ where: { phone: 'review-test@help.local' } });
+      await api().post(`${V1}/auth/email/request`).send({ email: 'Review-Test@help.local' }).expect(200);
+      expect(getLastOtpForTest('review-test@help.local')).toBeUndefined(); // nothing was delivered
+      const ok = await api().post(`${V1}/auth/email/verify`).send({ email: 'review-test@help.local', code: '246810', platform: 'ios' }).expect(200);
+      expect(ok.body.data.tokens.accessToken).toBeTruthy();
+      const other = uniqueEmail();
+      await api().post(`${V1}/auth/email/request`).send({ email: other }).expect(200);
+      await api().post(`${V1}/auth/email/verify`).send({ email: other, code: '246810', platform: 'ios' }).expect(400);
+    } finally {
+      env.REVIEW_LOGIN_EMAIL = before.e;
+      env.REVIEW_LOGIN_CODE = before.c;
+    }
+  });
+});
