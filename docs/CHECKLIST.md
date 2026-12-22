@@ -100,7 +100,7 @@ _Last updated 2026-11-14. Read this first when resuming._
 ## Known issues
 - Mobile chat and SSE assume the API behaviour noted above; nothing has run against a live API yet
 - Admin: Payments totals cover loaded rows only; bundle not code-split
-- iOS 1.0 (build 6) went to App Store review on 2026-12-21 with the old navy/teal icon (apps/ios/assets/icon-ios.png). Android uses the black/orange icon. After launch: copy the Android icon to iOS and ship it as 1.0.1 (needs a new native build and review). China mainland was removed from App Store availability (needs Security Assessment + AIGC filing to add back).
+- iOS 1.0 (build 6) approved and LIVE on the App Store on 2026-12-22: https://apps.apple.com/in/app/help-bharath/id6850120835 . It was submitted 2026-12-21 with the old navy/teal icon (apps/ios/assets/icon-ios.png). Android uses the black/orange icon. After launch: copy the Android icon to iOS and ship it as 1.0.1 (needs a new native build and review). China mainland was removed from App Store availability (needs Security Assessment + AIGC filing to add back).
 
 ## 2026-12-05 iOS app (owner request: separate iPhone app)
 - [x] `apps/ios` (`@help/ios`): separate copy of the Expo app; same API and shared packages. Bundle `com.helpbharath.app`, iPhone only, portrait, privacy manifest, permission texts, no camera/mic/background location, export compliance set, eas.json (simulator/preview/production + submit)
