@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
 import {
   EmailOtpRequestSchema,
   EmailOtpVerifySchema,
@@ -12,7 +11,7 @@ import {
   OtpVerifySchema,
   RefreshSchema,
 } from '@help/validation';
-import { env } from '../../config/env';
+import { limiter } from '../../lib/limiter';
 import { prisma } from '../../lib/core';
 import { ah, notFound, ok, parse } from '../../lib/http';
 import { requireUser } from '../../middleware/auth';
@@ -22,7 +21,9 @@ import { issueSession, rotateRefresh } from './tokens';
 
 export const authRouter = Router();
 
-const strict = rateLimit({ windowMs: 15 * 60_000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => env.NODE_ENV === 'test' });
+const strict = limiter({ name: 'sign-in', windowMs: 15 * 60_000, limit: 20 });
+// Mobile networks put many phones behind one address, and a refused refresh signs the person out: keep this one roomy.
+const refreshLimiter = limiter({ name: 'refresh', windowMs: 15 * 60_000, limit: 300 });
 const meta = (req: import('express').Request, platform: string, deviceName?: string) => ({
   platform,
   deviceName,
@@ -79,7 +80,7 @@ authRouter.post('/apple', strict, ah(async (req, res) => {
   ok(res, { tokens, me: await getMe(userId) });
 }));
 
-authRouter.post('/refresh', strict, ah(async (req, res) => {
+authRouter.post('/refresh', refreshLimiter, ah(async (req, res) => {
   const { refreshToken } = parse(RefreshSchema, req.body);
   ok(res, await rotateRefresh(refreshToken, meta(req, 'unknown')));
 }));

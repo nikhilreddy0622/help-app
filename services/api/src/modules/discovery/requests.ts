@@ -1,7 +1,6 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { limiter } from '../../lib/limiter';
 import { SectorRequestSchema } from '@help/validation';
-import { env } from '../../config/env';
 import { prisma } from '../../lib/core';
 import { ah, badRequest, conflict, created, ok, parse } from '../../lib/http';
 import { requireUser } from '../../middleware/auth';
@@ -10,12 +9,12 @@ import { requireUser } from '../../middleware/auth';
 export const sectorRequestsRouter = Router();
 sectorRequestsRouter.use(requireUser);
 
-const limiter = rateLimit({ windowMs: 24 * 3600_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => env.NODE_ENV === 'test' });
+const requestLimiter = limiter({ name: 'sector-request', windowMs: 24 * 3600_000, limit: 10 });
 
 const row = (r: { id: string; name: string; status: string; createdAt: Date; adminNote: string | null }) =>
   ({ id: r.id, name: r.name, status: r.status, adminNote: r.adminNote, createdAt: r.createdAt.toISOString() });
 
-sectorRequestsRouter.post('/', limiter, ah(async (req, res) => {
+sectorRequestsRouter.post('/', requestLimiter, ah(async (req, res) => {
   const b = parse(SectorRequestSchema, req.body);
   const userId = req.user!.id;
   if (b.parentId && !(await prisma.category.findUnique({ where: { id: b.parentId }, select: { id: true } }))) throw badRequest('Unknown category');

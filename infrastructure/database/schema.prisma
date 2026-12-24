@@ -905,8 +905,44 @@ model AdminUser {
   lastLoginAt       DateTime?
   /// Tokens signed before the latest password change are rejected.
   passwordChangedAt DateTime?
+  /// Wrong passwords in a row; at the limit the account is locked until lockedUntil.
+  failedLogins Int @default(0)
+  lockedUntil DateTime?
+  /// Opt-in second step: a code sent to the admin's email at sign-in.
+  twoFactorEnabled Boolean @default(false)
+  sessions AdminSession[]
+  codes AdminCode[]
   createdAt         DateTime   @default(now())
   auditLogs         AuditLog[]
+}
+
+/// One admin sign-in. Sign-out, password changes and 2FA changes revoke it.
+model AdminSession {
+  id        String    @id @default(cuid())
+  adminId   String
+  ip        String?
+  userAgent String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+}
+
+/// One-time codes for the second sign-in step. Only the hash is stored.
+model AdminCode {
+  id         String    @id @default(cuid())
+  adminId    String
+  purpose    String // LOGIN, TWO_FACTOR_ON
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  admin      AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, createdAt])
 }
 
 model AdminPasswordReset {

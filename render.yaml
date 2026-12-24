@@ -23,6 +23,8 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
+      - key: DATA_ENCRYPTION_KEY   # optional, 32+ random characters; see .env.example before changing
+        sync: false
       - key: CORS_ORIGINS          # e.g. https://help-web.vercel.app,https://help-admin.vercel.app
         sync: false
       - key: PUBLIC_WEB_URL
@@ -93,6 +95,19 @@ services:
     runtime: static
     buildCommand: pnpm install --no-frozen-lockfile && pnpm --filter @help/admin exec vite build
     staticPublishPath: apps/admin/dist
+    headers: # the page's own Content-Security-Policy is built into index.html
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains
     routes:
       - type: rewrite
         source: /*

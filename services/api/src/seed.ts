@@ -56,7 +56,7 @@ export async function seedAdmin() {
     logger.warn('ADMIN_EMAIL / ADMIN_PASSWORD not set; skipping admin seed');
     return;
   }
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await bcrypt.hash(password, 12);
   await prisma.adminUser.upsert({
     where: { email: email.toLowerCase() },
     create: { email: email.toLowerCase(), name: 'Super Admin', role: 'SUPER_ADMIN', passwordHash },

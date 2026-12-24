@@ -1,7 +1,6 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { byUser, limiter } from '../../lib/limiter';
 import { JobPostingSchema, JobPostingUpdateSchema, JobSearchSchema, JobStatusUpdateSchema, lat, lng } from '@help/validation';
-import { env } from '../../config/env';
 import { AppError, ah, created, forbidden, notFound, ok, parse } from '../../lib/http';
 import { prisma } from '../../lib/core';
 import { requireUser } from '../../middleware/auth';
@@ -28,14 +27,9 @@ jobsRouter.get('/', ah(async (req, res) => {
 
 jobsRouter.get('/:id', ah(async (req, res) => ok(res, await getJob(String(req.params.id)))));
 
-const revealLimiter = rateLimit({
-  windowMs: 86_400_000,
-  limit: 30,
-  keyGenerator: (req) => req.user?.id ?? 'anon',
-  skip: () => env.NODE_ENV === 'test',
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  handler: (_req, res) => res.status(429).json({ data: null, error: { code: 'PHONE_REVEAL_LIMIT', message: 'Daily phone reveal limit reached' } }),
+const revealLimiter = limiter({
+  name: 'job-phone-reveal', windowMs: 86_400_000, limit: 30, keyGenerator: byUser,
+  error: { code: 'PHONE_REVEAL_LIMIT', message: 'Daily phone reveal limit reached' },
 });
 
 /** Full extent of the app's involvement in hiring: reveal the provider's phone. No applications, chat or resume upload. */

@@ -3,6 +3,7 @@ import { CreateTicketSchema, TicketMessageSchema, cursorQuery } from '@help/vali
 import { prisma } from '../../lib/core';
 import { AppError, ah, created, notFound, ok, page, parse } from '../../lib/http';
 import { requireUser } from '../../middleware/auth';
+import { assertOwnUploads } from '../media/files';
 import { emitToUser } from '../../realtime/bus';
 import { emailTicketReceived, lastStaffMessageAt, toMessageDto, toTicketDto, ticketDetail, ticketInclude } from './service';
 
@@ -18,6 +19,7 @@ async function ownTicket(id: string, userId: string) {
 
 supportRouter.post('/tickets', ah(async (req, res) => {
   const b = parse(CreateTicketSchema, req.body);
+  assertOwnUploads(b.attachments);
   const userId = req.user!.id;
   if (b.providerId && !(await prisma.providerProfile.findFirst({ where: { id: b.providerId }, select: { id: true } }))) {
     throw notFound('Provider');
@@ -59,6 +61,7 @@ supportRouter.get('/tickets/:id', ah(async (req, res) => {
 
 supportRouter.post('/tickets/:id/messages', ah(async (req, res) => {
   const b = parse(TicketMessageSchema, req.body);
+  assertOwnUploads(b.attachments);
   const t = await ownTicket(String(req.params.id), req.user!.id);
   if (t.status === 'CLOSED') throw new AppError(409, 'TICKET_CLOSED', 'This request is closed. Open a new request.');
   const now = new Date();

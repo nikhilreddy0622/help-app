@@ -155,7 +155,7 @@ describe('admin lists', () => {
     expect(await list({ q: 'provider hide', targetType: 'ProviderProfile' })).toMatchObject([{ adminEmail: admin.email, after: { reason: 'test reason' } }]);
     expect(await list({ targetType: 'Review' })).toEqual([]);
     expect(await list({ to: '2020-01-01' })).toEqual([]);
-    expect((await list({ from: '2020-01-01' })).length).toBe(1);
+    expect((await list({ from: '2020-01-01' })).map((r) => (r as unknown as { action: string }).action).sort()).toEqual(['ADMIN_SIGN_IN', 'PROVIDER_HIDE']);
   });
 
   t('a sub-category can move back to being a main sector, but sectors with work under them stay put', async () => {

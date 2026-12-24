@@ -5,6 +5,7 @@ import type { MyProvider } from '@help/api-client';
 import type { Prisma } from '@prisma/client';
 import { randomInt } from 'node:crypto';
 import { logger, prisma } from '../../lib/core';
+import { open } from '../../lib/seal';
 import { AppError, conflict, notFound } from '../../lib/http';
 import { currentSubscription, refreshDiscoverability } from './entitlement';
 import { subscriptionDto } from '../subscriptions/service';
@@ -162,7 +163,7 @@ export async function myProviderDto(providerId: string): Promise<MyProvider> {
     workingRules: p.availability,
     recommendCount: await prisma.recommendation.count({ where: { providerId: p.id } }),
     saveCount: await prisma.savedProfessional.count({ where: { providerId: p.id } }),
-    details: { gender: p.gender, currentlyWorking: p.currentlyWorking, qualificationLevel: p.qualificationLevel, licenceStatus: p.licenceStatus, licenceNumber: p.licenceNumber, workSetup: p.workSetup, serviceDelivery: p.serviceDelivery, aadhaarLast4: p.aadhaarLast4 },
+    details: { gender: p.gender, currentlyWorking: p.currentlyWorking, qualificationLevel: p.qualificationLevel, licenceStatus: p.licenceStatus, licenceNumber: open(p.licenceNumber), workSetup: p.workSetup, serviceDelivery: p.serviceDelivery, aadhaarLast4: p.aadhaarLast4 },
     verification: { mobile: p.user.phoneVerified, identity: vstate('IDENTITY', p.identityVerified), qualification: vstate('QUALIFICATION', p.qualificationVerified) },
   };
 }

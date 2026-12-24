@@ -5,6 +5,10 @@ import { logger, prisma } from '../../lib/core';
 import { handleSubscriptionEvent, recordPayment } from './service';
 import { verifyWebhookSignature } from './razorpay';
 
+/** The stored copy leaves out the payer's phone, email, card and bank details; we never read them. */
+export const withoutContact = (payload: unknown): Prisma.InputJsonValue =>
+  JSON.parse(JSON.stringify(payload, (k, v) => (['email', 'contact', 'card', 'vpa', 'upi', 'bank_account', 'token', 'customer_details'].includes(k) ? undefined : v))) as Prisma.InputJsonValue;
+
 /**
  * POST /api/v1/payments/webhooks/razorpay — mounted with express.raw() so the
  * signature is checked over the exact bytes Razorpay sent.
@@ -25,7 +29,7 @@ export async function razorpayWebhook(req: Request, res: Response) {
 
   let record;
   try {
-    record = await prisma.webhookEvent.create({ data: { source: 'razorpay', eventId, type: payload.event, payload: payload as unknown as Prisma.InputJsonValue } });
+    record = await prisma.webhookEvent.create({ data: { source: 'razorpay', eventId, type: payload.event, payload: withoutContact(payload) } });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
       const existing = await prisma.webhookEvent.findUnique({ where: { source_eventId: { source: 'razorpay', eventId } } });

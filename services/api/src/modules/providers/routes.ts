@@ -4,7 +4,9 @@ import {
   QuickListingSchema, ContactSettingsSchema, CredentialSchema, PortfolioItemSchema, ProviderBasicsSchema, QuickRepliesSchema, SetStatusSchema, VisibilitySchema, ProviderLocationSchema, ProviderSkillsSchema, ServiceOfferingSchema, SubmitVerificationSchema, cursorQuery, lat, lng,
 } from '@help/validation';
 import { prisma } from '../../lib/core';
-import rateLimit from 'express-rate-limit';
+import { byUser, limiter } from '../../lib/limiter';
+import { seal } from '../../lib/seal';
+import { assertOwnUploads } from '../media/files';
 import { env } from '../../config/env';
 import { AppError, ah, conflict, created, forbidden, notFound, ok, page, parse } from '../../lib/http';
 import { optionalUser, requireUser } from '../../middleware/auth';
@@ -48,7 +50,7 @@ me.post('/', ah(async (req, res) => {
       languages: b.languages,
       qualifications: b.qualifications,
       gender: b.gender, currentlyWorking: b.currentlyWorking, qualificationLevel: b.qualificationLevel,
-      licenceStatus: b.licenceStatus, licenceNumber: b.licenceNumber, workSetup: b.workSetup, serviceDelivery: b.serviceDelivery,
+      licenceStatus: b.licenceStatus, licenceNumber: b.licenceNumber && seal(b.licenceNumber), workSetup: b.workSetup, serviceDelivery: b.serviceDelivery,
       ...(b.serviceDelivery ? { serviceMode: b.serviceDelivery === 'ONLINE' ? 'REMOTE' as const : 'ONSITE' as const } : {}),
       mobileVerified: user.phoneVerified,
     },
@@ -86,7 +88,7 @@ me.post('/quick', ah(async (req, res) => {
     serviceDelivery: b.serviceDelivery, serviceMode: b.serviceDelivery === 'ONLINE' ? ('REMOTE' as const) : ('ONSITE' as const),
     city: b.city, pinCode: b.pinCode, locality: b.locality, lat: b.lat, lng: b.lng,
     ...(b.aadhaar ? { aadhaarLast4: b.aadhaar.slice(-4), aadhaarHash } : {}),
-    ...(b.licenceNumber ? { licenceNumber: b.licenceNumber, licenceStatus: 'YES' as const } : {}),
+    ...(b.licenceNumber ? { licenceNumber: seal(b.licenceNumber), licenceStatus: 'YES' as const } : {}),
     ...(b.bio != null ? { bio: b.bio } : {}),
     ...(b.contactEmail !== undefined ? { contactEmail: b.contactEmail || null } : {}),
     ...workArea(b.workScope, b.workStates),
@@ -114,7 +116,7 @@ me.patch('/', ah(async (req, res) => {
   const b = parse(ProviderBasicsSchema.partial(), req.body);
   const p = await requireOwnProvider(req.user!.id);
   if (b.primaryCategoryId) await assertCategory(b.primaryCategoryId);
-  await prisma.providerProfile.update({ where: { id: p.id }, data: { ...b, ...(b.serviceDelivery ? { serviceMode: b.serviceDelivery === 'ONLINE' ? 'REMOTE' as const : 'ONSITE' as const } : {}) } });
+  await prisma.providerProfile.update({ where: { id: p.id }, data: { ...b, ...(b.licenceNumber ? { licenceNumber: seal(b.licenceNumber) } : {}), ...(b.serviceDelivery ? { serviceMode: b.serviceDelivery === 'ONLINE' ? 'REMOTE' as const : 'ONSITE' as const } : {}) } });
   if (b.avatarUrl) await prisma.user.update({ where: { id: req.user!.id }, data: { avatarUrl: b.avatarUrl } });
   await ensureSlug(p.id);
   await recompute(p.id);
@@ -292,6 +294,7 @@ me.post('/verifications', ah(async (req, res) => {
   const b = parse(SubmitVerificationSchema, req.body);
   const p = await requireOwnProvider(req.user!.id);
   if (await prisma.verification.findFirst({ where: { providerId: p.id, type: b.type, status: 'PENDING' } })) throw conflict('A verification of this type is already pending', 'ALREADY_PENDING');
+  assertOwnUploads([b.documentUrl]);
   const v = await prisma.verification.create({ data: { providerId: p.id, type: b.type, documentUrl: b.documentUrl, label: b.label, status: 'PENDING' } });
   created(res, { id: v.id, status: v.status });
 }));
@@ -317,10 +320,9 @@ providersRouter.get('/id/:helpId', ah(async (req, res) => {
 }));
 
 // ---------- neighbour recommendations ----------
-const recommendLimiter = rateLimit({
-  windowMs: 86_400_000, limit: 20, keyGenerator: (req) => req.user?.id ?? 'anon', skip: () => env.NODE_ENV === 'test',
-  standardHeaders: 'draft-7', legacyHeaders: false,
-  handler: (_req, res) => res.status(429).json({ data: null, error: { code: 'RECOMMEND_LIMIT', message: 'You have recommended a lot of people today. Try again tomorrow.' } }),
+const recommendLimiter = limiter({
+  name: 'recommend', windowMs: 86_400_000, limit: 20, keyGenerator: byUser,
+  error: { code: 'RECOMMEND_LIMIT', message: 'You have recommended a lot of people today. Try again tomorrow.' },
 });
 async function recommendTarget(providerId: string, userId: string) {
   const p = await prisma.providerProfile.findFirst({ where: { id: providerId, deletedAt: null, isDiscoverable: true }, select: { id: true, userId: true } });
@@ -352,14 +354,9 @@ providersRouter.post('/:providerId/block', requireUser, ah(async (req, res) => {
   ok(res, { blocked: true });
 }));
 
-const revealLimiter = rateLimit({
-  windowMs: 86_400_000,
-  limit: 30,
-  keyGenerator: (req) => req.user?.id ?? 'anon',
-  skip: () => env.NODE_ENV === 'test',
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  handler: (_req, res) => res.status(429).json({ data: null, error: { code: 'PHONE_REVEAL_LIMIT', message: 'Daily phone reveal limit reached' } }),
+const revealLimiter = limiter({
+  name: 'phone-reveal', windowMs: 86_400_000, limit: 30, keyGenerator: byUser,
+  error: { code: 'PHONE_REVEAL_LIMIT', message: 'Daily phone reveal limit reached' },
 });
 
 /** Customer action: reveal the provider's phone (login required, provider must allow it). Logged as a contact event. */

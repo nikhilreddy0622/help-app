@@ -8,7 +8,7 @@ declare global {
   namespace Express {
     interface Request {
       user?: { id: string; sessionId: string };
-      admin?: { id: string; role: string };
+      admin?: { id: string; role: string; sessionId: string };
     }
   }
 }
@@ -51,12 +51,14 @@ export function requireAdmin(...roles: AdminRoleName[]) {
       if (!token) throw unauthorized();
       const claims = await verifyAccess(token);
       if (claims.kind !== 'admin' || !claims.role) throw unauthorized();
-      const admin = await prisma.adminUser.findUnique({ where: { id: claims.sub }, select: { isActive: true, role: true, passwordChangedAt: true } });
-      if (!admin?.isActive) throw unauthorized();
+      const session = await prisma.adminSession.findUnique({ where: { id: claims.sid }, select: { adminId: true, revokedAt: true, expiresAt: true, admin: { select: { isActive: true, role: true, passwordChangedAt: true } } } });
+      if (!session || session.revokedAt || session.expiresAt < new Date() || session.adminId !== claims.sub) throw unauthorized('Session ended, please sign in again');
+      const admin = session.admin;
+      if (!admin.isActive) throw unauthorized();
       // Tokens signed before the latest password change/reset are void.
       if ((claims.pv ?? 0) !== (admin.passwordChangedAt?.getTime() ?? 0)) throw unauthorized('Session ended, please sign in again');
       if (admin.role !== 'SUPER_ADMIN' && roles.length && !roles.includes(admin.role)) throw forbidden();
-      req.admin = { id: claims.sub, role: admin.role };
+      req.admin = { id: claims.sub, role: admin.role, sessionId: claims.sid };
       next();
     } catch (e) {
       next(e);

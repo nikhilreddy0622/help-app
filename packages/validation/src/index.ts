@@ -32,6 +32,10 @@ export const SubscriptionStatusSchema = z.enum(SUBSCRIPTION_STATUSES);
 export const PriceUnit = z.enum(['HOURLY', 'PER_VISIT', 'FIXED', 'STARTING_AT', 'PER_DAY', 'PER_SESSION']);
 export const ServiceMode = z.enum(['ONSITE', 'REMOTE', 'BOTH']);
 export const VerificationType = z.enum(['MOBILE', 'IDENTITY', 'QUALIFICATION']);
+/** A web link. Plain .url() also accepts javascript: and data: links, which run code when someone clicks them. */
+const webUrl = (message = 'Enter a full link starting with https://') =>
+  z.string().trim().max(2000).url(message).refine((u) => /^https?:\/\//i.test(u), message);
+
 export const ReportTargetType = z.enum(['PROVIDER', 'USER', 'REVIEW', 'MESSAGE', 'CONVERSATION']);
 export const Platform = z.enum(['web', 'android', 'ios', 'admin']);
 
@@ -76,7 +80,7 @@ export const LinkGoogleSchema = z.object({ idToken: z.string().min(20) });
 export const UpdateMeSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   email: z.string().email().optional(),
-  avatarUrl: z.string().url().optional(),
+  avatarUrl: webUrl().optional(),
   preferredLanguage: z.string().min(2).max(10).optional(),
   city: z.string().max(80).optional(),
   lat: lat.optional(),
@@ -99,8 +103,8 @@ export const ProviderBasicsSchema = z.object({
   bio: z.string().trim().max(2000).optional(),
   languages: z.array(z.string().min(2).max(20)).max(10).default([]),
   qualifications: z.array(z.string().max(120)).max(20).default([]),
-  avatarUrl: z.string().url().optional(),
-  coverUrl: z.string().url().optional(),
+  avatarUrl: webUrl().optional(),
+  coverUrl: webUrl().optional(),
   // Registration details (private).
   gender: Gender.optional(),
   currentlyWorking: z.boolean().optional(),
@@ -127,7 +131,7 @@ export const ProviderLocationSchema = z.object({
 /** One-page listing (owner 2026-12-17): everything needed to be found, in one request. */
 export const QuickListingSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
-  avatarUrl: z.string().url(),
+  avatarUrl: webUrl(),
   primaryCategoryId: id,
   /** What they typed when their work wasn't in the list ("Others"). */
   workTitle: z.string().trim().min(2).max(100).optional(),
@@ -178,7 +182,7 @@ export const AvailabilityExceptionSchema = z.object({
 export const AvailableTodaySchema = z.object({ available: z.boolean() });
 export const PortfolioItemSchema = z.object({
   kind: z.enum(['IMAGE', 'VIDEO', 'LINK', 'CERTIFICATE']),
-  url: z.string().url(),
+  url: webUrl(),
   title: z.string().max(120).optional(),
   description: z.string().max(1000).optional(),
 });
@@ -194,9 +198,9 @@ export const CredentialSchema = z.object({
   issuedOn: yearMonth.optional(),
   expiresOn: yearMonth.optional(),
   credentialId: optText(80),
-  credentialUrl: z.string().trim().url('Enter a full link starting with https://').max(500).optional().or(z.literal('').transform(() => undefined)),
+  credentialUrl: webUrl('Enter a full link starting with https://').optional().or(z.literal('').transform(() => undefined)),
   description: optText(600),
-  mediaUrl: z.string().url().optional(),
+  mediaUrl: webUrl().optional(),
 }).superRefine((v, ctx) => {
   if (v.issuedOn && v.issuedOn > thisMonth()) ctx.addIssue({ code: 'custom', path: ['issuedOn'], message: 'Date cannot be in the future' });
   if (v.expiresOn && v.kind !== 'CERTIFICATE') ctx.addIssue({ code: 'custom', path: ['expiresOn'], message: 'Only certificates can expire' });
@@ -309,7 +313,7 @@ export const UploadSignSchema = z.object({
 // ---------- verification ----------
 export const SubmitVerificationSchema = z.object({
   type: z.enum(['IDENTITY', 'QUALIFICATION']),
-  documentUrl: z.string().url(),
+  documentUrl: webUrl(),
   label: z.string().max(120).optional(),
 });
 
@@ -320,12 +324,13 @@ export const CreateTicketSchema = z.object({
   subject: z.string().trim().min(4).max(120),
   message: z.string().trim().min(10).max(4000),
   providerId: id.optional(),
-  attachments: z.array(z.string().url()).max(4).default([]),
+  attachments: z.array(webUrl()).max(4).default([]),
 });
-export const TicketMessageSchema = z.object({ body: z.string().trim().min(1).max(4000), attachments: z.array(z.string().url()).max(4).default([]) });
+export const TicketMessageSchema = z.object({ body: z.string().trim().min(1).max(4000), attachments: z.array(webUrl()).max(4).default([]) });
 export const TicketStatusSchema = z.object({ status: z.enum(['OPEN', 'WAITING_ON_USER', 'RESOLVED', 'CLOSED']) });
 
 // ---------- admin ----------
+export const AdminCodeSchema = z.object({ challengeId: z.string().min(1).max(60), code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') });
 export const AdminRole = z.enum(['SUPER_ADMIN', 'OPERATIONS', 'SUPPORT', 'FINANCE', 'MODERATOR']);
 export const CategorySchema = z.object({
   name: z.string().min(2).max(60),

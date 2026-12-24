@@ -17,6 +17,7 @@ interface Entry {
   render(url: string, o: { origin: string; apiUrl?: string }): Promise<{ status: number; redirect?: string; html: string; head: string; state: string; ssr: boolean }>;
   sitemapXml(o: { origin: string; apiUrl?: string }): Promise<string>;
   robotsTxt(origin: string): string;
+  securityHeaders(page: string, apiUrl?: string): Record<string, string>;
 }
 
 async function main() {
@@ -24,6 +25,11 @@ async function main() {
   app.disable('x-powered-by');
   app.set('trust proxy', true);
   app.use(compression());
+  // Behind a proxy that also accepts plain HTTP, send people to HTTPS.
+  app.use((req, res, next) => {
+    if (!isProd || req.headers['x-forwarded-proto'] !== 'http' || req.path === '/healthz') { next(); return; }
+    res.redirect(308, `https://${req.get('host')}${req.originalUrl}`);
+  });
 
   let vite: ViteDevServer | undefined;
   let template = '';
@@ -60,6 +66,7 @@ async function main() {
       let page = isProd ? template : await vite!.transformIndexHtml(req.originalUrl, fs.readFileSync(path.join(root, 'index.html'), 'utf-8'));
       page = page.replace('<!--app-head-->', () => result.head).replace('<!--app-html-->', () => result.html).replace('<!--app-state-->', () => result.state);
       res.status(result.status).set('Content-Type', 'text/html');
+      if (isProd) res.set(entry.securityHeaders(page, apiUrl)); // Vite's dev server injects its own inline scripts
       if (result.ssr && result.status === 200) res.set('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
       res.send(page);
     } catch (e) {

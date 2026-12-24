@@ -1,5 +1,10 @@
 # Implementation checklist
 
+## Security audit, 20 checks (owner request, 2026-12-24): DONE on branch `security-audit-20` (not pushed, not deployed)
+- [x] Results and remaining risks: `docs/SECURITY_AUDIT.md`. Fixed: website script injection, admin lockout / second step / server sign-out, unverified-email capture, full account erasure + admin erase, field encryption, CSP + HTTPS, upload checks, packages.
+- [x] Tests: `security.test.ts`, `web-security.test.ts`; whole API suite and all five type checks pass.
+- [ ] By hand: restore drill, uptime alerts, turn on admin sign-in codes, decide autopay on account deletion.
+
 ## Jobs board + swipe nav (owner request, 2026-11-16) — DONE (local, not pushed)
 - [x] Jobs backend: `JobPosting` model + migration `20261116085142_job_postings`, `jobs` module (search/get/reveal-phone/CRUD/status), contract in api-client, DTOs, validation. Verified end to end against Neon. 31/31 existing tests still pass.
 - [~] Mobile swipe navigation: attempted with material-top-tabs pager; it would not register with expo-router (broke the app), so REVERTED. Tabs are tap-only (owner decision 2026-11-16). Swipe deferred to a different approach if revisited.

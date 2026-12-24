@@ -327,7 +327,13 @@ export function createApiClient(opts: ClientOptions) {
       close: (id: string) => post<SupportTicketDto>(`/support/tickets/${id}/close`),
     },
     admin: {
-      login: (email: string, password: string) => post<{ accessToken: string; admin: AdminMe }>('/admin/auth/login', { email, password }),
+      login: (email: string, password: string) => post<{ accessToken: string; admin: AdminMe } | { twoFactorRequired: true; challengeId: string }>('/admin/auth/login', { email, password }),
+      /** Second step: the code emailed by login. */
+      verifyLogin: (challengeId: string, code: string) => post<{ accessToken: string; admin: AdminMe }>('/admin/auth/login/verify', { challengeId, code }),
+      logout: () => post<{ loggedOut: true }>('/admin/auth/logout'),
+      startTwoFactor: (password: string) => post<{ challengeId: string }>('/admin/auth/two-factor/start', { password }),
+      confirmTwoFactor: (challengeId: string, code: string) => post<AdminMe>('/admin/auth/two-factor/confirm', { challengeId, code }),
+      disableTwoFactor: (password: string) => post<AdminMe>('/admin/auth/two-factor/off', { password }),
       /** Always returns ok (no account enumeration); emails a reset link valid 30 min if the admin exists. */
       forgotPassword: (email: string) => post<{ ok: true }>('/admin/auth/forgot', { email }),
       resetPassword: (token: string, password: string) => post<{ ok: true }>('/admin/auth/reset', { token, password }),
@@ -340,6 +346,8 @@ export function createApiClient(opts: ClientOptions) {
       overview: () => get<AdminOverview>('/admin/overview'),
       users: (q?: Query) => paged<AdminRow>('/admin/users', q),
       setUserStatus: (id: string, status: 'ACTIVE' | 'SUSPENDED', reason?: string) => post<AdminRow>(`/admin/users/${id}/status`, { status, reason }),
+      /** Erases the account and its personal data for good (super admin). */
+      eraseUser: (id: string, reason: string) => post<{ erased: true }>(`/admin/users/${id}/erase`, { reason, confirm: 'ERASE' }),
       providers: (q?: Query) => paged<AdminRow>('/admin/providers', q),
       provider: (id: string) => get<AdminRow>(`/admin/providers/${id}`),
       setProviderVisibility: (id: string, hidden: boolean, reason?: string) => post<AdminRow>(`/admin/providers/${id}/visibility`, { hidden, reason }),
@@ -438,7 +446,7 @@ function subscribeSse(
   };
 }
 
-export interface AdminMe { id: string; email: string; name: string; role: 'SUPER_ADMIN' | 'OPERATIONS' | 'SUPPORT' | 'FINANCE' | 'MODERATOR' }
+export interface AdminMe { id: string; email: string; name: string; role: 'SUPER_ADMIN' | 'OPERATIONS' | 'SUPPORT' | 'FINANCE' | 'MODERATOR'; twoFactorEnabled?: boolean }
 /** Admin list rows are flat records; each admin endpoint documents its columns in docs/API.md. */
 export type AdminRow = Record<string, unknown> & { id: string };
 export interface AdminOverview {

@@ -14,6 +14,8 @@ const schema = z.object({
   ADMIN_WEB_URL: z.string().default('http://localhost:5174'),
   JWT_ACCESS_SECRET: z.string().min(32).default('dev-access-secret-change-me-0000000000'),
   JWT_REFRESH_SECRET: z.string().min(32).default('dev-refresh-secret-change-me-000000000'),
+  /** Optional key for encrypting private fields (licence number, Apple token). Falls back to JWT_REFRESH_SECRET. */
+  DATA_ENCRYPTION_KEY: z.string().min(32).optional().or(z.literal('').transform(() => undefined)),
   ACCESS_TOKEN_TTL_SEC: z.coerce.number().default(15 * 60),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(60),
   GOOGLE_CLIENT_IDS: z.string().default(''),

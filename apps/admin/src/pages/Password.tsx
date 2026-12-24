@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AdminResetSchema } from '@help/validation';
 import { api, errMsg } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { Logo } from '../components/Brand';
 import { Button, Card, Field, Input, PageHeader, useActions } from '../components/ui';
 
@@ -95,15 +96,52 @@ export function ChangePassword() {
   };
   return (
     <>
-      <PageHeader title="Change password" subtitle="Use a password you do not use elsewhere" />
+      <PageHeader title="Security" subtitle="Your password and sign-in code" />
       <Card className="max-w-md p-6">
         <form onSubmit={submit} className="space-y-4">
           <Field label="Current password">{(id) => <Input id={id} type="password" autoComplete="current-password" required value={cur} onChange={(e) => setCur(e.target.value)} />}</Field>
           <Field label="New password" hint={issue ?? RULES}>{(id) => <Input id={id} type="password" autoComplete="new-password" required value={pw} onChange={(e) => setPw(e.target.value)} />}</Field>
           <Field label="Confirm new password" hint={confirm && confirm !== pw ? 'Passwords do not match' : undefined}>{(id) => <Input id={id} type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />}</Field>
+          <p className="text-xs text-muted">You will be signed out everywhere and sign in again with the new password.</p>
           <Button type="submit" variant="primary" loading={busy} disabled={!cur || !pw || !!issue || pw !== confirm}>Change password</Button>
         </form>
       </Card>
+      <TwoFactor />
     </>
+  );
+}
+
+/** Optional second step: a code by email at every sign-in. */
+function TwoFactor() {
+  const { toast } = useActions();
+  const { admin, refresh } = useAuth();
+  const [password, setPassword] = useState('');
+  const [challenge, setChallenge] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const on = !!admin?.twoFactorEnabled;
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (on) { refresh(await api.admin.disableTwoFactor(password)); toast('success', 'Sign-in code turned off'); }
+      else if (challenge) { refresh(await api.admin.confirmTwoFactor(challenge, code)); setChallenge(null); setCode(''); toast('success', 'Sign-in code turned on'); }
+      else setChallenge((await api.admin.startTwoFactor(password)).challengeId);
+      setPassword('');
+    } catch (err) { toast('error', errMsg(err)); } finally { setBusy(false); }
+  };
+  return (
+    <Card className="mt-6 max-w-md p-6">
+      <form onSubmit={submit} className="space-y-4">
+        <h2 className="text-lg font-semibold">Sign-in code: {on ? 'on' : 'off'}</h2>
+        <p className="text-sm text-subtle">{on ? 'We email you a code each time you sign in.' : 'Also ask for a code sent to your email each time you sign in. Recommended for everyone with access to people or payments.'}</p>
+        {challenge && !on ? (
+          <Field label={`Code sent to ${admin?.email ?? 'your email'}`}>{(id) => <Input id={id} key="code" inputMode="numeric" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />}</Field>
+        ) : (
+          <Field label="Your password">{(id) => <Input id={id} key="pw" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
+        )}
+        <Button type="submit" variant={on ? 'secondary' : 'primary'} loading={busy} disabled={challenge && !on ? code.length !== 6 : !password}>{on ? 'Turn off' : challenge ? 'Turn on' : 'Email me a code'}</Button>
+      </form>
+    </Card>
   );
 }

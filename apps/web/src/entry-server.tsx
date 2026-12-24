@@ -8,9 +8,12 @@ import { AppProviders, makeQueryClient } from './App';
 import { routes } from './routes';
 import { createServerApi } from './lib/api';
 import { API_URL } from './lib/env';
+import { scriptSafe } from './lib/scriptSafe';
 import { CITIES, cityBySlug, DEFAULT_CITY } from './lib/cities';
 import { POSTS, postBySlug } from './content/blog';
 import { categoriesQuery, homeQuery, isRedirect, parseSearch, profileQuery, redirectPath, searchInfiniteQuery } from './lib/queries';
+
+export { securityHeaders } from './lib/security.server';
 
 export interface RenderOptions { origin: string; apiUrl?: string }
 export interface RenderResult { status: number; redirect?: string; html: string; head: string; state: string; ssr: boolean }
@@ -89,12 +92,15 @@ const SSR_ROUTES: SsrRoute[] = [
 const BOOT_LOADER = `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F7F4EF;font-family:Figtree,system-ui,sans-serif" aria-label="Loading"><img src="/favicon.svg" width="64" height="64" alt="" style="border-radius:16px;animation:hb 1.2s ease-in-out infinite"/><span style="color:#756C60;font-size:14px">Loading help…</span><style>@keyframes hb{50%{opacity:.45}}</style></div>`;
 const CLIENT_ONLY = /^\/(login|account|pro|notifications|support|compare)(\/|$)/;
 
-const serialize = (v: unknown) => JSON.stringify(v).replace(/</g, '\u003c');
+// Profile text ends up in here, so every "<" must be written as \\u003c or a bio could close the script tag and run code.
+const serialize = (v: unknown) => scriptSafe(JSON.stringify(v));
 const headString = (h: HelmetServerState) => [h.title, h.meta, h.link, h.script].map((x) => x.toString()).join('\n');
 
 export async function render(url: string, opts: RenderOptions): Promise<RenderResult> {
   const u = new URL(url, opts.origin);
   const pathname = u.pathname;
+  // Long runs of slashes make the router's path matching very slow, and "//host" would redirect off the site.
+  if (/\/{2,}/.test(pathname)) return { status: 301, redirect: pathname.replace(/\/{2,}/g, '/') + u.search, html: '', head: '', state: '', ssr: false };
   const route = SSR_ROUTES.find((r) => r.re.test(pathname));
   const stateOf = (extra: object) => `<script>window.__APP_STATE__=${serialize({ origin: opts.origin, ...extra })}</script>`;
 

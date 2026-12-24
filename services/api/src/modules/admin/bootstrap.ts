@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { endAdminSessions, hashPassword } from './auth';
 import type { Logger } from 'pino';
 import { prisma } from '../../lib/core';
 
@@ -15,11 +16,12 @@ export async function ensureEnvAdmin(log: Logger) {
   if (password.length < 10) { log.warn('ADMIN_PASSWORD is shorter than 10 characters; admin login not set up'); return; }
   const a = await prisma.adminUser.findUnique({ where: { email } });
   if (a && a.isActive && a.role === 'SUPER_ADMIN' && (await bcrypt.compare(password, a.passwordHash))) return;
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await hashPassword(password);
   await prisma.adminUser.upsert({
     where: { email },
     create: { email, name: 'Super Admin', role: 'SUPER_ADMIN', passwordHash },
-    update: { passwordHash, role: 'SUPER_ADMIN', isActive: true },
+    update: { passwordHash, role: 'SUPER_ADMIN', isActive: true, passwordChangedAt: new Date(), failedLogins: 0, lockedUntil: null },
   });
+  if (a) await endAdminSessions(a.id);
   log.info('Super admin from ADMIN_EMAIL is ready');
 }

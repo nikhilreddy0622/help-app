@@ -1,7 +1,9 @@
+import { Prisma } from '@prisma/client';
 import { env } from '../config/env';
 import { retryEmails } from '../integrations/email';
 import { notifySafe } from '../integrations/notify';
 import { logger, prisma } from '../lib/core';
+import { seal, SEALED } from '../lib/seal';
 import { refreshDiscoverability } from '../modules/providers/entitlement';
 import { applyStatus, reconcileOne } from '../modules/subscriptions/service';
 import { ensureListener, stopRealtime } from '../realtime/bus';
@@ -112,6 +114,28 @@ function istHour(now: Date) {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }).format(now));
 }
 
+/** Used-up sign-in codes and reset tokens are of no use after a day. */
+export async function purgeCodes(now = new Date()) {
+  const old = { expiresAt: { lt: new Date(now.getTime() - 24 * HOUR) } };
+  const [otp, admin, resets] = await Promise.all([
+    prisma.otpChallenge.deleteMany({ where: old }), prisma.adminCode.deleteMany({ where: old }), prisma.adminPasswordReset.deleteMany({ where: old }),
+  ]);
+  await prisma.emailLog.updateMany({ where: { template: { in: ['otp-code', 'admin-password-reset'] }, createdAt: { lt: old.expiresAt.lt } }, data: { vars: Prisma.DbNull } });
+  return { otp: otp.count, admin: admin.count, resets: resets.count };
+}
+
+/** Encrypts private fields saved before encryption existed. Finds nothing once they are all done. */
+export async function sealOldFields(take = 200) {
+  const plain = { not: { startsWith: SEALED }, notIn: [''] };
+  const [pros, ids] = await Promise.all([
+    prisma.providerProfile.findMany({ where: { licenceNumber: plain }, select: { id: true, licenceNumber: true }, take }),
+    prisma.authIdentity.findMany({ where: { appleRefreshToken: plain }, select: { id: true, appleRefreshToken: true }, take }),
+  ]);
+  for (const p of pros) await prisma.providerProfile.updateMany({ where: { id: p.id, licenceNumber: p.licenceNumber }, data: { licenceNumber: seal(p.licenceNumber!) } });
+  for (const i of ids) await prisma.authIdentity.updateMany({ where: { id: i.id, appleRefreshToken: i.appleRefreshToken }, data: { appleRefreshToken: seal(i.appleRefreshToken!) } });
+  return { licences: pros.length, apple: ids.length };
+}
+
 export async function hourlyTick(now = new Date()) {
   if (ticking) return;
   ticking = true;
@@ -119,6 +143,8 @@ export async function hourlyTick(now = new Date()) {
     await safely('subscription-sweep', () => subscriptionSweep(now));
     await safely('status-auto-return', () => statusAutoReturn(now));
     await safely('email-retry', () => retryEmails());
+    await safely('purge-codes', () => purgeCodes(now));
+    await safely('seal-old-fields', () => sealOldFields());
     if (istHour(now) === 9) await safely('renewal-reminders', () => renewalReminders());
   } catch (e) {
     logger.error({ err: e }, 'hourly tick failed');

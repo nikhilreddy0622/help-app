@@ -1,11 +1,13 @@
 import { Router, type Request } from 'express';
 import { categoriesCache } from '../discovery/routes';
 import bcrypt from 'bcryptjs';
-import rateLimit from 'express-rate-limit';
+import { limiter } from '../../lib/limiter';
+import { adminEvent, checkAdminPassword, consumeAdminCode, endAdminSessions, hashPassword, openAdminSession, sendAdminCode } from './auth';
+import { deleteAccount } from '../users/service';
 import { z } from 'zod';
 import type { AdminAnalytics, AdminMe, AdminOverview, AdminRow } from '@help/api-client';
 import {
-  AdminChangePasswordSchema, AdminDecisionSchema, AdminForgotSchema, AdminResetSchema, AdminRole, AdminUserStatusSchema, CategorySchema, PlanSchema, SectorRequestResolveSchema, cursorQuery,
+  AdminChangePasswordSchema, AdminCodeSchema, AdminDecisionSchema, AdminForgotSchema, AdminResetSchema, AdminRole, AdminUserStatusSchema, CategorySchema, PlanSchema, SectorRequestResolveSchema, cursorQuery,
 } from '@help/validation';
 import { Prisma } from '@prisma/client';
 import { stateCodeFromPin, stateName } from '@help/domain';
@@ -15,7 +17,6 @@ import { queueEmail } from '../../integrations/email';
 import { adminTicketRoutes } from '../support/admin';
 import { AppError, ah, conflict, created, notFound, ok, parse, unauthorized } from '../../lib/http';
 import { requireAdmin } from '../../middleware/auth';
-import { signAdminAccess } from '../auth/tokens';
 import { refreshDiscoverability } from '../providers/entitlement';
 import { recompute } from '../providers/service';
 import { recalcRating } from '../reviews/routes';
@@ -46,22 +47,57 @@ async function paged<T extends { id: string }>(req: Request, res: import('expres
   ok(res, items.map(map), { nextCursor: hasMore ? items[items.length - 1]!.id : null });
 }
 
-const adminMe = (a: { id: string; email: string; name: string; role: string }): AdminMe => ({ id: a.id, email: a.email, name: a.name, role: a.role as AdminMe['role'] });
+const adminMe = (a: { id: string; email: string; name: string; role: string; twoFactorEnabled: boolean }): AdminMe => ({ id: a.id, email: a.email, name: a.name, role: a.role as AdminMe['role'], twoFactorEnabled: a.twoFactorEnabled });
 
 // ---------- auth ----------
-const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => env.NODE_ENV === 'test' });
-const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
+const loginLimiter = limiter({ name: 'admin-login', windowMs: 15 * 60_000, limit: 10 });
+const codeLimiter = limiter({ name: 'admin-code', windowMs: 15 * 60_000, limit: 20 });
 
 adminRouter.post('/auth/login', loginLimiter, ah(async (req, res) => {
   const { email, password } = parse(z.object({ email: z.string().email(), password: z.string().min(1).max(200) }), req.body);
-  const admin = await prisma.adminUser.findUnique({ where: { email: email.toLowerCase() } });
-  const valid = await bcrypt.compare(password, admin?.passwordHash ?? DUMMY_HASH);
-  if (!admin || !admin.isActive || !valid) throw unauthorized('Invalid email or password');
-  await prisma.adminUser.update({ where: { id: admin.id }, data: { lastLoginAt: new Date() } });
-  ok(res, { accessToken: await signAdminAccess(admin.id, admin.role, admin.passwordChangedAt?.getTime() ?? 0), admin: adminMe(admin) });
+  const admin = await checkAdminPassword(email, password, req.ip);
+  if (admin.twoFactorEnabled) return ok(res, { twoFactorRequired: true, challengeId: await sendAdminCode(admin, 'LOGIN') });
+  ok(res, { accessToken: await openAdminSession(admin, req), admin: adminMe(admin) });
 }));
 
-const forgotLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => env.NODE_ENV === 'test' });
+/** Second step: the code from the email finishes the sign-in. */
+adminRouter.post('/auth/login/verify', codeLimiter, ah(async (req, res) => {
+  const { challengeId, code } = parse(AdminCodeSchema, req.body);
+  const admin = await consumeAdminCode(challengeId, code, 'LOGIN');
+  ok(res, { accessToken: await openAdminSession(admin, req), admin: adminMe(admin) });
+}));
+
+adminRouter.post('/auth/logout', requireAdmin(), ah(async (req, res) => {
+  await prisma.adminSession.update({ where: { id: req.admin!.sessionId }, data: { revokedAt: new Date() } });
+  await adminEvent(req.admin!.id, 'ADMIN_SIGN_OUT', req.ip);
+  ok(res, { loggedOut: true });
+}));
+
+/** Turning the second step on needs the password, then a code: that proves the email works before it can lock anyone out. */
+adminRouter.post('/auth/two-factor/start', requireAdmin(), codeLimiter, ah(async (req, res) => {
+  const { password } = parse(z.object({ password: z.string().min(1).max(200) }), req.body);
+  const admin = await prisma.adminUser.findUniqueOrThrow({ where: { id: req.admin!.id } });
+  if (!(await bcrypt.compare(password, admin.passwordHash))) throw new AppError(400, 'WRONG_PASSWORD', 'Current password is incorrect');
+  ok(res, { challengeId: await sendAdminCode(admin, 'TWO_FACTOR_ON') });
+}));
+adminRouter.post('/auth/two-factor/confirm', requireAdmin(), codeLimiter, ah(async (req, res) => {
+  const { challengeId, code } = parse(AdminCodeSchema, req.body);
+  const admin = await consumeAdminCode(challengeId, code, 'TWO_FACTOR_ON', req.admin!.id);
+  const upd = await prisma.adminUser.update({ where: { id: admin.id }, data: { twoFactorEnabled: true } });
+  await prisma.adminSession.updateMany({ where: { adminId: admin.id, revokedAt: null, id: { not: req.admin!.sessionId } }, data: { revokedAt: new Date() } });
+  await audit(req, 'ADMIN_2FA_ON', 'AdminUser', admin.id);
+  ok(res, adminMe(upd));
+}));
+adminRouter.post('/auth/two-factor/off', requireAdmin(), codeLimiter, ah(async (req, res) => {
+  const { password } = parse(z.object({ password: z.string().min(1).max(200) }), req.body);
+  const admin = await prisma.adminUser.findUniqueOrThrow({ where: { id: req.admin!.id } });
+  if (!(await bcrypt.compare(password, admin.passwordHash))) throw new AppError(400, 'WRONG_PASSWORD', 'Current password is incorrect');
+  const upd = await prisma.adminUser.update({ where: { id: admin.id }, data: { twoFactorEnabled: false } });
+  await audit(req, 'ADMIN_2FA_OFF', 'AdminUser', admin.id);
+  ok(res, adminMe(upd));
+}));
+
+const forgotLimiter = limiter({ name: 'admin-reset', windowMs: 15 * 60_000, limit: 5 });
 
 /** Always answers ok (no account enumeration). Emails a single-use link valid for 30 minutes. */
 adminRouter.post('/auth/forgot', forgotLimiter, ah(async (req, res) => {
@@ -85,7 +121,8 @@ adminRouter.post('/auth/reset', forgotLimiter, ah(async (req, res) => {
   // Atomic single use.
   const { count } = await prisma.adminPasswordReset.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
   if (!count) throw new AppError(400, 'RESET_TOKEN_INVALID', 'This reset link is invalid or has expired');
-  await prisma.adminUser.update({ where: { id: row.adminId }, data: { passwordHash: await bcrypt.hash(password, 10), passwordChangedAt: new Date() } });
+  await prisma.adminUser.update({ where: { id: row.adminId }, data: { passwordHash: await hashPassword(password), passwordChangedAt: new Date(), failedLogins: 0, lockedUntil: null } });
+  await endAdminSessions(row.adminId);
   await prisma.adminPasswordReset.updateMany({ where: { adminId: row.adminId, usedAt: null }, data: { usedAt: new Date() } });
   await prisma.auditLog.create({ data: { adminId: row.adminId, action: 'ADMIN_PASSWORD_RESET', targetType: 'AdminUser', targetId: row.adminId, ip: req.ip } });
   ok(res, { ok: true });
@@ -95,7 +132,8 @@ adminRouter.post('/auth/change-password', requireAdmin(), ah(async (req, res) =>
   const { currentPassword, newPassword } = parse(AdminChangePasswordSchema, req.body);
   const admin = await prisma.adminUser.findUniqueOrThrow({ where: { id: req.admin!.id } });
   if (!(await bcrypt.compare(currentPassword, admin.passwordHash))) throw new AppError(400, 'WRONG_PASSWORD', 'Current password is incorrect');
-  await prisma.adminUser.update({ where: { id: admin.id }, data: { passwordHash: await bcrypt.hash(newPassword, 10), passwordChangedAt: new Date() } });
+  await prisma.adminUser.update({ where: { id: admin.id }, data: { passwordHash: await hashPassword(newPassword), passwordChangedAt: new Date() } });
+  await endAdminSessions(admin.id);
   await audit(req, 'ADMIN_PASSWORD_CHANGE', 'AdminUser', admin.id);
   ok(res, { ok: true });
 }));
@@ -202,6 +240,17 @@ adminRouter.post('/users/:id/status', requireAdmin('SUPPORT', 'OPERATIONS'), ah(
   }
   await audit(req, 'USER_STATUS', 'User', u.id, { status: u.status }, { status: b.status, reason: b.reason });
   ok(res, { id: upd.id, name: upd.name, email: upd.email, status: upd.status });
+}));
+
+/** Erase a person's account and data for them (for example a deletion request by email). Cannot be undone. */
+adminRouter.post('/users/:id/erase', requireAdmin(), ah(async (req, res) => {
+  if (req.admin!.role !== 'SUPER_ADMIN') throw new AppError(403, 'FORBIDDEN', 'Super admin only');
+  const { reason } = parse(z.object({ reason: z.string().trim().min(3).max(300), confirm: z.literal('ERASE') }), req.body);
+  const u = await prisma.user.findUnique({ where: { id: String(req.params.id) }, select: { id: true, status: true } });
+  if (!u || u.status === 'DELETED') throw notFound('User');
+  await deleteAccount(u.id);
+  await audit(req, 'USER_ERASE', 'User', u.id, undefined, { reason });
+  ok(res, { erased: true });
 }));
 
 // ---------- providers ----------
@@ -577,7 +626,7 @@ adminRouter.post('/admins', requireAdmin(), ah(async (req, res) => {
   if (req.admin!.role !== 'SUPER_ADMIN') throw new AppError(403, 'FORBIDDEN', 'Super admin only');
   const b = parse(z.object({ email: z.string().email(), name: z.string().min(2).max(80), password: z.string().min(10).max(100), role: AdminRole }), req.body);
   if (await prisma.adminUser.findUnique({ where: { email: b.email.toLowerCase() } })) throw conflict('Admin already exists', 'EMAIL_TAKEN');
-  const a = await prisma.adminUser.create({ data: { email: b.email.toLowerCase(), name: b.name, role: b.role, passwordHash: await bcrypt.hash(b.password, 10) } });
+  const a = await prisma.adminUser.create({ data: { email: b.email.toLowerCase(), name: b.name, role: b.role, passwordHash: await hashPassword(b.password) } });
   await audit(req, 'ADMIN_CREATE', 'AdminUser', a.id, undefined, { email: a.email, role: a.role });
   created(res, adminMe(a));
 }));

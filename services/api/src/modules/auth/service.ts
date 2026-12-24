@@ -2,7 +2,8 @@ import { OAuth2Client } from 'google-auth-library';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import type { Me } from '@help/types';
 import { appleClientIds, googleClientIds } from '../../config/env';
-import { prisma } from '../../lib/core';
+import { logger, prisma } from '../../lib/core';
+import { seal } from '../../lib/seal';
 import { AppError, conflict, notFound, unauthorized, unavailable } from '../../lib/http';
 import { queueEmail } from '../../integrations/email';
 import { appleRefreshTokenFor } from '../../integrations/apple';
@@ -42,7 +43,8 @@ export async function verifyAppleIdentityToken(identityToken: string): Promise<A
 
 /** Same linking rules as Google: only a verified email that matches a verified account is linked. */
 export async function upsertAppleUser(a: AppleProfile, name?: string, authorizationCode?: string): Promise<string> {
-  const refresh = await appleRefreshTokenFor(authorizationCode);
+  const token = await appleRefreshTokenFor(authorizationCode);
+  const refresh = token ? seal(token) : null;
   const identity = await prisma.authIdentity.findUnique({ where: { provider_providerUserId: { provider: 'APPLE', providerUserId: a.sub } } });
   if (identity) {
     if (refresh) await prisma.authIdentity.update({ where: { id: identity.id }, data: { appleRefreshToken: refresh } });
@@ -175,9 +177,13 @@ export async function upsertEmailUser(email: string): Promise<string> {
   const identity = await prisma.authIdentity.findUnique({ where: { provider_providerUserId: { provider: 'EMAIL', providerUserId: email } } });
   if (identity) return identity.userId;
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
+  if (existing && !existing.emailVerified) {
+    // Someone typed this address on their account but never proved it is theirs. The person who can read the inbox
+    // must not land in that account: free the address and give them their own.
+    await prisma.user.update({ where: { id: existing.id }, data: { email: null } });
+    logger.warn({ userId: existing.id }, 'unverified email released to its proven owner');
+  } else if (existing) {
     if (existing.status === 'DELETED') throw unauthorized('Account unavailable');
-    if (!existing.emailVerified) await prisma.user.update({ where: { id: existing.id }, data: { emailVerified: true } });
     await prisma.authIdentity.create({ data: { userId: existing.id, provider: 'EMAIL', providerUserId: email, email } });
     return existing.id;
   }

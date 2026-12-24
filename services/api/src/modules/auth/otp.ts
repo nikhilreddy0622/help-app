@@ -62,7 +62,7 @@ export async function requestOtp(identifier: string, channel: OtpChannel = 'PHON
   const review = isReviewLogin(identifier, channel);
   const code = review ? env.REVIEW_LOGIN_CODE! : String(randomInt(0, 1_000_000)).padStart(6, '0');
   const ch = await prisma.otpChallenge.create({ data: { channel, phone: identifier, codeHash: sha256(`${identifier}:${code}`), expiresAt: new Date(Date.now() + OTP_TTL_MS) } });
-  if (review) logger.info({ email: identifier }, 'review login code issued (no email sent)');
+  if (review) logger.info('review login code issued (no email sent)');
   else await deliver(channel, identifier, code, ch.id);
   return { resendAfterSec: RESEND_COOLDOWN_MS / 1000 };
 }
@@ -71,9 +71,13 @@ export async function requestOtp(identifier: string, channel: OtpChannel = 'PHON
 export async function verifyOtp(identifier: string, code: string): Promise<void> {
   const ch = await prisma.otpChallenge.findFirst({ where: { phone: identifier, consumedAt: null }, orderBy: { createdAt: 'desc' } });
   if (!ch || ch.expiresAt < new Date()) throw new AppError(400, 'OTP_EXPIRED', 'OTP expired. Request a new one.');
-  if (ch.attempts >= MAX_ATTEMPTS) throw new AppError(429, 'OTP_LOCKED', 'Too many wrong attempts. Request a new OTP.');
+  // Count the try before comparing, in one step, so parallel guesses cannot get extra tries.
+  const tried = await prisma.otpChallenge.updateMany({ where: { id: ch.id, attempts: { lt: MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } });
+  if (!tried.count) {
+    logger.warn({ challengeId: ch.id }, 'sign-in code locked after repeated wrong tries');
+    throw new AppError(429, 'OTP_LOCKED', 'Too many wrong attempts. Request a new OTP.');
+  }
   if (!safeEqual(ch.codeHash, sha256(`${identifier}:${code}`))) {
-    await prisma.otpChallenge.update({ where: { id: ch.id }, data: { attempts: { increment: 1 } } });
     throw new AppError(400, 'OTP_INVALID', 'Incorrect OTP');
   }
   // Atomic consume guards against double use under concurrency.

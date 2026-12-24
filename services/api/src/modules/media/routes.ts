@@ -9,6 +9,7 @@ import { UploadSignSchema } from '@help/validation';
 import { env } from '../../config/env';
 import { AppError, ah, ok, parse, unavailable } from '../../lib/http';
 import { requireUser } from '../../middleware/auth';
+import { cloudinaryConfigured, contentMatches, UPLOAD_FORMATS } from './files';
 
 export const mediaRouter = Router();
 
@@ -38,11 +39,11 @@ mediaRouter.post('/sign', requireUser, ah(async (req, res) => {
   const type = b.purpose === 'VERIFICATION' ? 'authenticated' : 'upload';
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = `help/${req.user!.id}/${b.purpose.toLowerCase()}`;
-  const params = { folder, timestamp, type };
+  const params = { allowed_formats: UPLOAD_FORMATS[b.purpose]!, folder, timestamp, type };
   const signature = cloudinary.utils.api_sign_request(params, env.CLOUDINARY_API_SECRET!);
   const out: UploadSignature = {
     uploadUrl: `https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/${resource}/upload`,
-    fields: { api_key: env.CLOUDINARY_API_KEY!, timestamp: String(timestamp), signature, folder, type },
+    fields: { api_key: env.CLOUDINARY_API_KEY!, timestamp: String(timestamp), signature, folder, type, allowed_formats: params.allowed_formats },
     publicUrlBase: `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/${resource}/${type}/`,
     maxBytes: LIMITS[b.contentType]!,
   };
@@ -58,9 +59,6 @@ export const LOCAL_UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'application/pdf': 'pdf', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/aac': 'aac' };
 const TOKEN_TTL_S = 10 * 60;
 
-function cloudinaryConfigured() {
-  return !!(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
-}
 const origin = (req: Request) => `${req.protocol}://${req.get('host')}`;
 const sign = (payload: string) => createHmac('sha256', env.JWT_ACCESS_SECRET).update(`local-upload:${payload}`).digest('hex');
 
@@ -93,10 +91,12 @@ mediaRouter.post('/local-upload', ah(async (req, res) => {
   if (!(file instanceof Blob)) throw new AppError(422, 'NO_FILE', 'No file received');
   if (file.size > LIMITS[contentType]!) throw new AppError(413, 'TOO_LARGE', 'File is too large');
   if (file.type && file.type !== contentType) throw new AppError(422, 'UNSUPPORTED_TYPE', 'File type does not match');
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (!contentMatches(contentType, bytes)) throw new AppError(422, 'UNSUPPORTED_TYPE', 'This file is not the type it claims to be');
   const rel = path.posix.join(userId, purpose.toLowerCase(), `${Date.now()}-${randomBytes(6).toString('hex')}.${EXT[contentType]}`);
   const abs = path.join(LOCAL_UPLOAD_DIR, rel);
   await mkdir(path.dirname(abs), { recursive: true });
-  await writeFile(abs, Buffer.from(await file.arrayBuffer()));
+  await writeFile(abs, bytes);
   // Cloudinary-shaped response so the existing web/mobile upload code reads it unchanged.
   res.status(201).json({ secure_url: `${origin(req)}/uploads/${rel}`, public_id: rel });
 }));

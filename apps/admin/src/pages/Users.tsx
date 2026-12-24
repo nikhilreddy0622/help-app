@@ -1,12 +1,14 @@
 import { api } from '../lib/api';
 import { get } from '../lib/format';
 import { useState } from 'react';
+import { useAuth } from '../lib/auth';
 import { Button, Input, PageHeader, useActions } from '../components/ui';
 import { ListView, useDebounced } from '../components/ListView';
 import { col } from '../components/cols';
 
 export function Users() {
   const { run } = useActions();
+  const { admin } = useAuth();
   const [city, setCity] = useState(() => new URLSearchParams(location.search).get('city') ?? '');
   const dcity = useDebounced(city.trim());
   return (
@@ -27,11 +29,14 @@ export function Users() {
         actions={(r) => {
           const suspended = get(r, 'status') === 'SUSPENDED';
           const name = String(get(r, 'name', 'email') ?? 'this user');
-          return suspended ? (
+          const erase = admin?.role === 'SUPER_ADMIN' && get(r, 'status') !== 'DELETED' && (
+            <Button size="sm" variant="ghost" onClick={() => run({ title: 'Erase account', description: `Erase ${name}? Their profile, messages, photos and contact details are deleted for good. This cannot be undone. Use it only when they asked for it.`, confirmLabel: 'Erase for good', danger: true, noteLabel: 'Reason', noteRequired: true, success: 'Account erased' }, (n) => api.admin.eraseUser(r.id, n ?? ''))}>Erase</Button>
+          );
+          return <span className="inline-flex gap-1">{suspended ? (
             <Button size="sm" onClick={() => run({ title: 'Reactivate user', description: `Reactivate ${name}? They will be able to sign in again.`, confirmLabel: 'Reactivate', noteLabel: 'Reason', success: 'User reactivated' }, (n) => api.admin.setUserStatus(r.id, 'ACTIVE', n || undefined))}>Reactivate</Button>
           ) : (
             <Button size="sm" variant="danger" onClick={() => run({ title: 'Suspend user', description: `Suspend ${name}? They will be signed out and blocked.`, confirmLabel: 'Suspend', danger: true, noteLabel: 'Reason', noteRequired: true, success: 'User suspended' }, (n) => api.admin.setUserStatus(r.id, 'SUSPENDED', n))}>Suspend</Button>
-          );
+          )}{erase}</span>;
         }}
       />
     </>

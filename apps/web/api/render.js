@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { render, robotsTxt, sitemapXml } from '../dist/server/entry-server.js';
+import { render, robotsTxt, securityHeaders, sitemapXml } from '../dist/server/entry-server.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const template = fs.readFileSync(path.join(here, '../dist/server/template.html'), 'utf-8');
@@ -39,6 +39,7 @@ export default async function handler(req, res) {
       .replace('<!--app-html-->', () => result.html)
       .replace('<!--app-state-->', () => result.state);
     res.statusCode = result.status;
+    for (const [k, v] of Object.entries(securityHeaders(page, apiUrl))) res.setHeader(k, v);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', result.ssr && result.status === 200
       ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=600'

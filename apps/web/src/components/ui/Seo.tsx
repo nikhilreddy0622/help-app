@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { scriptSafe } from '../../lib/scriptSafe';
 import { useSite } from '../../state/SiteContext';
 import { useUnread } from '../../state/RealtimeContext';
 
@@ -25,7 +26,7 @@ export function Seo({ title, description, path, noindex, image, type = 'website'
       {url && <meta property="og:url" content={url} />}
       <meta property="og:image" content={image ?? `${origin}/og-default.png`} />
       <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
-      {jsonLd.map((j, i) => <script key={i} type="application/ld+json">{j}</script>)}
+      {jsonLd.map((j, i) => <script key={i} type="application/ld+json">{scriptSafe(j)}</script>)}
     </Helmet>
   );
 }

@@ -3,9 +3,15 @@ import { PrismaClient } from '@prisma/client';
 import pino from 'pino';
 import { env, isProd } from '../config/env';
 
+/** Never written to the logs, at the top level or one level down. */
+export const LOG_REDACT = [
+  'req.headers.authorization', 'req.headers.cookie',
+  ...['password', 'newPassword', 'currentPassword', 'accessToken', 'refreshToken', 'idToken', 'identityToken', 'token', 'code', 'aadhaar', 'phone', 'email', 'to'].flatMap((k) => [k, `*.${k}`]),
+];
+
 export const logger = pino({
   level: env.NODE_ENV === 'test' ? 'silent' : isProd ? 'info' : 'debug',
-  redact: ['req.headers.authorization', 'req.headers.cookie', '*.refreshToken', '*.code', '*.idToken'],
+  redact: LOG_REDACT,
   ...(isProd ? {} : { transport: { target: 'pino-pretty', options: { singleLine: true } } }),
 });
 

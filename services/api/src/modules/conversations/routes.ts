@@ -1,8 +1,7 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { byUser, limiter } from '../../lib/limiter';
 import { z } from 'zod';
 import { SendMessageSchema, StartConversationSchema, cursorQuery } from '@help/validation';
-import { env } from '../../config/env';
 import { prisma } from '../../lib/core';
 import { ah, created, ok, page, parse } from '../../lib/http';
 import { requireUser } from '../../middleware/auth';
@@ -11,14 +10,7 @@ import { convoInclude, loadConversationFor, markRead, messageDto, sendMessage, s
 export const conversationsRouter = Router();
 conversationsRouter.use(requireUser);
 
-const sendLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 30,
-  keyGenerator: (req) => req.user?.id ?? 'anon',
-  skip: () => env.NODE_ENV === 'test',
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-});
+const sendLimiter = limiter({ name: 'chat-send', windowMs: 60_000, limit: 30, keyGenerator: byUser });
 
 conversationsRouter.post('/', sendLimiter, ah(async (req, res) => {
   const b = parse(StartConversationSchema, req.body);

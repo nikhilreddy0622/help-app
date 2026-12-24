@@ -100,7 +100,11 @@ Push respects preferences and quiet hours unless `important`; PAYMENTS/ACCOUNT e
 ## Admin (`/admin`, every mutation writes an AuditLog)
 | Method | Path | Roles | Purpose |
 |---|---|---|---|
-| POST | /admin/auth/login | - | Email + password |
+| POST | /admin/auth/login | - | Email + password. Returns `{ accessToken, admin }`, or `{ twoFactorRequired, challengeId }` when a code was emailed. 8 wrong passwords lock the account for 15 minutes |
+| POST | /admin/auth/login/verify | - | `{ challengeId, code }` finishes the second step (5 minutes, 5 tries) |
+| POST | /admin/auth/logout | any | Ends this session on the server |
+| POST | /admin/auth/two-factor/start, /confirm, /off | any | Turn the emailed sign-in code on (password, then code) or off (password) |
+| POST | /admin/users/:id/erase | SUPER_ADMIN | `{ reason, confirm: 'ERASE' }`: same erasure as in-app deletion, cannot be undone |
 | POST | /admin/auth/forgot, /admin/auth/reset | - | Always-ok reset email (link valid 30 min, single use); reset invalidates earlier tokens |
 | GET | /admin/auth/me | any | Current admin |
 | POST | /admin/auth/change-password | any | Needs current password; invalidates earlier tokens |
