@@ -168,7 +168,7 @@ adminRouter.get('/users', requireAdmin('SUPPORT', 'OPERATIONS'), ah(async (req, 
     ...(q.status ? { status: q.status as 'ACTIVE' } : { status: { not: 'DELETED' } }),
     ...(q.role === 'PROVIDER' ? { provider: { isNot: null } } : q.role === 'CUSTOMER' ? { provider: { is: null } } : {}),
     ...(q.city ? { OR: [{ city: { contains: q.city, mode: 'insensitive' } }, { provider: { city: { contains: q.city, mode: 'insensitive' } } }] } : {}),
-    ...(q.q ? { AND: [{ OR: [{ email: { contains: q.q, mode: 'insensitive' } }, { name: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q } }, { provider: { displayName: { contains: q.q, mode: 'insensitive' } } }] }] } : {}),
+    ...(q.q ? { AND: [{ OR: [{ id: q.q }, { email: { contains: q.q, mode: 'insensitive' } }, { name: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q } }, { provider: { displayName: { contains: q.q, mode: 'insensitive' } } }] }] } : {}),
   };
   await paged(req, res, (a) => prisma.user.findMany({
     where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -205,20 +205,28 @@ adminRouter.post('/users/:id/status', requireAdmin('SUPPORT', 'OPERATIONS'), ah(
 }));
 
 // ---------- providers ----------
-const providerRow = (p: Prisma.ProviderProfileGetPayload<{ include: { user: { select: { email: true; phone: true } }; primaryCategory: { select: { name: true } } } }>): AdminRow => ({
+const providerRow = (p: Prisma.ProviderProfileGetPayload<{ include: { user: { select: { email: true; phone: true } }; primaryCategory: { select: { name: true } }; subscriptions: { select: { status: true } } } }>): AdminRow => ({
   id: p.id, displayName: p.displayName, slug: p.slug, status: p.status, isDiscoverable: p.isDiscoverable, hiddenByAdmin: p.hiddenByAdmin,
   presence: p.presenceStatus, statusMessage: p.statusMessage, statusUntil: iso(p.statusUntil), statusUpdatedAt: iso(p.statusUpdatedAt), isPaused: p.isPaused,
   category: p.primaryCategory?.name ?? null, city: p.city, email: p.user.email, phone: p.user.phone, ratingAvg: p.ratingAvg, ratingCount: p.ratingCount,
   completeness: p.completeness, verificationLevel: p.verificationLevel, identityVerified: p.identityVerified, qualificationVerified: p.qualificationVerified,
-  sponsoredUntil: iso(p.sponsoredUntil), createdAt: iso(p.createdAt),
+  sponsoredUntil: iso(p.sponsoredUntil), createdAt: iso(p.createdAt), subscriptionStatus: p.subscriptions[0]?.status ?? null,
 });
-const providerAdminInclude = { user: { select: { email: true, phone: true } }, primaryCategory: { select: { name: true } } } as const;
+const providerAdminInclude = {
+  user: { select: { email: true, phone: true } }, primaryCategory: { select: { name: true } },
+  subscriptions: { select: { status: true }, orderBy: { createdAt: 'desc' }, take: 1 },
+} satisfies Prisma.ProviderProfileInclude;
+const boolQuery = z.enum(['true', 'false']).transform((v) => v === 'true').optional();
+const SUB_STATUSES = ['INCOMPLETE', 'PENDING', 'ACTIVE', 'PAST_DUE', 'CANCELLED', 'EXPIRED', 'HALTED'] as const;
 
 adminRouter.get('/providers', requireAdmin('OPERATIONS', 'SUPPORT', 'MODERATOR'), ah(async (req, res) => {
-  const q = parse(listQuery, req.query);
+  const q = parse(listQuery.extend({ sponsored: boolQuery, discoverable: boolQuery, subscription: z.enum([...SUB_STATUSES, 'NONE']).optional() }), req.query);
   const where: Prisma.ProviderProfileWhereInput = {
     ...(q.status ? { status: q.status as 'DRAFT' } : {}),
-    ...(q.q ? { OR: [{ displayName: { contains: q.q, mode: 'insensitive' } }, { city: { contains: q.q, mode: 'insensitive' } }, { user: { email: { contains: q.q, mode: 'insensitive' } } }] } : {}),
+    ...(q.sponsored === undefined ? {} : q.sponsored ? { sponsoredUntil: { gt: new Date() } } : { NOT: { sponsoredUntil: { gt: new Date() } } }),
+    ...(q.discoverable === undefined ? {} : { isDiscoverable: q.discoverable }),
+    ...(q.subscription ? { subscriptions: q.subscription === 'NONE' ? { none: {} } : { some: { status: q.subscription }, ...(q.subscription === 'ACTIVE' ? {} : { none: { status: 'ACTIVE' } }) } } : {}),
+    ...(q.q ? { OR: [{ displayName: { contains: q.q, mode: 'insensitive' } }, { city: { contains: q.q, mode: 'insensitive' } }, { user: { email: { contains: q.q, mode: 'insensitive' } } }, { user: { phone: { contains: q.q } } }] } : {}),
   };
   await paged(req, res, (a) => prisma.providerProfile.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: providerAdminInclude, ...a }), providerRow, q.limit, q.cursor);
 }));
@@ -272,6 +280,10 @@ adminRouter.patch('/categories/:id', requireAdmin('OPERATIONS'), ah(async (req, 
   const b = parse(CategorySchema.partial(), req.body);
   const before = await prisma.category.findUnique({ where: { id: String(req.params.id) } });
   if (!before) throw notFound('Category');
+  // Only two levels: a sector that has work under it cannot itself go under another one.
+  if (b.parentId && (b.parentId === before.id || await prisma.category.count({ where: { parentId: before.id } }))) {
+    throw conflict('This sector has work under it, so it cannot be moved under another one', 'CATEGORY_HAS_CHILDREN');
+  }
   const c = await prisma.category.update({ where: { id: before.id }, data: b });
   categoriesCache.clear();
   await audit(req, 'CATEGORY_UPDATE', 'Category', c.id, catRow(before), b);
@@ -404,8 +416,12 @@ const verifRow = (v: Prisma.VerificationGetPayload<{ include: { provider: { sele
 const verifInclude = { provider: { select: { displayName: true, slug: true } } } as const;
 
 adminRouter.get('/verifications', requireAdmin('OPERATIONS', 'SUPPORT'), ah(async (req, res) => {
-  const q = parse(listQuery, req.query);
-  const where: Prisma.VerificationWhereInput = { status: (q.status as 'PENDING') ?? 'PENDING' };
+  const q = parse(listQuery.extend({ type: z.enum(['MOBILE', 'IDENTITY', 'QUALIFICATION']).optional() }), req.query);
+  const where: Prisma.VerificationWhereInput = {
+    ...(q.status ? { status: q.status as 'PENDING' } : {}),
+    ...(q.type ? { type: q.type } : {}),
+    ...(q.q ? { provider: { displayName: { contains: q.q, mode: 'insensitive' } } } : {}),
+  };
   await paged(req, res, (a) => prisma.verification.findMany({ where, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], include: verifInclude, ...a }), verifRow, q.limit, q.cursor);
 }));
 
@@ -462,9 +478,12 @@ adminRouter.patch('/plans/:id', requireAdmin('FINANCE'), ah(async (req, res) => 
 
 adminRouter.get('/subscriptions', requireAdmin('FINANCE', 'OPERATIONS', 'SUPPORT'), ah(async (req, res) => {
   const q = parse(listQuery, req.query);
-  const where: Prisma.SubscriptionWhereInput = q.status ? { status: q.status as 'ACTIVE' } : {};
+  const where: Prisma.SubscriptionWhereInput = {
+    ...(q.status ? { status: q.status as 'ACTIVE' } : {}),
+    ...(q.q ? { provider: { displayName: { contains: q.q, mode: 'insensitive' } } } : {}),
+  };
   await paged(req, res, (a) => prisma.subscription.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: { plan: true, provider: { select: { displayName: true } } }, ...a }),
-    (s) => ({ id: s.id, providerId: s.providerId, providerName: s.provider.displayName, plan: s.plan.code, status: s.status, razorpaySubscriptionId: s.razorpaySubscriptionId, currentPeriodEnd: iso(s.currentPeriodEnd), pastDueSince: iso(s.pastDueSince), cancelAtPeriodEnd: s.cancelAtPeriodEnd, createdAt: iso(s.createdAt) }),
+    (s) => ({ id: s.id, providerId: s.providerId, providerName: s.provider.displayName, plan: s.plan.code, planName: s.plan.name, pricePaise: s.plan.pricePaise, status: s.status, razorpaySubscriptionId: s.razorpaySubscriptionId, currentPeriodEnd: iso(s.currentPeriodEnd), pastDueSince: iso(s.pastDueSince), cancelAtPeriodEnd: s.cancelAtPeriodEnd, createdAt: iso(s.createdAt) }),
     q.limit, q.cursor);
 }));
 adminRouter.post('/subscriptions/:id/reconcile', requireAdmin('FINANCE', 'OPERATIONS'), ah(async (req, res) => {
@@ -477,7 +496,10 @@ adminRouter.post('/subscriptions/:id/reconcile', requireAdmin('FINANCE', 'OPERAT
 }));
 adminRouter.get('/payments', requireAdmin('FINANCE'), ah(async (req, res) => {
   const q = parse(listQuery, req.query);
-  const where: Prisma.PaymentWhereInput = q.status ? { status: q.status as 'CAPTURED' } : {};
+  const where: Prisma.PaymentWhereInput = {
+    ...(q.status ? { status: q.status as 'CAPTURED' } : {}),
+    ...(q.q ? { OR: [{ razorpayPaymentId: { contains: q.q } }, { subscription: { provider: { displayName: { contains: q.q, mode: 'insensitive' } } } }] } : {}),
+  };
   await paged(req, res, (a) => prisma.payment.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: { subscription: { select: { providerId: true, provider: { select: { displayName: true } } } } }, ...a }),
     (p) => ({ id: p.id, razorpayPaymentId: p.razorpayPaymentId, providerId: p.subscription.providerId, providerName: p.subscription.provider.displayName, amountPaise: p.amountPaise, status: p.status, method: p.method, failureReason: p.failureReason, paidAt: iso(p.paidAt), createdAt: iso(p.createdAt) }),
     q.limit, q.cursor);
@@ -491,7 +513,10 @@ const reviewAdminInclude = { author: { select: { name: true } }, provider: { sel
 
 adminRouter.get('/reviews', requireAdmin('MODERATOR', 'SUPPORT'), ah(async (req, res) => {
   const q = parse(listQuery, req.query);
-  const where: Prisma.ReviewWhereInput = q.status ? { status: q.status as 'VISIBLE' } : {};
+  const where: Prisma.ReviewWhereInput = {
+    ...(q.status ? { status: q.status as 'VISIBLE' } : {}),
+    ...(q.q ? { OR: [{ comment: { contains: q.q, mode: 'insensitive' } }, { provider: { displayName: { contains: q.q, mode: 'insensitive' } } }, { author: { name: { contains: q.q, mode: 'insensitive' } } }] } : {}),
+  };
   await paged(req, res, (a) => prisma.review.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: reviewAdminInclude, ...a }), reviewRow, q.limit, q.cursor);
 }));
 adminRouter.post('/reviews/:id/moderate', requireAdmin('MODERATOR'), ah(async (req, res) => {
@@ -514,8 +539,12 @@ const reportRow = (r: Prisma.ReportGetPayload<{ include: { reporter: { select: {
 const reportInclude = { reporter: { select: { name: true, email: true } } } as const;
 
 adminRouter.get('/reports', requireAdmin('MODERATOR', 'SUPPORT'), ah(async (req, res) => {
-  const q = parse(listQuery, req.query);
-  const where: Prisma.ReportWhereInput = q.status ? { status: q.status as 'OPEN' } : {};
+  const q = parse(listQuery.extend({ type: z.string().max(40).optional() }), req.query);
+  const where: Prisma.ReportWhereInput = {
+    ...(q.status ? { status: q.status as 'OPEN' } : {}),
+    ...(q.type ? { targetType: q.type } : {}),
+    ...(q.q ? { OR: [{ reason: { contains: q.q, mode: 'insensitive' } }, { details: { contains: q.q, mode: 'insensitive' } }, { reporter: { name: { contains: q.q, mode: 'insensitive' } } }] } : {}),
+  };
   await paged(req, res, (a) => prisma.report.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: reportInclude, ...a }), reportRow, q.limit, q.cursor);
 }));
 adminRouter.post('/reports/:id/resolve', requireAdmin('MODERATOR', 'SUPPORT'), ah(async (req, res) => {
@@ -530,8 +559,11 @@ adminRouter.post('/reports/:id/resolve', requireAdmin('MODERATOR', 'SUPPORT'), a
 // ---------- audit logs / admins (SUPER_ADMIN only) ----------
 adminRouter.get('/audit-logs', requireAdmin(), ah(async (req, res) => {
   if (req.admin!.role !== 'SUPER_ADMIN') throw new AppError(403, 'FORBIDDEN', 'Super admin only');
-  const q = parse(listQuery.extend({ targetType: z.string().optional(), adminId: z.string().optional() }), req.query);
-  const where: Prisma.AuditLogWhereInput = { ...(q.targetType ? { targetType: q.targetType } : {}), ...(q.adminId ? { adminId: q.adminId } : {}), ...(q.q ? { action: { contains: q.q, mode: 'insensitive' } } : {}) };
+  const q = parse(listQuery.extend({ targetType: z.string().max(60).optional(), adminId: z.string().optional(), from: z.string().date().optional(), to: z.string().date().optional() }), req.query);
+  const where: Prisma.AuditLogWhereInput = { ...(q.targetType ? { targetType: q.targetType } : {}), ...(q.adminId ? { adminId: q.adminId } : {}), ...(q.q ? { OR: [{ action: { contains: q.q.replace(/\s+/g, '_'), mode: 'insensitive' } }, { admin: { email: { contains: q.q, mode: 'insensitive' } } }] } : {}),
+    // Dates are whole days in India time.
+    ...(q.from || q.to ? { createdAt: { ...(q.from ? { gte: new Date(`${q.from}T00:00:00+05:30`) } : {}), ...(q.to ? { lte: new Date(`${q.to}T23:59:59.999+05:30`) } : {}) } } : {}),
+  };
   await paged(req, res, (a) => prisma.auditLog.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: { admin: { select: { email: true } } }, ...a }),
     (l) => ({ id: l.id, adminId: l.adminId, adminEmail: l.admin.email, action: l.action, targetType: l.targetType, targetId: l.targetId, before: l.before, after: l.after, ip: l.ip, createdAt: iso(l.createdAt) }),
     q.limit, q.cursor);

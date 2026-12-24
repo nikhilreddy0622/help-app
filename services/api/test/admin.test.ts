@@ -103,3 +103,69 @@ describe('admin support desk', () => {
     expect(await prisma.auditLog.count({ where: { adminId: admin.id, targetId: id } })).toBe(1);
   });
 });
+
+describe('admin lists', () => {
+  type Row = Record<string, unknown> & { id: string };
+  /** A published professional with one sponsored, subscribed, reviewed profile, under a unique name. */
+  async function seedProvider(name: string, extra: { sponsoredUntil?: Date } = {}) {
+    const u = await loginPhone();
+    const p = await prisma.providerProfile.create({ data: { userId: u.userId, slug: `t-${rand(10).toLowerCase()}`, displayName: name, ...extra } });
+    return { p, userId: u.userId };
+  }
+
+  t('filters and searches really narrow the lists, and rows carry what the screens show', async () => {
+    const admin = await makeAdmin();
+    const auth = { Authorization: `Bearer ${(await login(admin.email)).body.data.accessToken}` };
+    const list = async (path: string, q: Record<string, string>) => (await api().get(`${V1}/admin/${path}`).set(auth).query({ limit: 100, ...q }).expect(200)).body.data as Row[];
+    const tag = rand(8);
+    const a = await seedProvider(`Asha ${tag}`, { sponsoredUntil: new Date(Date.now() + 86_400_000) });
+    const b = await seedProvider(`Bala ${tag}`, { sponsoredUntil: new Date(Date.now() - 86_400_000) });
+
+    // Only current sponsorships count as sponsored.
+    expect((await list('providers', { q: tag })).map((r) => r.id).sort()).toEqual([a.p.id, b.p.id].sort());
+    expect((await list('providers', { q: tag, sponsored: 'true' })).map((r) => r.id)).toEqual([a.p.id]);
+    expect(await list('providers', { q: tag, discoverable: 'true' })).toEqual([]);
+
+    const plan = await prisma.subscriptionPlan.create({ data: { code: `T_${rand(8).toUpperCase()}`, name: 'Test plan', interval: 'MONTHLY', pricePaise: 900 } });
+    await prisma.subscription.create({ data: { providerId: a.p.id, planId: plan.id, status: 'ACTIVE', razorpaySubscriptionId: `sub_t_${rand(10)}` } });
+    expect((await list('providers', { q: tag, subscription: 'ACTIVE' })).map((r) => [r.id, r.subscriptionStatus])).toEqual([[a.p.id, 'ACTIVE']]);
+    expect((await list('providers', { q: tag, subscription: 'NONE' })).map((r) => r.id)).toEqual([b.p.id]);
+    expect(await list('subscriptions', { q: `Asha ${tag}` })).toMatchObject([{ planName: 'Test plan', pricePaise: 900 }]);
+    expect(await list('subscriptions', { q: `Bala ${tag}` })).toEqual([]);
+
+    await prisma.verification.createMany({ data: [{ providerId: a.p.id, type: 'IDENTITY' }, { providerId: a.p.id, type: 'QUALIFICATION', status: 'APPROVED' }] });
+    expect((await list('verifications', { q: tag })).length).toBe(2);
+    expect((await list('verifications', { q: tag, type: 'IDENTITY' })).map((r) => r.type)).toEqual(['IDENTITY']);
+
+    await prisma.report.create({ data: { reporterId: b.userId, targetType: 'PROVIDER', targetId: a.p.id, reason: 'SPAM', details: `note ${tag}` } });
+    expect((await list('reports', { q: tag, type: 'PROVIDER' })).length).toBe(1);
+    expect(await list('reports', { q: tag, type: 'REVIEW' })).toEqual([]);
+
+    // One exact person, used by links from the support desk.
+    expect((await list('users', { q: a.userId })).map((r) => r.id)).toEqual([a.userId]);
+    await api().get(`${V1}/admin/providers`).set(auth).query({ sponsored: 'maybe' }).expect(422);
+  });
+
+  t('activity log filters by area, words and day', async () => {
+    const admin = await makeAdmin();
+    const auth = { Authorization: `Bearer ${(await login(admin.email)).body.data.accessToken}` };
+    const { p } = await seedProvider(`Log ${rand(8)}`);
+    await api().post(`${V1}/admin/providers/${p.id}/visibility`).set(auth).send({ hidden: true, reason: 'test reason' }).expect(200);
+    const list = async (q: Record<string, string>) => (await api().get(`${V1}/admin/audit-logs`).set(auth).query({ adminId: admin.id, ...q }).expect(200)).body.data as Row[];
+    expect(await list({ q: 'provider hide', targetType: 'ProviderProfile' })).toMatchObject([{ adminEmail: admin.email, after: { reason: 'test reason' } }]);
+    expect(await list({ targetType: 'Review' })).toEqual([]);
+    expect(await list({ to: '2020-01-01' })).toEqual([]);
+    expect((await list({ from: '2020-01-01' })).length).toBe(1);
+  });
+
+  t('a sub-category can move back to being a main sector, but sectors with work under them stay put', async () => {
+    const admin = await makeAdmin();
+    const auth = { Authorization: `Bearer ${(await login(admin.email)).body.data.accessToken}` };
+    const mk = async (parentId?: string) => (await api().post(`${V1}/admin/categories`).set(auth).send({ name: `Cat ${rand(6)}`, slug: `t-${rand(10)}`, parentId }).expect(201)).body.data as Row;
+    const main = await mk(); const other = await mk(); const sub = await mk(main.id);
+    await api().patch(`${V1}/admin/categories/${main.id}`).set(auth).send({ parentId: other.id }).expect(409);
+    const moved = await api().patch(`${V1}/admin/categories/${sub.id}`).set(auth).send({ parentId: null }).expect(200);
+    expect(moved.body.data.parentId).toBeNull();
+    await prisma.category.deleteMany({ where: { id: { in: [main.id, other.id, sub.id] } } });
+  });
+});

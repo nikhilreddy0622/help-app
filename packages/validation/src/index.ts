@@ -331,7 +331,8 @@ export const CategorySchema = z.object({
   name: z.string().min(2).max(60),
   slug: z.string().regex(/^[a-z0-9-]{2,60}$/),
   icon: z.string().max(40).optional(),
-  parentId: id.optional(),
+  /** null = a main sector. */
+  parentId: id.nullable().optional(),
   isActive: z.boolean().default(true),
   sortOrder: z.number().int().default(0),
 });

@@ -19,7 +19,7 @@ export function adminTicketRoutes(router: Router, audit: Audit) {
     const rows = await prisma.supportTicket.findMany({
       where: {
         ...(q.status ? { status: q.status } : {}),
-        ...(q.q ? { OR: [...(num ? [{ number: num }] : []), { subject: { contains: q.q, mode: 'insensitive' as const } }] } : {}),
+        ...(q.q ? { OR: [...(num ? [{ number: num }] : []), { subject: { contains: q.q, mode: 'insensitive' as const } }, { user: { name: { contains: q.q, mode: 'insensitive' as const } } }] } : {}),
       },
       include: { user: { select: { name: true } } },
       orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
