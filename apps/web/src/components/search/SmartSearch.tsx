@@ -67,7 +67,7 @@ export function SmartSearch({ initial = '', hero = false, onSearch }: { initial?
         <label htmlFor={hero ? 'home-q' : 'page-q'} className="sr-only">Search people or their work</label>
         <input id={hero ? 'home-q' : 'page-q'} value={text} autoComplete="off" onFocus={() => setOpen(true)} onChange={(e) => { setText(e.target.value); setOpen(true); }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-          placeholder="Search" className="h-full min-w-0 flex-1 border-0 bg-transparent text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0" />
+          placeholder={hero ? 'Name or work, like electrician' : 'Search people or their work'} className="h-full min-w-0 flex-1 truncate border-0 bg-transparent text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0" />
         {text && <button type="button" onClick={() => setText('')} aria-label="Clear search" className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface"><X className="h-4 w-4" aria-hidden /></button>}
         <button type="submit" aria-label="Search" className={`flex flex-none items-center justify-center gap-2 rounded-full bg-brand font-bold text-white transition-transform active:scale-[0.97] ${hero ? 'h-12 px-5' : 'h-10 w-10'}`} style={{ color: '#fff' }}>
           <SearchIcon className="h-5 w-5" strokeWidth={2.5} aria-hidden />{hero && <span className="hidden sm:inline">Search</span>}
@@ -75,20 +75,20 @@ export function SmartSearch({ initial = '', hero = false, onSearch }: { initial?
       </div>
       {showList && (
         <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-line bg-white py-2 text-left shadow-lift">
-          {matches.length > 0 && <p className="px-5 pb-1 pt-2 text-xs font-bold uppercase text-muted">Work</p>}
+          {matches.length > 0 && <p className="px-5 pb-1 pt-2 text-[13px] font-semibold text-muted">Work</p>}
           {matches.map(({ item }) => {
             const group = item.parentId ? byId.get(item.parentId) : item;
-            const t = tileColor(group?.slug ?? item.slug);
+            const t = tileColor(group?.name ?? item.name);
             return (
-              <Link key={item.id} to={categoryHref(item, location)} onClick={() => setOpen(false)} className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface" style={{ color: '#222' }}>
+              <Link key={item.id} to={categoryHref(item, location)} onClick={() => setOpen(false)} className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface" style={{ color: '#17140F' }}>
                 <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl" style={{ background: t.bg, color: t.fg }}><CategoryIcon slug={group?.slug ?? item.slug} icon={item.icon ?? (item.parentId ? workIcon(item.name, item.keywords) : null) ?? group?.icon ?? null} className="h-5 w-5" /></span>
                 <span className="min-w-0"><span className="block truncate font-semibold">{item.name}</span><span className="block truncate text-sm text-muted">{item.parentId ? `${group?.name ?? 'Work'}${item.providerCount ? ` · ${item.providerCount} ${item.providerCount === 1 ? 'person' : 'people'} nearby` : ''}` : 'All work in this area'}</span></span>
               </Link>
             );
           })}
-          {named.length > 0 && <p className="px-5 pb-1 pt-3 text-xs font-bold uppercase text-muted">People</p>}
+          {named.length > 0 && <p className="px-5 pb-1 pt-3 text-[13px] font-semibold text-muted">People</p>}
           {named.map((p) => (
-            <Link key={p.id} to={`/professionals/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface" style={{ color: '#222' }}>
+            <Link key={p.id} to={`/professionals/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface" style={{ color: '#17140F' }}>
               <Avatar name={p.displayName} src={p.avatarUrl} size={40} />
               <span className="min-w-0"><span className="block truncate font-semibold">{p.displayName}</span><span className="block truncate text-sm text-muted">{[p.categoryName, p.distanceKm != null ? `${p.distanceKm} km` : null].filter(Boolean).join(' · ')}</span></span>
             </Link>

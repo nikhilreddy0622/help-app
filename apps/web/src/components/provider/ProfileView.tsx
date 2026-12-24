@@ -26,7 +26,7 @@ function EmptyNote({ children }: { children: React.ReactNode }) {
 }
 
 function WorkingHours({ p }: { p: ProviderPublicProfile }) {
-  if (p.workingHours.rules.length === 0) return <EmptyNote>Working hours not set — message to check availability.</EmptyNote>;
+  if (p.workingHours.rules.length === 0) return <EmptyNote>Working hours not set. Message to check availability.</EmptyNote>;
   const byDay = WEEKDAYS.map((name, d) => ({ name, ranges: p.workingHours.rules.filter((r) => r.weekday === d).sort((a, b) => a.startMinute - b.startMinute) }));
   return (
     <div>
@@ -79,7 +79,7 @@ function Reviews({ p }: { p: ProviderPublicProfile }) {
 }
 
 /** Whole public profile (used on the public page and in the onboarding preview). */
-export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; reviewSlot?: React.ReactNode }) {
+export function ProfileView({ p, actions }: { p: ProviderPublicProfile; actions?: React.ReactNode }) {
   const [light, setLight] = useState<number | null>(null);
   const images = p.portfolio.filter((x) => x.kind === 'IMAGE' || x.kind === 'CERTIFICATE');
   return (
@@ -88,8 +88,9 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
       <div className="px-4 md:px-0">
         <div className="-mt-11 flex items-end gap-4 md:-mt-14">
           <div className="rounded-lg border-4 border-white bg-white shadow-md"><ProPhoto p={p} className="h-24 w-24 rounded-md md:h-28 md:w-28" /></div>
+          {actions && <div className="ml-auto hidden md:block">{actions}</div>}
         </div>
-        <h1 className="mt-3 text-2xl md:text-4xl">{p.displayName}</h1>
+        <h1 className="mt-3 text-2xl md:text-[36px]">{p.displayName}</h1>
         <p className="mt-1 text-[15px] text-ink">{p.headline} · {p.experienceYears} years</p>
         <p className="mt-1 flex items-start gap-1.5 text-sm text-subtle"><MapPin className="mt-0.5 h-4 w-4 flex-none text-brand" aria-hidden />{[workAreaLabel(p.workScope ?? 'LOCAL', p.workStates ?? [], p.locality), p.languages.join(', ')].filter(Boolean).join(' · ')}</p>
         <div className="mt-3"><VerificationBadgeRow badges={p.badges} qualification={p.qualifications[0]} /></div>
@@ -99,17 +100,9 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
           <Stat value={new Date(p.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })} label="member since" />
         </div>
 
-        {p.area ? (
-          <section aria-label="Location" className="card mt-4 overflow-hidden">
-            <AreaMap lat={p.area.lat} lng={p.area.lng} />
-            <div className="flex items-center gap-3 p-4"><span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-teal-tint text-brand"><MapPin className="h-5 w-5" aria-hidden /></span>
-              <div><p className="font-bold">{[p.locality, p.distanceKm != null ? `${p.distanceKm} km from you` : null].filter(Boolean).join(' · ') || 'Location'}</p><p className="text-sm text-subtle">{p.serviceMode === 'REMOTE' ? 'Works online' : `Visits within ${p.serviceRadiusKm} km`} · Approximate area. Agree the exact address in chat.</p></div></div>
-          </section>
-        ) : null}
-
         <nav aria-label="Profile sections" className="sticky top-16 z-10 -mx-4 mt-6 flex gap-5 overflow-x-auto border-b border-line bg-canvas px-4 md:mx-0 md:px-0">
-          {([['about', 'About'], ...((p.credentials?.length ?? 0) ? [['credentials', 'Certificates']] : []), ['portfolio', 'Portfolio']] as string[][]).map(([id, l]) => (
-            <a key={id} href={`#${id}`} className="flex h-11 flex-none items-center border-b-2 border-transparent text-sm font-bold text-subtle hover:border-brand hover:text-ink" style={{ color: '#475569' }}>{l}</a>
+          {([['about', 'About'], ...((p.credentials?.length ?? 0) ? [['credentials', 'Certificates']] : []), ['portfolio', 'Portfolio'], ...(p.area ? [['area', 'Area']] : [])] as string[][]).map(([id, l]) => (
+            <a key={id} href={`#${id}`} className="flex h-11 flex-none items-center border-b-2 border-transparent text-sm font-bold text-subtle hover:border-brand hover:text-ink" style={{ color: '#4F483E' }}>{l}</a>
           ))}
         </nav>
 
@@ -126,6 +119,14 @@ export function ProfileView({ p, reviewSlot }: { p: ProviderPublicProfile; revie
               <li key={it.id}><button type="button" onClick={() => setLight(i)} className="block aspect-square w-full overflow-hidden rounded-lg border border-line" aria-label={`Open ${it.title ?? `image ${i + 1}`}`}><img src={it.url} alt={it.title ?? ''} loading="lazy" className="h-full w-full object-cover" /></button></li>))}
             </ul>)}
         </section>
+        {p.area ? (
+          <section id="area" className="scroll-mt-28 pt-7"><SectionTitle>Where they work</SectionTitle><div className="card overflow-hidden">
+            <AreaMap lat={p.area.lat} lng={p.area.lng} />
+            <div className="flex items-center gap-3 p-4"><span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-teal-tint text-brand"><MapPin className="h-5 w-5" aria-hidden /></span>
+              <div><p className="font-bold">{[p.locality, p.distanceKm != null ? `${p.distanceKm} km from you` : null].filter(Boolean).join(' · ') || 'Location'}</p><p className="text-sm text-subtle">{p.serviceMode === 'REMOTE' ? 'Works online' : `Visits within ${p.serviceRadiusKm} km`} · Approximate area. Agree the exact address in chat.</p></div></div>
+          </div></section>
+        ) : null}
+
         <p className="mt-8 flex items-center gap-2 text-xs text-muted"><MessageCircle className="h-4 w-4" aria-hidden />Chat in the app, or show the phone number to call directly.</p>
       </div>
       <Lightbox items={images} index={light} onIndex={setLight} onClose={() => setLight(null)} />

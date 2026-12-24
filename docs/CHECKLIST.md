@@ -343,3 +343,11 @@ Remaining / known:
 - API test suite not run (no test DB on the embedded Postgres).
 - apps/ios local `pnpm install` failed on a locked file while dev servers ran; the lockfile already lists the new iOS packages.
 - Admin "Edit" cannot move a sub-category back to a main sector (parent can only be changed to another sector).
+
+## 2026-12-24: website design pass (owner request)
+- [x] Type now matches the apps (Sora headings, Figtree text); off-palette greys and blues and uppercase labels removed.
+- [x] Home: new hero with sample help card and marigold toran, search visible with a headline on phones, popular shortcuts, "How help works" list, dark help-card band with Google Play and App Store links.
+- [x] Fixed: footer Electricians / Plumbers / Tutors links opened a 404; category card text ran to 6 lines; category colours differed between pages; every sub-category page listed the whole catalogue.
+- [x] Search: one toolbar, readable cards (area, distance, likes and saves on their own lines). For professionals, Help, Blog, Login, Services and Profile pages tidied. Login opens on Email first (phone OTP has no live SMS provider yet).
+- Checked: web typecheck and build; home, search, profile, sub-category and for-professionals at 375px and 1440px; login, blog, help and services at 1440px. Not checked: signed-in pages.
+- Known: the live site still lists demo people (pravatar photos, "ID verified" badges).

@@ -140,7 +140,7 @@ export function NotificationCenter({ variant, onNavigate }: { variant: 'popover'
           <ul>
             {sections.map((s) => (
               <li key={s.title} role="presentation">
-                <h3 className="bg-canvas px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-subtle">{s.title}</h3>
+                <h3 className="bg-canvas px-4 py-1.5 text-xs font-semibold text-subtle">{s.title}</h3>
                 <ul>{s.rows.map((r) => <RowItem key={r.n.id} row={r} onOpen={() => open(r)} onRead={() => read.mutate(r)} onDelete={() => del.mutate(r)} />)}</ul>
               </li>
             ))}

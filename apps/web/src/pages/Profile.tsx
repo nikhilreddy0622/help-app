@@ -90,8 +90,7 @@ export default function ProfilePage() {
       <div className="container-page grid gap-8 pb-24 md:pt-0 lg:grid-cols-[1fr_340px] lg:pb-8 lg:pt-4">
         <div className="min-w-0">
           <div className="hidden pb-3 text-sm text-subtle lg:block"><Link to="/search">Search</Link> / <span>{p.displayName}</span></div>
-          <div className="mb-4 hidden md:block"><Actions p={p} onReport={() => setReport(true)} /></div>
-          <ProfileView p={p} />
+          <ProfileView p={p} actions={<Actions p={p} onReport={() => setReport(true)} />} />
           <div className="mt-6 md:hidden px-4"><Actions p={p} onReport={() => setReport(true)} /></div>
         </div>
         <aside className="hidden lg:block"><div className="sticky top-24"><ContactPanel p={p} /></div></aside>

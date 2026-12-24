@@ -32,6 +32,8 @@ export default function CategoryCity() {
   }
   const name = cat.name;
   const parent = cats.data?.find((c) => c.id === cat.parentId);
+  const siblings = (cats.data ?? []).filter((c) => c.parentId && c.parentId === cat.parentId && c.id !== cat.id);
+  const tint = tileColor(parent?.name ?? cat.name);
   const path = `/c/${cat.slug}/${city.slug}`;
   return (
     <div className="container-page py-6 md:py-8">
@@ -41,16 +43,16 @@ export default function CategoryCity() {
         path={path}
         jsonLd={[...(items.length ? [listJsonLd(`${name} in ${city.name}`, items, origin)] : []), breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name, path: `/search?category=${cat.slug}` }, { name: city.name, path }], origin)]}
       />
-      <div className="rounded-xl p-6 md:p-8" style={{ background: tileColor(cat.slug).bg }}>
-      <nav aria-label="Breadcrumb" className="mb-3 text-sm font-semibold" style={{ color: tileColor(cat.slug).fg }}><Link to="/" style={{ color: 'inherit' }}>Home</Link> / {parent ? <><Link to={`/services/${parent.slug}`} style={{ color: 'inherit' }}>{parent.name}</Link> / </> : null}<span aria-current="page">{name}</span></nav>
-      <h1 className="text-3xl md:text-5xl">{name} in {city.name}</h1>
-      <p className="mt-2 max-w-2xl text-subtle">Find {name.toLowerCase()} near {city.name}. See their work, likes and saves, then chat in the app.</p>
+      <div className="rounded-xl p-6 md:p-8" style={{ background: tint.bg }}>
+      <nav aria-label="Breadcrumb" className="mb-3 text-sm font-semibold" style={{ color: tint.fg }}><Link to="/" style={{ color: 'inherit' }}>Home</Link> / {parent ? <><Link to={`/services/${parent.slug}`} style={{ color: 'inherit' }}>{parent.name}</Link> / </> : null}<span aria-current="page">{name}</span></nav>
+      <h1 className="text-3xl md:text-[44px]">{name} in {city.name}</h1>
+      <p className="mt-3 max-w-2xl text-subtle">Find {name.toLowerCase()} near {city.name}. See their work, likes and saves, then chat in the app.</p>
       </div>
       {(() => {
         const subs = (cats.data ?? []).filter((c) => c.parentId === cat.id);
         return subs.length > 0 ? (
           <ul className="mt-5 flex flex-wrap gap-2" aria-label={`${name} subcategories`}>{subs.map((c) => (
-            <li key={c.id}><Link to={`/c/${c.slug}/${city.slug}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-white px-3.5 text-sm font-medium hover:bg-surface" style={{ color: '#475569' }}>{c.name}{c.providerCount ? <span className="text-xs text-muted">({c.providerCount})</span> : null}</Link></li>))}
+            <li key={c.id}><Link to={`/c/${c.slug}/${city.slug}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-white px-3.5 text-sm font-medium hover:bg-surface" style={{ color: '#4F483E' }}>{c.name}{c.providerCount ? <span className="text-xs text-muted">({c.providerCount})</span> : null}</Link></li>))}
           </ul>
         ) : null;
       })()}
@@ -58,9 +60,9 @@ export default function CategoryCity() {
       <section className="mt-12"><SectionTitle>{name} in other cities</SectionTitle>
         <ul className="flex flex-wrap gap-2">{CITIES.filter((c) => c.slug !== city.slug).map((c) => <li key={c.slug}><Link className="inline-flex h-9 items-center rounded-full border border-line-strong bg-white px-4 text-sm font-medium" to={`/c/${cat.slug}/${c.slug}`}>{c.name}</Link></li>)}</ul>
       </section>
-      {cats.data && cats.data.length > 1 && (
-        <section className="mt-10"><SectionTitle>Other services in {city.name}</SectionTitle>
-          <ul className="flex flex-wrap gap-2">{cats.data.filter((c) => c.id !== cat.id).map((c) => <li key={c.id}><Link className="inline-flex h-9 items-center rounded-full border border-line-strong bg-white px-4 text-sm font-medium" to={`/c/${c.slug}/${city.slug}`}>{c.name}</Link></li>)}</ul>
+      {siblings.length > 0 && (
+        <section className="mt-10"><SectionTitle>More in {parent?.name ?? 'this category'}</SectionTitle>
+          <ul className="flex flex-wrap gap-2">{siblings.map((c) => <li key={c.id}><Link className="inline-flex h-9 items-center rounded-full border border-line-strong bg-white px-4 text-sm font-medium" to={`/c/${c.slug}/${city.slug}`}>{c.name}</Link></li>)}</ul>
         </section>
       )}
     </div>

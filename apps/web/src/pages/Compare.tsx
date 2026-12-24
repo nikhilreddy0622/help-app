@@ -54,7 +54,7 @@ export default function Compare() {
             </thead>
             <tbody className="divide-y divide-divider">
               {rows.map(([label, cell]) => (
-                <tr key={label}><th scope="row" className="p-4 text-xs font-semibold uppercase tracking-wide text-subtle">{label}</th>{profiles.map((p) => <td key={p.id} className="border-l border-line p-4 align-top text-ink">{cell(p)}</td>)}</tr>))}
+                <tr key={label}><th scope="row" className="p-4 text-xs font-semibold text-subtle">{label}</th>{profiles.map((p) => <td key={p.id} className="border-l border-line p-4 align-top text-ink">{cell(p)}</td>)}</tr>))}
             </tbody>
           </table>
         </div>

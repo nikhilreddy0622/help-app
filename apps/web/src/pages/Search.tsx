@@ -10,7 +10,6 @@ import { useUserLocation } from '../state/LocationContext';
 import { Seo } from '../components/ui/Seo';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
-import { Select } from '../components/ui/Field';
 import { FiltersPanel } from '../components/provider/FiltersPanel';
 import { ProviderResults } from '../components/provider/ProviderCard';
 import { LocationPicker } from '../components/provider/LocationPicker';
@@ -49,29 +48,27 @@ export default function SearchPage() {
   const filters = <FiltersPanel sp={effective} set={set} onReset={reset} />;
 
   return (
-    <div className="container-page py-6 md:py-8">
+    <div className="container-page py-6 md:py-10">
       <Seo title={title} description={`Compare verified ${activeCat?.name?.toLowerCase() ?? 'local professionals'} near ${cityName} by their work, likes and saves.`} path="/search" noindex={sp.toString() !== ''} />
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm text-subtle" aria-live="polite">{query.isSuccess ? `${items.length}${query.hasNextPage ? '+' : ''} result${items.length === 1 ? '' : 's'}` : ' '}</p>
+      <h1 className="text-2xl md:text-[32px]">{title}</h1>
+      <p className="mt-1 min-h-5 text-sm text-subtle" aria-live="polite">{query.isSuccess ? `${items.length}${query.hasNextPage ? '+' : ''} ${items.length === 1 ? 'person' : 'people'}` : ''}</p>
+      <div className="mb-8 mt-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="lg:flex-1"><SmartSearch initial={sp.get('q') ?? ''} onSearch={(q) => { set({ q: q || null, category: null }); void recent.refetch(); }} /></div>
+          <div className="grid grid-cols-2 gap-3 md:flex md:items-center">
+            <LocationPicker className="col-span-2 md:w-60" />
+            <select aria-label="Sort by" className="h-11 rounded-md border border-line-strong bg-white px-3 text-[15px] md:w-40" value={effective.get('sort') ?? 'relevance'} onChange={(e) => set({ sort: e.target.value === 'relevance' ? null : e.target.value })}>
+              <option value="relevance">Best match</option><option value="distance">Nearest</option><option value="liked">Most liked</option>
+            </select>
+            <Button variant="secondary" className="!h-11 !border-line-strong lg:hidden" icon={<SlidersHorizontal className="h-4 w-4" />} onClick={() => setSheet(true)}>Filters</Button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <LocationPicker className="w-56" />
-          <Select label="Sort by" className="w-44" value={effective.get('sort') ?? 'relevance'} onChange={(e) => set({ sort: e.target.value === 'relevance' ? null : e.target.value })}>
-            <option value="relevance">Best match</option><option value="distance">Nearest</option><option value="liked">Most liked</option>
-          </Select>
-          <Button variant="secondary" className="lg:hidden" icon={<SlidersHorizontal className="h-4 w-4" />} onClick={() => setSheet(true)}>Filters</Button>
-        </div>
-      </div>
-      <div className="mb-5">
-        <SmartSearch initial={sp.get('q') ?? ''} onSearch={(q) => { set({ q: q || null, category: null }); void recent.refetch(); }} />
         {!sp.get('q') && recent.data && recent.data.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 text-xs font-semibold text-subtle"><Clock className="h-3.5 w-3.5" aria-hidden />Recent</span>
             {recent.data.slice(0, 6).map((r) => <button key={r.id} type="button" onClick={() => set({ q: r.query, category: null })} className="inline-flex h-8 items-center rounded-full border border-line-strong bg-white px-3 text-sm text-subtle hover:bg-surface">{r.query}</button>)}</div>
         )}
       </div>
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[264px_1fr]">
         <aside aria-label="Filters" className="card hidden h-fit p-5 lg:sticky lg:top-24 lg:block">{filters}</aside>
         <section aria-label="Results" className="min-w-0">
           <ProviderResults query={query} items={items} cols="2xl:grid-cols-3 xl:grid-cols-2" emptyAction={<Button variant="secondary" onClick={reset}>Clear filters</Button>} />

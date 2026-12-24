@@ -30,7 +30,8 @@ export default {
       borderRadius: { sm: '8px', md: '12px', lg: '16px', xl: '20px' },
       // 2026-12: calmer type. Bold/extrabold render one step lighter site-wide; hierarchy comes from size and colour.
       fontWeight: { bold: '600', extrabold: '700' },
-      fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+      // Same pair as the apps: Sora for names and titles, Figtree for everything else.
+      fontFamily: { sans: ['Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif'], display: ['Sora', 'Figtree', 'system-ui', 'sans-serif'] },
       boxShadow: {
         sm: '0 2px 6px rgba(11,18,32,0.06)',
         md: '0 8px 24px rgba(11,18,32,0.10)',

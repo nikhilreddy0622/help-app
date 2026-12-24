@@ -27,12 +27,10 @@ export function ContactPanel({ p }: { p: ProviderPublicProfile }) {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const copyEmail = async () => { try { await navigator.clipboard.writeText(email.data?.email ?? ''); setCopiedEmail(true); setTimeout(() => setCopiedEmail(false), 2000); } catch { /* blocked */ } };
   const copy = async () => { try { await navigator.clipboard.writeText(phone.data?.phone ?? ''); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* blocked */ } };
-  const away = false; // no Free/Busy/Away status shown (owner 2026-12-18)
 
   return (
     <div className="card p-5">
-      {away && <p className="mt-3 rounded-md bg-surface p-3 text-sm text-subtle">{p.status === 'AWAY' ? `${p.statusLabel}` : p.statusLabel}. You can still message and they will reply when they are back.</p>}
-      <div className="mt-4 flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5">
         {!composer ? (
           <Button size="lg" icon={<MessageSquare className="h-5 w-5" />} onClick={() => setComposer(true)}>Chat</Button>
         ) : !authed ? (

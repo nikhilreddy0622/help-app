@@ -21,7 +21,7 @@ function Payments() {
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-sm">
             <caption className="sr-only">Payment history</caption>
-            <thead className="border-b border-line text-xs uppercase tracking-wide text-subtle"><tr><th scope="col" className="p-3">Date</th><th scope="col" className="p-3">Amount</th><th scope="col" className="p-3">Method</th><th scope="col" className="p-3">Status</th><th scope="col" className="p-3"><span className="sr-only">Receipt</span></th></tr></thead>
+            <thead className="border-b border-line text-xs text-subtle"><tr><th scope="col" className="p-3">Date</th><th scope="col" className="p-3">Amount</th><th scope="col" className="p-3">Method</th><th scope="col" className="p-3">Status</th><th scope="col" className="p-3"><span className="sr-only">Receipt</span></th></tr></thead>
             <tbody className="divide-y divide-divider">{list.map((p) => (
               <tr key={p.id}><td className="p-3">{formatDate(p.paidAt)}</td><td className="p-3 font-medium">{formatINR(p.amountPaise)}</td><td className="p-3 text-subtle">{p.method ?? '—'}</td>
                 <td className="p-3"><Tag tone={p.status.toUpperCase() === 'CAPTURED' || p.status.toUpperCase() === 'PAID' ? 'success' : p.status.toUpperCase() === 'FAILED' ? 'danger' : 'neutral'}>{p.status.toLowerCase()}</Tag></td>

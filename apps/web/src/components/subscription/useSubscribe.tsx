@@ -91,10 +91,10 @@ export function PlanCard({ plan, selected, onSelect }: { plan: SubscriptionPlanD
   const Tag = onSelect ? 'button' : 'div';
   return (
     <Tag {...(onSelect ? { type: 'button' as const, role: 'radio', 'aria-checked': selected, onClick: onSelect } : {})}
-      className={`card flex flex-col gap-3 p-5 text-left ${selected ? 'border-teal-700 ring-1 ring-teal-700' : ''}`}>
-      <span className="text-sm font-semibold text-subtle">{plan.name}</span>
-      <span className="text-3xl font-bold tracking-tight text-navy">{formatINR(plan.pricePaise)}<span className="text-sm font-medium text-subtle"> / {plan.interval === 'YEARLY' ? 'year' : 'month'}</span></span>
-      <ul className="flex flex-col gap-1.5 text-sm text-ink">{plan.features.map((f) => <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-none text-teal" aria-hidden />{f}</li>)}</ul>
+      className={`card flex flex-col gap-3 p-6 text-left ${selected ? 'border-teal-700 ring-1 ring-teal-700' : ''}`}>
+      <span className="text-base font-semibold text-ink">{plan.name}</span>
+      <span className="font-display text-[34px] font-semibold leading-tight tracking-tight text-ink">{formatINR(plan.pricePaise)}<span className="font-sans text-base font-medium tracking-normal text-subtle"> / {plan.interval === 'YEARLY' ? 'year' : 'month'}</span></span>
+      <ul className="flex flex-col gap-2 text-[15px] text-ink">{plan.features.map((f) => <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-none text-teal" aria-hidden />{f}</li>)}</ul>
     </Tag>
   );
 }

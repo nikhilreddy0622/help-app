@@ -9,9 +9,9 @@ export function Avatar({ name, src, size = 48 }: { name: string; src?: string | 
   // Reset the error state if the src changes (e.g. after a new upload).
   useEffect(() => { setFailed(false); }, [src]);
   return src && !failed ? (
-    <img src={src} alt="" style={s} className="flex-none rounded-full bg-[#E0F2F1] object-cover" loading="lazy" onError={() => setFailed(true)} />
+    <img src={src} alt="" style={s} className="flex-none rounded-full bg-[#F3EEE6] object-cover" loading="lazy" onError={() => setFailed(true)} />
   ) : (
-    <span aria-hidden style={s} className="flex flex-none items-center justify-center rounded-full bg-[#E0F2F1] font-bold text-teal-700">{initials(name)}</span>
+    <span aria-hidden style={s} className="flex flex-none items-center justify-center rounded-full bg-[#F3EEE6] font-bold text-teal-700">{initials(name)}</span>
   );
 }
 

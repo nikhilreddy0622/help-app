@@ -42,7 +42,7 @@ function ListInner() {
       ) : (
         <>
           <ul className="card divide-y divide-divider">{items.map((t) => (
-            <li key={t.id}><Link to={`/support/${t.id}`} className="flex items-center gap-3 p-4 hover:bg-surface" style={{ color: '#1E293B' }}>
+            <li key={t.id}><Link to={`/support/${t.id}`} className="flex items-center gap-3 p-4 hover:bg-surface" style={{ color: '#17140F' }}>
               <div className="min-w-0 flex-1"><p className="truncate font-semibold text-navy">#{t.number} {t.subject}</p><p className="text-xs text-subtle">{t.category.toLowerCase()} · updated {formatDateTime(t.lastMessageAt)}</p></div>
               {t.unreadForUser && <span aria-label="New reply" className="h-2.5 w-2.5 rounded-full bg-teal-700" />}
               <Tag tone={STATUS[t.status].tone}>{STATUS[t.status].label}</Tag></Link></li>))}

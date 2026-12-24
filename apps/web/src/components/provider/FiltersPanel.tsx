@@ -6,7 +6,7 @@ const LANGS = ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Marathi', 'Ben
 const DISTANCES = [1, 3, 5, 10, 25];
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return <fieldset className="border-b border-divider py-4 first:pt-0 last:border-0"><legend className="mb-2.5 text-sm font-semibold text-navy">{title}</legend><div className="flex flex-wrap gap-2">{children}</div></fieldset>;
+  return <div role="group" aria-label={title} className="border-b border-divider py-5 first:pt-0"><p className="mb-3 text-sm font-semibold text-ink">{title}</p><div className="flex flex-wrap gap-2">{children}</div></div>;
 }
 
 export function FiltersPanel({ sp, set, onReset }: { sp: URLSearchParams; set: SetParams; onReset: () => void }) {
@@ -30,15 +30,15 @@ export function FiltersPanel({ sp, set, onReset }: { sp: URLSearchParams; set: S
       <Group title="Experience">
         {[['Any', null], ['2+ yrs', '2'], ['5+ yrs', '5'], ['10+ yrs', '10']].map(([l, v]) => <Chip key={l} active={eq('exp', v ?? null)} onClick={() => set({ exp: v ?? null })}>{l}</Chip>)}
       </Group>
-      <Group title="Trust">
-        <div className="w-full">
+      <Group title="Checks">
+        <div className="-my-2 w-full">
           <Toggle label="Verified only" description="Mobile, ID or qualification checked" checked={sp.get('verified') === '1'} onChange={(v) => set({ verified: v ? '1' : null })} />
         </div>
       </Group>
       <Group title="Service type">
         {[['Any', null], ['Online', 'REMOTE'], ['At location', 'ONSITE']].map(([l, v]) => <Chip key={l} active={eq('mode', v ?? null)} onClick={() => set({ mode: v ?? null })}>{l}</Chip>)}
       </Group>
-      <div className="py-4">
+      <div className="py-5">
         <Select label="Language" value={sp.get('lang') ?? ''} onChange={(e) => set({ lang: e.target.value || null })}>
           <option value="">Any language</option>
           {LANGS.map((l) => <option key={l} value={l}>{l}</option>)}

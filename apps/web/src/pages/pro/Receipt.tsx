@@ -27,7 +27,7 @@ export default function Receipt() {
           const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-4 py-3 text-sm"><dt className="text-subtle">{k}</dt><dd className="text-right font-medium text-ink">{v}</dd></div>;
           return (
             <article className="card p-6 md:p-8">
-              <div className="flex items-start justify-between gap-4"><Logo to={null} /><div className="text-right"><p className="text-xs uppercase tracking-wide text-subtle">Receipt</p><p className="text-sm font-semibold text-navy">#{p.id.slice(-8).toUpperCase()}</p></div></div>
+              <div className="flex items-start justify-between gap-4"><Logo to={null} /><div className="text-right"><p className="text-xs text-subtle">Receipt</p><p className="text-sm font-semibold text-navy">#{p.id.slice(-8).toUpperCase()}</p></div></div>
               <p className="mt-8 text-sm text-subtle">Amount paid</p>
               <p className="text-4xl font-bold tracking-tight text-navy">{formatINR(p.amountPaise)}</p>
               <dl className="mt-6 divide-y divide-divider border-t border-divider">

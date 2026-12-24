@@ -8,7 +8,7 @@ import { useFocusTrap } from '../ui/Modal';
 import { Logo } from '../brand/Brand';
 import { NotificationBell } from '../notifications/NotificationBell';
 
-const navLink = ({ isActive }: { isActive: boolean }) => `rounded-full px-3.5 py-2 text-sm font-bold ${isActive ? 'bg-teal-tint text-teal-800' : 'text-subtle hover:bg-surface'}`;
+const navLink = ({ isActive }: { isActive: boolean }) => `rounded-md px-3 py-2 text-[15px] font-medium transition-colors ${isActive ? 'bg-surface text-ink' : 'text-subtle hover:bg-surface hover:text-ink'}`;
 
 function AreaSwitch() {
   const { me } = useAuth();
@@ -16,13 +16,13 @@ function AreaSwitch() {
   const area = areaOf(pathname);
   if (!me) return null;
   if (!me.hasProviderProfile) {
-    return <Link to="/pro/onboarding" className="hidden rounded-md border border-line-strong px-3 py-1.5 text-sm font-medium lg:inline-block" style={{ color: '#1F1B16' }}>Become a professional</Link>;
+    return <Link to="/pro/onboarding" className="hidden rounded-md border border-line-strong px-3 py-1.5 text-sm font-medium lg:inline-block" style={{ color: '#17140F' }}>Become a professional</Link>;
   }
   const seg = (active: boolean) => `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold ${active ? 'bg-white text-navy shadow-sm' : 'text-subtle'}`;
   return (
     <div role="group" aria-label="Switch area" className="hidden items-center gap-1 rounded-lg bg-surface p-1 md:flex">
-      <Link to="/account" aria-current={area === 'customer' ? 'page' : undefined} className={seg(area === 'customer')} style={{ color: area === 'customer' ? '#1F1B16' : '#475569' }}><User className="h-4 w-4" aria-hidden />Customer</Link>
-      <Link to="/pro" aria-current={area === 'provider' ? 'page' : undefined} className={seg(area === 'provider')} style={{ color: area === 'provider' ? '#1F1B16' : '#475569' }}><Briefcase className="h-4 w-4" aria-hidden />Professional</Link>
+      <Link to="/account" aria-current={area === 'customer' ? 'page' : undefined} className={seg(area === 'customer')} style={{ color: area === 'customer' ? '#17140F' : '#4F483E' }}><User className="h-4 w-4" aria-hidden />Customer</Link>
+      <Link to="/pro" aria-current={area === 'provider' ? 'page' : undefined} className={seg(area === 'provider')} style={{ color: area === 'provider' ? '#17140F' : '#4F483E' }}><Briefcase className="h-4 w-4" aria-hidden />Professional</Link>
     </div>
   );
 }
@@ -49,10 +49,10 @@ function AccountMenu() {
       {open && (
         <div ref={panel} role="menu" tabIndex={-1} className="absolute right-0 top-12 z-50 w-60 rounded-lg border border-line bg-white p-1.5 shadow-md">
           <div className="border-b border-divider px-3 py-2"><p className="truncate text-sm font-semibold text-navy">{me.name ?? 'Your account'}</p><p className="truncate text-xs text-subtle">{me.email ?? me.phone}</p></div>
-          <Link role="menuitem" to="/account" className={item} onClick={() => setOpen(false)} style={{ color: '#1E293B' }}><User className="h-4 w-4" aria-hidden />Customer area</Link>
-          {me.hasProviderProfile && <Link role="menuitem" to="/pro" className={item} onClick={() => setOpen(false)} style={{ color: '#1E293B' }}><Briefcase className="h-4 w-4" aria-hidden />Professional area</Link>}
-          <Link role="menuitem" to="/support" className={item} onClick={() => setOpen(false)} style={{ color: '#1E293B' }}><LifeBuoy className="h-4 w-4" aria-hidden />Support</Link>
-          <Link role="menuitem" to="/account/settings" className={item} onClick={() => setOpen(false)} style={{ color: '#1E293B' }}><Settings className="h-4 w-4" aria-hidden />Settings</Link>
+          <Link role="menuitem" to="/account" className={item} onClick={() => setOpen(false)} style={{ color: '#17140F' }}><User className="h-4 w-4" aria-hidden />Customer area</Link>
+          {me.hasProviderProfile && <Link role="menuitem" to="/pro" className={item} onClick={() => setOpen(false)} style={{ color: '#17140F' }}><Briefcase className="h-4 w-4" aria-hidden />Professional area</Link>}
+          <Link role="menuitem" to="/support" className={item} onClick={() => setOpen(false)} style={{ color: '#17140F' }}><LifeBuoy className="h-4 w-4" aria-hidden />Support</Link>
+          <Link role="menuitem" to="/account/settings" className={item} onClick={() => setOpen(false)} style={{ color: '#17140F' }}><Settings className="h-4 w-4" aria-hidden />Settings</Link>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); void signOut(); }}><LogOut className="h-4 w-4" aria-hidden />Log out</button>
         </div>
       )}
@@ -81,7 +81,7 @@ export function Header() {
           <AreaSwitch />
           {status === 'authed' && <NotificationBell />}
           {status === 'authed' ? <AccountMenu /> : status === 'anon' ? (
-            <Link to="/login" className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold hover:bg-brand-deep" style={{ color: '#fff' }}>Log in</Link>
+            <><Link to="/for-professionals" className="hidden h-10 items-center rounded-md px-3 text-[15px] font-medium hover:bg-surface lg:inline-flex">Get my help card</Link><Link to="/login" className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold hover:bg-brand-deep" style={{ color: '#fff' }}>Log in</Link></>
           ) : <span className="h-9 w-20" aria-hidden />}
           <button type="button" className="rounded-md p-2 text-navy hover:bg-surface md:hidden" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -92,7 +92,7 @@ export function Header() {
         <nav aria-label="Mobile" className="border-t border-line px-4 pb-4 pt-2 md:hidden">
           <div className="flex flex-col">
             {[['/search', 'Find professionals'], ['/for-professionals', 'For professionals'], ['/blog', 'Blog'], ['/help', 'Help'], ...(me ? [['/account', 'Customer area'], [me.hasProviderProfile ? '/pro' : '/pro/onboarding', me.hasProviderProfile ? 'Professional area' : 'Become a professional']] : [])].map(([to, label]) => (
-              <Link key={to} to={to as string} className="rounded-md px-2 py-3 text-[15px] font-medium" style={{ color: '#1F1B16' }}>{label}</Link>
+              <Link key={to} to={to as string} className="rounded-md px-2 py-3 text-[15px] font-medium" style={{ color: '#17140F' }}>{label}</Link>
             ))}
           </div>
         </nav>

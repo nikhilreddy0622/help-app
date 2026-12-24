@@ -18,13 +18,13 @@ function Meta({ p }: { p: Post }) {
   );
 }
 
-export function PostCard({ p }: { p: Post }) {
+export function PostCard({ p, lead = false }: { p: Post; lead?: boolean }) {
   return (
-    <li>
-      <Link to={`/blog/${p.slug}`} className="card flex h-full flex-col gap-2 p-5 transition-shadow hover:shadow-md">
+    <li className={lead ? 'md:col-span-2' : ''}>
+      <Link to={`/blog/${p.slug}`} className={`flex h-full flex-col gap-3 rounded-lg border p-6 transition-colors ${lead ? 'border-transparent bg-[#FFE9CC] hover:bg-[#FFE1B8] md:p-8' : 'border-line bg-white hover:border-line-strong'}`}>
         <Meta p={p} />
-        <h3 className="text-lg font-semibold leading-snug text-navy">{p.title}</h3>
-        <p className="text-sm text-subtle">{p.description}</p>
+        <h3 className={lead ? 'font-display text-2xl leading-snug md:text-[28px]' : 'text-lg leading-snug'}>{p.title}</h3>
+        <p className={`text-subtle ${lead ? 'max-w-xl text-base' : 'text-[15px]'}`}>{p.description}</p>
         <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-teal-800">Read<ArrowRight className="h-4 w-4" aria-hidden /></span>
       </Link>
     </li>
@@ -41,10 +41,10 @@ export function BlogIndex() {
     <div className="container-page py-10 md:py-14">
       <Seo title="Blog: tips for hiring local professionals" description="Practical guides on hiring electricians, tutors and other local professionals in India, staying safe at home, and growing your local business." path="/blog" jsonLd={[ld]} />
       <header className="max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">The help blog</h1>
-        <p className="mt-2 text-subtle md:text-lg">Plain advice on finding good local help — and on being the professional people want to call.</p>
+        <h1 className="text-3xl md:text-[44px]">The help blog</h1>
+        <p className="mt-3 text-subtle md:text-lg">Plain advice on finding good local help, and on being the professional people want to call.</p>
       </header>
-      <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{POSTS.map((p) => <PostCard key={p.slug} p={p} />)}</ul>
+      <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{POSTS.map((p, i) => <PostCard key={p.slug} p={p} lead={i === 0} />)}</ul>
     </div>
   );
 }
@@ -87,7 +87,7 @@ export function BlogPost() {
       <Seo title={p.title} description={p.description} path={`/blog/${p.slug}`} type="article" jsonLd={[article, crumbs]} />
       <article className="mx-auto max-w-2xl">
         <Link to="/blog" className="inline-flex items-center gap-1 text-sm font-semibold text-teal-800"><ArrowLeft className="h-4 w-4" aria-hidden />All articles</Link>
-        <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">{p.title}</h1>
+        <h1 className="mt-4 text-3xl leading-tight md:text-[40px]">{p.title}</h1>
         <div className="mt-3"><Meta p={p} /></div>
         <Body blocks={p.body} />
         {p.cta && <div className="mt-10 rounded-xl bg-teal-tint p-6"><p className="font-semibold text-teal-800">Ready when you are</p><LinkButton to={p.cta.to} className="mt-3">{p.cta.label}</LinkButton></div>}

@@ -43,7 +43,7 @@ export function Credentials({ list }: { list: CredentialDto[] }) {
                       </button>
                     )}
                     {c.credentialUrl && (
-                      <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-1.5 rounded-full border-2 border-line px-3 py-1 text-sm font-bold text-ink hover:border-brand" style={{ color: '#1F1B16' }}>
+                      <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-1.5 rounded-full border-2 border-line px-3 py-1 text-sm font-bold text-ink hover:border-brand" style={{ color: '#17140F' }}>
                         Show credential <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                       </a>
                     )}

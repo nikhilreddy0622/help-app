@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
 import { EmptyState } from '../components/ui/States';
 import { LinkButton } from '../components/ui/Button';
@@ -49,23 +49,23 @@ export default function Help() {
   return (
     <div className="container-page max-w-3xl py-10">
       <Seo title="Help centre" description="Answers about finding professionals, payments, safety, your account and being a professional on help." path="/help" />
-      <h1 className="text-3xl font-bold tracking-tight">How can we help?</h1>
+      <h1 className="text-3xl md:text-[40px]">How can we help?</h1>
       <div className="relative mt-5">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-teal" aria-hidden />
         <label htmlFor="faq-q" className="sr-only">Search help articles</label>
-        <input id="faq-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-12 w-full rounded-lg border border-line-strong bg-white pl-10 pr-3 text-[15px]" />
+        <input id="faq-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search answers" className="h-12 w-full rounded-lg border border-line-strong bg-white pl-10 pr-3 text-[15px]" />
       </div>
       <p className="sr-only" aria-live="polite">{groups.reduce((n, [, i]) => n + i.length, 0)} articles found</p>
       {groups.length === 0 ? (
         <div className="mt-8"><EmptyState title="No answers found" text="Try different words, or ask us directly." action={<LinkButton to="/support/new">Contact support</LinkButton>} /></div>
       ) : groups.map(([title, items]) => (
-        <section key={title} className="mt-8" aria-labelledby={`h-${title}`}>
+        <section key={title} className="mt-10" aria-labelledby={`h-${title}`}>
           <h2 id={`h-${title}`} className="mb-3 text-lg font-semibold">{title}</h2>
           <div className="card divide-y divide-divider">
             {items.map((i) => (
-              <details key={i.q} className="group p-4" open={!!q.trim()}>
-                <summary className="cursor-pointer list-none font-medium text-navy">{i.q}</summary>
-                <p className="mt-2 text-sm leading-relaxed text-subtle">{i.a}</p>
+              <details key={i.q} className="group" open={!!q.trim()}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md p-4 font-medium text-ink hover:bg-surface">{i.q}<ChevronDown className="h-4 w-4 flex-none text-muted transition-transform duration-150 group-open:rotate-180" aria-hidden /></summary>
+                <p className="px-4 pb-5 pr-12 pt-1 text-[15px] leading-relaxed text-subtle">{i.a}</p>
               </details>
             ))}
           </div>

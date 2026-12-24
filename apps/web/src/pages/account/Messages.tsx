@@ -68,7 +68,7 @@ function Chat({ conv, backTo }: { conv: ConversationDto; backTo: string }) {
               return (
                 <li key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] rounded-lg px-3.5 py-2 text-sm ${m.auto ? 'border border-dashed border-line-strong bg-white text-ink' : mine ? 'bg-teal-700 text-white' : 'bg-surface text-ink'}`}>
-                    {m.auto && <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-subtle">Auto-reply</p>}
+                    {m.auto && <p className="mb-0.5 text-[11px] font-semibold text-subtle">Auto-reply</p>}
                     <p className="whitespace-pre-wrap break-words">{m.body}</p>
                     <p className={`mt-1 text-[11px] ${mine ? 'text-[#CCFBF1]' : 'text-subtle'}`}>{timeAgo(m.createdAt)}</p>
                   </div>
@@ -116,7 +116,7 @@ export default function Messages() {
             <ul className="card divide-y divide-divider overflow-hidden">
               {q.data.map((t) => (
                 <li key={t.id}>
-                  <Link to={`${root}/${t.id}`} aria-current={t.id === conversationId ? 'page' : undefined} className={`flex items-center gap-3 p-3 hover:bg-surface ${t.id === conversationId ? 'bg-teal-tint' : ''}`} style={{ color: '#1E293B' }}>
+                  <Link to={`${root}/${t.id}`} aria-current={t.id === conversationId ? 'page' : undefined} className={`flex items-center gap-3 p-3 hover:bg-surface ${t.id === conversationId ? 'bg-teal-tint' : ''}`} style={{ color: '#17140F' }}>
                     <Avatar name={t.counterpart.name} src={t.counterpart.avatarUrl} size={44} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-navy">{t.counterpart.name}</span>
