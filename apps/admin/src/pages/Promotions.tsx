@@ -9,15 +9,15 @@ export function Promotions() {
   const pa = useProviderActions();
   return (
     <>
-      <PageHeader title="Promotions" subtitle="Currently sponsored providers" />
-      <div className="mb-4"><Notice tone="blue">{SPONSOR_NOTE}</Notice></div>
+      <PageHeader title="Sponsored" subtitle="Professionals with a paid spot right now" />
+      <div className="mb-4"><Notice tone="info">{SPONSOR_NOTE}</Notice></div>
       <ListView
         id="promotions"
         fetcher={(q) => api.admin.providers(q)}
         fixedParams={{ sponsored: true }}
-        search="Search providers"
-        columns={[col.name('Provider', 'displayName', 'name'), col.text('City', 'city'), col.status(), { header: 'Sponsored until', cell: (r) => fmtDay(sponsoredUntil(r)) }, { header: 'Category', cell: (r) => str(get(r, 'primaryCategory.name', 'category')) }]}
-        emptyTitle="No sponsored providers"
+        search="Search professionals"
+        columns={[col.name('Professional', 'displayName', 'name'), col.text('City', 'city'), col.status(), { header: 'Sponsored until', cell: (r) => fmtDay(sponsoredUntil(r)) }, { header: 'Category', cell: (r) => str(get(r, 'primaryCategory.name', 'category')) }]}
+        emptyTitle="Nobody is sponsored"
         actions={(r) => (
           <>
             <Button size="sm" onClick={() => pa.openSponsor(r)}>Extend</Button>

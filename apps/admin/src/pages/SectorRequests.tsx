@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errMsg, handleAuthError } from '../lib/api';
 import { get, str } from '../lib/format';
 import { Button, Field, Input, Modal, PageHeader, Select, useActions } from '../components/ui';
+import { useAuth } from '../lib/auth';
+import { can } from '../lib/roles';
 import { ListView } from '../components/ListView';
 import { col } from '../components/cols';
 import type { AdminRow } from '@help/api-client';
@@ -41,6 +43,7 @@ function AddModal({ row, onClose }: { row: AdminRow; onClose: () => void }) {
 
 export function SectorRequests() {
   const { run } = useActions();
+  const { admin } = useAuth();
   const [adding, setAdding] = useState<AdminRow | null>(null);
   return (
     <>
@@ -52,7 +55,7 @@ export function SectorRequests() {
         initialFilters={{ status: 'OPEN' }}
         filters={[{ name: 'status', label: 'Status', options: [{ value: 'OPEN', label: 'Waiting' }, { value: 'ADDED', label: 'Added' }, { value: 'DECLINED', label: 'Declined' }] }]}
         columns={[col.name('Requested work'), col.text('Under', 'parentName'), col.text('Note', 'note'), col.text('From', 'userName'), col.text('Contact', 'userContact'), col.text('City', 'city'), col.status(), col.date('Asked')]}
-        actions={(r) => get(r, 'status') !== 'OPEN' ? null : (
+        actions={(r) => get(r, 'status') !== 'OPEN' || !can(admin?.role, 'resolveRequests') ? null : (
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="primary" onClick={() => setAdding(r)}>Add</Button>
             <Button size="sm" variant="danger" onClick={() => run({ title: 'Decline request', description: `Decline "${str(get(r, 'name'))}"? The person keeps their profile.`, confirmLabel: 'Decline', danger: true, noteLabel: 'Reason (optional)', success: 'Request declined' },

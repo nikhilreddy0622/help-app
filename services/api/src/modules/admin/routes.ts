@@ -154,7 +154,7 @@ adminRouter.get('/overview', requireAdmin(), ah(async (_req, res) => {
     prisma.conversation.count({ where: { createdAt: { gte: d30 } } }),
     prisma.providerProfile.count({ where: { isPaused: true, deletedAt: null } }),
     prisma.report.count({ where: { status: { in: ['OPEN', 'IN_REVIEW'] } } }),
-    prisma.verification.count({ where: { status: 'PENDING' } }),
+    prisma.verification.count({ where: { status: 'PENDING', provider: { user: { status: { not: 'DELETED' } } } } }),
     prisma.payment.count({ where: { status: 'FAILED', createdAt: { gte: d7 } } }),
     prisma.subscription.findMany({ where: { status: 'ACTIVE' }, select: { plan: { select: { pricePaise: true, interval: true } } } }),
   ]);
@@ -469,7 +469,8 @@ adminRouter.get('/verifications', requireAdmin('OPERATIONS', 'SUPPORT'), ah(asyn
   const where: Prisma.VerificationWhereInput = {
     ...(q.status ? { status: q.status as 'PENDING' } : {}),
     ...(q.type ? { type: q.type } : {}),
-    ...(q.q ? { provider: { displayName: { contains: q.q, mode: 'insensitive' } } } : {}),
+    // Someone who deleted their account has nothing left to check.
+    provider: { user: { status: { not: 'DELETED' } }, ...(q.q ? { displayName: { contains: q.q, mode: 'insensitive' } } : {}) },
   };
   await paged(req, res, (a) => prisma.verification.findMany({ where, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], include: verifInclude, ...a }), verifRow, q.limit, q.cursor);
 }));

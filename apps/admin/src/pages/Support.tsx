@@ -15,7 +15,7 @@ export function SupportInbox() {
   const nav = useNavigate();
   return (
     <>
-      <PageHeader title="Support desk" subtitle="Tickets raised from the help app" />
+      <PageHeader title="Support desk" subtitle="Questions and problems people sent us" />
       <ListView
         id="support"
         fetcher={(q) => api.admin.supportTickets(q).then((r) => r as unknown as { items: AdminRow[]; meta: { nextCursor: string | null } })}
@@ -26,7 +26,7 @@ export function SupportInbox() {
           col.text('Ticket', 'number'),
           col.text('Subject', 'subject'),
           col.text('User', 'userName'),
-          col.text('Category', 'category'),
+          { header: 'Category', cell: (r) => humanize(String(r.category ?? '-')) },
           col.status(),
           col.date('Last activity', 'lastMessageAt'),
         ]}
@@ -60,18 +60,18 @@ export function SupportDetail() {
   const t = q.data;
   return (
     <>
-      <Link to="/support" className="mb-4 inline-flex items-center gap-1 text-sm text-brand hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden />Back to inbox</Link>
+      <Link to="/support" className="mb-4 inline-flex items-center gap-1 text-sm text-ink underline decoration-strong underline-offset-4 hover:decoration-ink"><ArrowLeft className="h-4 w-4" aria-hidden />Back to inbox</Link>
       {q.isPending ? <div className="space-y-3"><Skeleton className="h-8 w-64" /><Skeleton className="h-40" /></div>
         : q.isError ? <Card><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Card>
         : t && (
           <>
-            <PageHeader title={`#${t.number} ${t.subject}`} subtitle={`${humanize(t.category)} - opened ${fmtDate(t.createdAt)}`} />
+            <PageHeader title={`#${t.number} ${t.subject}`} subtitle={`${humanize(t.category)}, opened ${fmtDate(t.createdAt)}`} />
             <div className="grid gap-4 lg:grid-cols-3">
               <div className="space-y-4 lg:col-span-2">
                 <Card className="divide-y divide-line">
                   <h2 className="sr-only">Conversation</h2>
                   {t.messages.map((m) => (
-                    <div key={m.id} className={`p-4 ${m.fromStaff ? 'bg-teal-tint' : ''}`}>
+                    <div key={m.id} className={`p-4 ${m.fromStaff ? 'bg-fill' : ''}`}>
                       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                         <span className="font-semibold text-ink">{m.authorName}{m.fromStaff ? ' (staff)' : ''}</span>
                         <span>{fmtDate(m.createdAt)}</span>
@@ -79,7 +79,7 @@ export function SupportDetail() {
                       <p className="whitespace-pre-wrap text-sm">{m.body}</p>
                       {m.attachments.length > 0 && (
                         <ul className="mt-2 space-y-1 text-sm">
-                          {m.attachments.map((a, i) => <li key={a}><a href={a} target="_blank" rel="noopener noreferrer" className="text-brand underline">Attachment {i + 1}<span className="sr-only"> (opens in new tab)</span></a></li>)}
+                          {m.attachments.map((a, i) => <li key={a}><a href={a} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-strong underline-offset-4 hover:decoration-ink">Attachment {i + 1}<span className="sr-only"> (opens in new tab)</span></a></li>)}
                         </ul>
                       )}
                     </div>
@@ -99,8 +99,8 @@ export function SupportDetail() {
                     {STATUSES.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
                   </Select>
                 </div>
-                <div><div className="text-muted">User</div><Link to="/users" className="font-medium text-brand hover:underline">{t.userName}</Link></div>
-                <div><div className="text-muted">Related provider</div>{t.providerId ? <Link to={`/providers?open=${t.providerId}`} className="font-medium text-brand hover:underline">View provider</Link> : <span>None</span>}</div>
+                <div><div className="text-muted">User</div><Link to={`/users?q=${t.userId}`} className="font-medium text-ink underline decoration-strong underline-offset-4 hover:decoration-ink">{t.userName}</Link></div>
+                <div><div className="text-muted">Related professional</div>{t.providerId ? <Link to={`/providers?open=${t.providerId}`} className="font-medium text-ink underline decoration-strong underline-offset-4 hover:decoration-ink">View professional</Link> : <span>None</span>}</div>
               </Card>
             </div>
           </>

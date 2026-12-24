@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import type { SubscriptionPlanDto } from '@help/types';
 import { api, errMsg, handleAuthError } from '../lib/api';
+import { useAuth } from '../lib/auth';
+import { can } from '../lib/roles';
 import { formatINR } from '../lib/format';
 import { Button, Card, EmptyState, ErrorState, Field, Input, Modal, Notice, PageHeader, Select, StatusBadge, TableSkeleton, Textarea, useActions } from '../components/ui';
 
@@ -51,6 +53,8 @@ function PlanForm({ plan, onClose }: { plan: Plan | 'new'; onClose: () => void }
 
 export function Plans() {
   const { run } = useActions();
+  const { admin } = useAuth();
+  const edit = can(admin?.role, 'editPlans');
   const [form, setForm] = useState<Plan | 'new' | null>(null);
   const q = useQuery({ queryKey: ['plans'], queryFn: () => api.admin.plans().catch((e) => { handleAuthError(e); throw e; }) });
   const rows = q.data ?? [];
@@ -60,12 +64,12 @@ export function Plans() {
   );
   return (
     <>
-      <PageHeader title="Plans" subtitle="Provider subscription plans" actions={<Button variant="primary" onClick={() => setForm('new')}><Plus className="h-4 w-4" aria-hidden />New plan</Button>} />
+      <PageHeader title="Plans" subtitle="What professionals can subscribe to" actions={edit && <Button variant="primary" onClick={() => setForm('new')}><Plus className="h-4 w-4" aria-hidden />New plan</Button>} />
       <Card>
         {q.isPending ? <TableSkeleton cols={5} /> : q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : rows.length === 0 ? <EmptyState title="No plans" /> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="border-b border-line bg-slate-50 text-xs uppercase tracking-wide text-muted">
+              <thead className="border-b border-line">
                 <tr><th scope="col" className="px-4 py-3">Plan</th><th scope="col" className="px-4 py-3">Code</th><th scope="col" className="px-4 py-3">Interval</th><th scope="col" className="px-4 py-3 text-right">Price</th><th scope="col" className="px-4 py-3">Status</th><th scope="col" className="px-4 py-3 text-right">Actions</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -76,7 +80,7 @@ export function Plans() {
                     <td className="px-4 py-3">{p.interval === 'MONTHLY' ? 'Monthly' : 'Yearly'}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{formatINR(p.pricePaise)}</td>
                     <td className="px-4 py-3"><StatusBadge value={p.isActive ? 'ACTIVE' : 'INACTIVE'} /></td>
-                    <td className="px-4 py-3"><div className="flex justify-end gap-2"><Button size="sm" onClick={() => setForm(p)}>Edit</Button><Button size="sm" variant={p.isActive ? 'danger' : 'secondary'} onClick={() => toggle(p)}>{p.isActive ? 'Deactivate' : 'Activate'}</Button></div></td>
+                    <td className="px-4 py-3">{edit && <div className="flex justify-end gap-2"><Button size="sm" onClick={() => setForm(p)}>Edit</Button><Button size="sm" variant={p.isActive ? 'danger' : 'secondary'} onClick={() => toggle(p)}>{p.isActive ? 'Deactivate' : 'Activate'}</Button></div>}</td>
                   </tr>
                 ))}
               </tbody>

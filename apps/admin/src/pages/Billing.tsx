@@ -1,6 +1,8 @@
 import { api } from '../lib/api';
 import { formatINR, get, humanize, num } from '../lib/format';
 import { Button, PageHeader, useActions } from '../components/ui';
+import { useAuth } from '../lib/auth';
+import { can } from '../lib/roles';
 import { ListView } from '../components/ListView';
 import { col } from '../components/cols';
 
@@ -8,24 +10,26 @@ const opts = (vals: string[]) => vals.map((v) => ({ value: v, label: humanize(v)
 
 export function Subscriptions() {
   const { run } = useActions();
+  const { admin } = useAuth();
   return (
     <>
-      <PageHeader title="Subscriptions" subtitle="Provider subscriptions and billing state" />
+      <PageHeader title="Subscriptions" subtitle="Who is paying, for which plan, and until when" />
       <ListView
         id="subscriptions"
         fetcher={(q) => api.admin.subscriptions(q)}
-        search="Search provider"
+        search="Search professional"
         filters={[{ name: 'status', label: 'Status', options: opts(['ACTIVE', 'PENDING', 'PAST_DUE', 'HALTED', 'CANCELLED', 'EXPIRED']) }]}
         columns={[
-          col.name('Provider', 'provider.displayName', 'providerName', 'provider.name', 'displayName'),
-          col.text('Plan', 'plan.name', 'planName', 'planCode'),
+          col.name('Professional', 'provider.displayName', 'providerName', 'provider.name', 'displayName'),
+          col.text('Plan', 'planName', 'plan'),
           col.status(),
-          col.money('Price', 'plan.pricePaise', 'pricePaise', 'amountPaise'),
-          col.date('Period ends', 'currentPeriodEnd'),
-          col.date('Created'),
+          col.money('Price', 'pricePaise'),
+          col.day('Paid until', 'currentPeriodEnd'),
+          col.day('Started', 'createdAt'),
         ]}
-        actions={(r) => (
-          <Button size="sm" onClick={() => run({ title: 'Reconcile subscription', description: 'Fetch the latest state from the payment gateway and update this subscription. Entitlement changes only if the gateway confirms it.', confirmLabel: 'Reconcile', success: 'Reconciliation requested' }, () => api.admin.reconcileSubscription(r.id))}>Reconcile</Button>
+        initialFilters={new URLSearchParams(location.search).get('status') ? { status: new URLSearchParams(location.search).get('status')! } : undefined}
+        actions={!can(admin?.role, 'reconcile') ? undefined : (r) => (
+          <Button size="sm" onClick={() => run({ title: 'Check with Razorpay', description: 'Ask Razorpay for the latest state and update this subscription. Access changes only if Razorpay confirms it.', confirmLabel: 'Check now', success: 'Checked with Razorpay' }, () => api.admin.reconcileSubscription(r.id))}>Check payment</Button>
         )}
       />
     </>
@@ -37,15 +41,15 @@ const PAID = /^(CAPTURED|PAID|SUCCESS|SUCCEEDED|AUTHORIZED)$/;
 export function Payments() {
   return (
     <>
-      <PageHeader title="Payments" subtitle="Subscription payments from the gateway" />
+      <PageHeader title="Payments" subtitle="Subscription payments from Razorpay" />
       <ListView
         id="payments"
         fetcher={(q) => api.admin.payments(q)}
-        search="Search payment or provider"
+        search="Search payment or professional"
         filters={[{ name: 'status', label: 'Status', options: opts(['CAPTURED', 'FAILED', 'REFUNDED', 'CREATED']) }]}
         columns={[
-          col.text('Payment', 'razorpayPaymentId', 'gatewayPaymentId', 'reference', 'id'),
-          col.name('Provider', 'provider.displayName', 'providerName', 'provider.name'),
+          col.text('Payment ID', 'razorpayPaymentId', 'gatewayPaymentId', 'reference', 'id'),
+          col.name('Professional', 'provider.displayName', 'providerName', 'provider.name'),
           col.money(),
           col.status(),
           col.text('Failure reason', 'failureReason', 'errorDescription'),

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, Inbox, X, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Inbox, Info, Loader2, X, XCircle } from 'lucide-react';
 import { errMsg, handleAuthError } from '../lib/api';
 import { humanize } from '../lib/format';
 
@@ -11,13 +11,13 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' 
 export function Button({ variant = 'secondary', size = 'md', loading, className, children, disabled, ...p }: BtnProps) {
   const v = {
     primary: 'bg-brand text-white hover:bg-brand-deep border-transparent shadow-sm',
-    secondary: 'bg-white text-ink border-line hover:bg-slate-50',
-    danger: 'bg-danger text-white border-transparent hover:bg-red-800',
-    ghost: 'bg-transparent text-subtle border-transparent hover:bg-slate-100',
+    secondary: 'bg-white text-ink border-line hover:bg-fill',
+    danger: size === 'sm' ? 'bg-white text-danger border-line hover:bg-danger-soft' : 'bg-danger text-white border-transparent hover:brightness-90',
+    ghost: 'bg-transparent text-subtle border-transparent hover:bg-fill/60',
   }[variant];
   return (
-    <button type="button" {...p} disabled={disabled || loading} className={cx('inline-flex items-center justify-center gap-2 rounded border font-semibold transition-[background-color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50', size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm', v, className)}>
-      {children}
+    <button type="button" {...p} disabled={disabled || loading} className={cx('inline-flex items-center justify-center gap-2 rounded border font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50', size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm', v, className)}>
+      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{children}
     </button>
   );
 }
@@ -33,34 +33,30 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
     </div>
   );
 }
-const inputCls = 'h-10 w-full rounded border border-line bg-white px-3 transition-colors focus:border-brand text-sm text-ink placeholder:text-muted disabled:bg-slate-50';
+const inputCls = 'h-10 w-full rounded border border-line bg-white px-3 transition-colors focus:border-brand text-sm text-ink placeholder:text-muted disabled:bg-fill';
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(inputCls, p.className)} />;
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(inputCls, p.className)} />;
 export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cx(inputCls, 'h-auto py-2', p.className)} />;
 
 /* ---------- Badge ---------- */
-const tone: Record<string, string> = {
-  green: 'bg-green-100 text-green-800', red: 'bg-red-100 text-red-800', amber: 'bg-amber-100 text-amber-800',
-  blue: 'bg-sky-100 text-sky-800', slate: 'bg-slate-100 text-slate-700', teal: 'bg-teal-50 text-teal-800',
+const tone = { good: 'bg-success-soft text-success', bad: 'bg-danger-soft text-danger', wait: 'bg-warning-soft text-warning', plain: 'bg-fill text-subtle' };
+type Tone = keyof typeof tone;
+/** Exact words only: matching parts of words once painted "Inactive" green. */
+const STATUS: Record<string, Tone> = {
+  ACTIVE: 'good', PUBLISHED: 'good', APPROVED: 'good', VISIBLE: 'good', CAPTURED: 'good', PAID: 'good', RESOLVED: 'good', ADDED: 'good',
+  FAILED: 'bad', REJECTED: 'bad', REMOVED: 'bad', SUSPENDED: 'bad', HALTED: 'bad', EXPIRED: 'bad',
+  PENDING: 'wait', PAST_DUE: 'wait', OPEN: 'wait', INCOMPLETE: 'wait',
 };
-const statusTone = (s: string): string => {
-  const u = s.toUpperCase();
-  if (/(FAILED|REJECTED|REMOVED|SUSPENDED|HALTED|DISPUTED|CANCELLED|EXPIRED)/.test(u)) return 'red';
-  if (/(PENDING|PAST_DUE|OPEN|REQUESTED|HIDDEN|DRAFT|PROPOSED|CREATED)/.test(u)) return 'amber';
-  if (/(ACTIVE|PUBLISHED|APPROVED|VISIBLE|COMPLETED|CAPTURED|PAID|RESOLVED|SUCCESS)/.test(u)) return 'green';
-  if (/(PROGRESS|ACCEPTED)/.test(u)) return 'blue';
-  return 'slate';
-};
-export function Badge({ children, color }: { children: ReactNode; color?: keyof typeof tone }) {
-  return <span className={cx('inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold', tone[color ?? 'slate'])}>{children}</span>;
+export function Badge({ children, color = 'plain' }: { children: ReactNode; color?: Tone }) {
+  return <span className={cx('inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium', tone[color])}>{children}</span>;
 }
 export const StatusBadge = ({ value }: { value: unknown }) =>
-  typeof value === 'string' && value ? <Badge color={statusTone(value)}>{humanize(value)}</Badge>
-    : typeof value === 'boolean' ? <Badge color={value ? 'green' : 'slate'}>{value ? 'Yes' : 'No'}</Badge>
+  typeof value === 'string' && value ? <Badge color={STATUS[value.toUpperCase()]}>{humanize(value)}</Badge>
+    : typeof value === 'boolean' ? <Badge color={value ? 'good' : 'plain'}>{value ? 'Yes' : 'No'}</Badge>
     : <span className="text-muted">-</span>;
 
 /* ---------- Skeleton / states ---------- */
-export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cx('animate-pulse rounded bg-slate-200', className)} />;
+export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cx('animate-pulse rounded bg-fill', className)} />;
 export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {
   return (
     <div role="status" aria-label="Loading" className="divide-y divide-line">
@@ -94,18 +90,19 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight text-navy">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-2xl text-sm text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
-export const Card = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx('rounded-lg border border-line/70 bg-card shadow-[0_1px_2px_rgba(16,24,40,0.04)]', className)}>{children}</div>;
-export function Notice({ children, tone: t = 'amber' }: { children: ReactNode; tone?: 'amber' | 'blue' }) {
+export const Card = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx('rounded-xl border border-line bg-card', className)}>{children}</div>;
+export function Notice({ children, tone: t = 'wait' }: { children: ReactNode; tone?: 'wait' | 'info' }) {
+  const Icon = t === 'wait' ? AlertTriangle : Info;
   return (
-    <div role="note" className={cx('flex gap-2 rounded border px-3 py-2 text-sm', t === 'amber' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-sky-200 bg-sky-50 text-sky-900')}>
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><div>{children}</div>
+    <div role="note" className={cx('flex gap-2 rounded-lg px-3 py-2.5 text-sm', t === 'wait' ? 'bg-warning-soft text-warning' : 'bg-fill text-subtle')}>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><div>{children}</div>
     </div>
   );
 }
@@ -141,11 +138,11 @@ export function Modal({ open, title, onClose, children, footer }: { open: boolea
   const tid = useId();
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={tid} tabIndex={-1} className="max-h-[90vh] w-full max-w-md overflow-auto rounded-lg bg-white shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={tid} tabIndex={-1} className="max-h-[90vh] w-full max-w-md overflow-auto rounded-2xl bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <h2 id={tid} className="text-lg font-semibold">{title}</h2>
-          <button type="button" data-close onClick={onClose} aria-label="Close dialog" className="rounded p-1 text-muted hover:bg-slate-100"><X className="h-5 w-5" /></button>
+          <button type="button" data-close onClick={onClose} aria-label="Close dialog" className="rounded p-1 text-muted hover:bg-fill/60"><X className="h-5 w-5" /></button>
         </div>
         <div className="space-y-4 px-6 py-4">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-line px-6 py-4">{footer}</div>}
@@ -159,11 +156,11 @@ export function Drawer({ open, title, onClose, children }: { open: boolean; titl
   const tid = useId();
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 bg-slate-900/40" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-40 bg-ink/40" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <aside ref={ref} role="dialog" aria-modal="true" aria-labelledby={tid} tabIndex={-1} className="slidein absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <h2 id={tid} className="text-lg font-semibold">{title}</h2>
-          <button type="button" data-close onClick={onClose} aria-label="Close panel" className="rounded p-1 text-muted hover:bg-slate-100"><X className="h-5 w-5" /></button>
+          <button type="button" data-close onClick={onClose} aria-label="Close panel" className="rounded p-1 text-muted hover:bg-fill/60"><X className="h-5 w-5" /></button>
         </div>
         <div className="flex-1 space-y-4 overflow-auto px-6 py-4">{children}</div>
       </aside>
@@ -221,7 +218,7 @@ export function ActionProvider({ children }: { children: ReactNode }) {
       <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className="pointer-events-auto flex items-start gap-2 rounded-lg border border-line bg-white p-3 text-sm shadow-lg">
-            {t.kind === 'success' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-700" aria-hidden /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />}
+            {t.kind === 'success' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />}
             <span className="flex-1">{t.msg}</span>
           </div>
         ))}

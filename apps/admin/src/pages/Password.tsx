@@ -42,7 +42,7 @@ export function ForgotPassword() {
           <Button type="submit" variant="primary" loading={busy} className="w-full">Send reset link</Button>
         </form>
       )}
-      <p className="text-center text-sm"><Link to="/login" className="text-brand underline">Back to sign in</Link></p>
+      <p className="text-center text-sm"><Link to="/login" className="text-ink underline decoration-strong underline-offset-4 hover:decoration-ink">Back to sign in</Link></p>
     </Shell>
   );
 }
@@ -67,13 +67,13 @@ export function ResetPassword() {
     <Shell title="Set a new password">
       {done ? <p role="status" className="text-sm text-subtle">Your password has been updated. You can now sign in.</p> : (
         <form onSubmit={submit} className="space-y-4">
-          {error && <div role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</div>}
+          {error && <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{error}</div>}
           <Field label="New password" hint={issue ?? RULES}>{(id) => <Input id={id} type="password" autoComplete="new-password" required value={pw} onChange={(e) => setPw(e.target.value)} />}</Field>
           <Field label="Confirm password" hint={confirm && confirm !== pw ? 'Passwords do not match' : undefined}>{(id) => <Input id={id} type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />}</Field>
           <Button type="submit" variant="primary" loading={busy} disabled={!pw || !!issue || pw !== confirm} className="w-full">Update password</Button>
         </form>
       )}
-      <p className="text-center text-sm"><Link to="/login" className="text-brand underline">Back to sign in</Link></p>
+      <p className="text-center text-sm"><Link to="/login" className="text-ink underline decoration-strong underline-offset-4 hover:decoration-ink">Back to sign in</Link></p>
     </Shell>
   );
 }

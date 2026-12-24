@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { ApiError } from '@help/api-client';
 import { api, errMsg, handleAuthError } from '../lib/api';
+import { useAuth } from '../lib/auth';
+import { can } from '../lib/roles';
 import { Button, Card, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Select, StatusBadge, TableSkeleton, useActions } from '../components/ui';
 
 interface Cat { id: string; name: string; slug: string; icon: string | null; parentId: string | null; isActive: boolean; sortOrder: number }
@@ -22,7 +24,7 @@ function CategoryForm({ cat, parentId: initialParent, mains, onClose }: { cat: C
   const save = async () => {
     setBusy(true);
     try {
-      const body = { name: name.trim(), slug: slug.trim(), icon: icon.trim() || undefined, parentId: parentId || undefined, sortOrder: parseInt(sortOrder, 10) || 0 };
+      const body = { name: name.trim(), slug: slug.trim(), icon: icon.trim() || undefined, parentId: parentId || (cat ? null : undefined), sortOrder: parseInt(sortOrder, 10) || 0 };
       if (cat) await api.admin.updateCategory(cat.id, body);
       else await api.admin.createCategory({ ...body, isActive: true });
       toast('success', cat ? 'Category updated' : 'Category added');
@@ -61,6 +63,8 @@ function InUse({ info, onHide, onClose }: { info: { cat: Cat; message: string };
 
 export function Categories() {
   const { run, toast } = useActions();
+  const { admin } = useAuth();
+  const edit = can(admin?.role, 'editCategories');
   const qc = useQueryClient();
   const [form, setForm] = useState<{ cat: Cat | null; parentId: string } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -93,7 +97,7 @@ export function Categories() {
   };
 
   const row = (c: Cat, sub: boolean) => (
-    <tr key={c.id} className={sub ? 'bg-slate-50/60' : ''}>
+    <tr key={c.id} className={sub ? 'bg-fill' : ''}>
       <td className="px-4 py-3">
         {sub ? <span className="pl-7">{c.name}</span> : (
           <button type="button" className="flex items-center gap-2 font-semibold" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id || !!t}>
@@ -105,25 +109,25 @@ export function Categories() {
       <td className="px-4 py-3 tabular-nums">{people(c.id).toLocaleString('en-IN')}</td>
       <td className="px-4 py-3"><StatusBadge value={c.isActive ? 'ACTIVE' : 'HIDDEN'} /></td>
       <td className="px-4 py-3">
-        <div className="flex justify-end gap-2">
+        {edit && <div className="flex justify-end gap-2">
           {!sub ? <Button size="sm" onClick={() => setForm({ cat: null, parentId: c.id })}><Plus className="h-4 w-4" aria-hidden />Add under</Button> : null}
           <Button size="sm" onClick={() => setForm({ cat: c, parentId: c.parentId ?? '' })}>Edit</Button>
           <Button size="sm" onClick={() => toggle(c)}>{c.isActive ? 'Hide' : 'Show'}</Button>
           <Button size="sm" variant="danger" onClick={() => remove(c)}>Remove</Button>
-        </div>
+        </div>}
       </td>
     </tr>
   );
 
   return (
     <>
-      <PageHeader title="Categories" subtitle={`${mains.length} sectors · ${all.length - mains.length} kinds of work`} actions={<Button variant="primary" onClick={() => setForm({ cat: null, parentId: '' })}><Plus className="h-4 w-4" aria-hidden />Add sector</Button>} />
+      <PageHeader title="Categories" subtitle={`${mains.length} sectors · ${all.length - mains.length} kinds of work`} actions={edit && <Button variant="primary" onClick={() => setForm({ cat: null, parentId: '' })}><Plus className="h-4 w-4" aria-hidden />Add sector</Button>} />
       <div className="mb-4"><Input aria-label="Search categories" placeholder="Search" value={term} onChange={(e) => setTerm(e.target.value)} className="max-w-xs" /></div>
       <Card>
         {q.isPending ? <TableSkeleton cols={4} /> : q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : shown.length === 0 ? <EmptyState title="No categories" hint={t ? 'Nothing matches.' : 'Add the first sector.'} /> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="border-b border-line bg-slate-50 text-xs text-muted">
+              <thead className="border-b border-line">
                 <tr><th scope="col" className="px-4 py-3">Name</th><th scope="col" className="px-4 py-3">People</th><th scope="col" className="px-4 py-3">Status</th><th scope="col" className="px-4 py-3 text-right">Actions</th></tr>
               </thead>
               <tbody className="divide-y divide-line">

@@ -136,6 +136,10 @@ describe('admin lists', () => {
     await prisma.verification.createMany({ data: [{ providerId: a.p.id, type: 'IDENTITY' }, { providerId: a.p.id, type: 'QUALIFICATION', status: 'APPROVED' }] });
     expect((await list('verifications', { q: tag })).length).toBe(2);
     expect((await list('verifications', { q: tag, type: 'IDENTITY' })).map((r) => r.type)).toEqual(['IDENTITY']);
+    // A deleted account leaves nothing to check in the queue.
+    await prisma.user.update({ where: { id: a.userId }, data: { status: 'DELETED' } });
+    expect(await list('verifications', { q: tag })).toEqual([]);
+    await prisma.user.update({ where: { id: a.userId }, data: { status: 'ACTIVE' } });
 
     await prisma.report.create({ data: { reporterId: b.userId, targetType: 'PROVIDER', targetId: a.p.id, reason: 'SPAM', details: `note ${tag}` } });
     expect((await list('reports', { q: tag, type: 'PROVIDER' })).length).toBe(1);

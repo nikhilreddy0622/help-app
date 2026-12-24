@@ -356,3 +356,14 @@ Remaining / known:
 - [x] Search: one toolbar, readable cards (area, distance, likes and saves on their own lines). For professionals, Help, Blog, Login, Services and Profile pages tidied. Login opens on Email first (phone OTP has no live SMS provider yet).
 - Checked: web typecheck and build; home, search, profile, sub-category and for-professionals at 375px and 1440px; login, blog, help and services at 1440px. Not checked: signed-in pages.
 - Known: the live site still lists demo people (pravatar photos, "ID verified" badges).
+
+## Admin portal redesign (2026-12-24)
+- [x] New look in the app's own fonts and colours; menu grouped into People, Care, Catalogue, Money and Team; slide-over menu on phones
+- [x] Overview starts with what is waiting (documents, reports, failed payments)
+- [x] Menu and buttons follow each role exactly as the API allows it (checked in the browser as super admin and finance)
+- [x] Blank columns fixed: review rating and writer, activity log admin and note; "Inactive" no longer shows green
+- [x] Professional details in plain rows instead of raw data; link to the public profile
+- [x] Activity log in plain words, filter by area and dates
+- [x] Deleted accounts no longer sit in the verification queue or its count
+- [x] API tests 82 passed; admin production build passed
+- [ ] Known: a subscription of a deleted account still shows as active until the Razorpay autopay decision is made

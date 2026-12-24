@@ -1,5 +1,5 @@
 import type { AdminRow } from '@help/api-client';
-import { fmtDate, formatINR, get, num, str } from '../lib/format';
+import { fmtDate, fmtDay, formatINR, get, num, str } from '../lib/format';
 import { StatusBadge } from './ui';
 import type { Column } from './ListView';
 
@@ -12,16 +12,15 @@ export const col = {
   }),
   contact: (): Column => ({
     header: 'Contact',
-    cell: (r) => (
-      <div className="leading-tight">
-        <div>{text(r, 'email', 'user.email')}</div>
-        <div className="text-xs text-muted">{text(r, 'phone', 'user.phone')}</div>
-      </div>
-    ),
+    cell: (r) => {
+      const lines = [get(r, 'email', 'user.email'), get(r, 'phone', 'user.phone')].filter(Boolean).map(String);
+      return lines.length ? <div className="leading-tight">{lines.map((l, i) => <div key={l} className={i ? 'text-xs text-muted' : 'tabular-nums'}>{l}</div>)}</div> : '-';
+    },
   }),
   text: (header: string, ...keys: string[]): Column => ({ header, cell: (r) => text(r, ...keys) }),
   status: (header = 'Status', ...keys: string[]): Column => ({ header, cell: (r) => <StatusBadge value={get(r, ...(keys.length ? keys : ['status'])) } /> }),
   date: (header = 'Created', ...keys: string[]): Column => ({ header, cell: (r) => <span className="whitespace-nowrap text-subtle">{fmtDate(get(r, ...(keys.length ? keys : ['createdAt'])))}</span> }),
+  day: (header: string, ...keys: string[]): Column => ({ header, cell: (r) => <span className="whitespace-nowrap text-subtle">{fmtDay(get(r, ...keys))}</span> }),
   money: (header = 'Amount', ...keys: string[]): Column => ({
     header,
     className: 'text-right',
