@@ -277,6 +277,7 @@ model ProviderProfile {
   portfolio       PortfolioItem[]
   credentials     ProviderCredential[]
   verifications   Verification[]
+  idChecks        IdCheck[]
   subscriptions   Subscription[]
   conversations   Conversation[]
   views           ProviderView[]
@@ -440,6 +441,21 @@ model Verification {
 
   @@index([status, createdAt])
   @@index([providerId])
+}
+
+/// One DigiLocker ID check attempt. Stores no Aadhaar number, photo, address or date of birth:
+/// only whether it passed and, for a name mismatch, the name for an admin to compare.
+model IdCheck {
+  id         String          @id @default(cuid())
+  providerId String
+  ref        String          @unique // verification_id sent to the provider
+  status     String          @default("STARTED") // STARTED | CHECKING | VERIFIED | REVIEW | FAILED
+  reason     String?
+  createdAt  DateTime        @default(now())
+  finishedAt DateTime?
+  provider   ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId, createdAt])
 }
 
 model ProviderDailyStat {

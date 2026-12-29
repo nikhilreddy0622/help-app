@@ -50,7 +50,29 @@
       "googleServicesFile": "./google-services.json",
       "runtimeVersion": {
         "policy": "appVersion"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.helpbharath.com",
+              "pathPrefix": "/pro/onboarding"
+            },
+            {
+              "scheme": "https",
+              "host": "helpbharath.com",
+              "pathPrefix": "/pro/onboarding"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "plugins": [
       "expo-router",

@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Award, Medal, CalendarClock, Eye, IndianRupee, ImagePlus, MapPin, Camera, UserRound, Briefcase, ChevronRight, Heart, Bookmark } from 'lucide-react-native';
+import { Award, Medal, CalendarClock, Eye, IndianRupee, ImagePlus, MapPin, Camera, UserRound, Briefcase, ChevronRight, Heart, Bookmark, ShieldCheck } from 'lucide-react-native';
 import { Group, QueryBoundary, Row, TabHeader } from '@/components/Screen';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { Avatar, Button, Card, ListSkeleton, Pill, T } from '@/components/ui';
@@ -55,6 +55,7 @@ export default function ProviderProfileEditor() {
                 {SECTIONS.map(([l, s, I]) => <Row key={l} icon={ic(I)} label={l} right={chev} onPress={() => router.push({ pathname: '/onboarding', params: { section: s, edit: '1' } })} />)}
               </Group>
               <Group>
+                <Row icon={ic(ShieldCheck)} label="ID check" value={p.verification?.identity === 'APPROVED' ? 'Verified' : p.verification?.identity === 'PENDING' ? 'Under review' : 'Not done'} right={chev} onPress={() => router.push('/id-check')} />
                 <Row icon={ic(Medal)} label="Certificates and awards" value={p.credentials?.length ? `${p.credentials.length} added` : 'Optional'} right={chev} onPress={() => router.push('/credentials')} />
               </Group>
             </>

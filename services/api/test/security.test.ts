@@ -167,6 +167,8 @@ const PUBLIC = new Set([
   'GET /api/v1/providers/id/:helpId', 'GET /api/v1/providers/:slug', 'GET /api/v1/providers/:providerId/reviews', 'GET /api/v1/reviews/eligibility/:providerId',
   'GET /api/v1/jobs', 'GET /api/v1/jobs/:id', 'GET /api/v1/subscriptions/plans', 'GET /api/v1/subscriptions/mode',
   'POST /api/v1/media/local-upload', // development only, needs a signed payload
+  'GET /api/v1/providers/id-check/return', // only a "go back to the app" page, no data
+  'GET /api/v1/providers/id-check/mock', 'GET /api/v1/providers/id-check/mock/decide', // fake DigiLocker, 404 unless DIGILOCKER=mock outside production
   'POST /api/v1/admin/auth/login', 'POST /api/v1/admin/auth/login/verify', 'POST /api/v1/admin/auth/forgot', 'POST /api/v1/admin/auth/reset',
 ]);
 interface Layer { route?: { path: string; methods: Record<string, boolean> }; name: string; regexp: RegExp; handle: { stack?: Layer[] } }

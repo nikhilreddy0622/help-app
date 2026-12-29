@@ -388,4 +388,17 @@ Remaining / known:
   - Checks: API tests 98/98 (6 new); typecheck api/mobile/web/admin/ios 0 errors; the settings screen and "Send by SMS instead" checked in the app preview.
 - DONE: Help card reminders. People with a verified phone and no published profile get a reminder on day 1, day 3 and day 7 after sign-up, at 11 AM IST: in-app, push and WhatsApp (template `help_finish_profile`, with a button to `helpbharath.com/pro/onboarding`). There are three at most, never two on the same day, and none after the profile is published. People can turn them off with the Account → WhatsApp switch. Tests 99/99. The settings screen was checked in the preview.
 - REMAINING (owner): get four templates approved in MSG91 → WhatsApp: `help_new_enquiry`, `help_new_reply`, `help_plan_update` (Utility) and `help_finish_profile` (Meta may class this one as Marketing). The exact text is in `WHATSAPP_ALERTS`. Then set `WHATSAPP_ALERTS=msg91` on Render.
-- NEXT: Android App Links, so the WhatsApp button opens the app directly instead of the website. This needs the Play app-signing SHA-256 from Play Console → App integrity.
+- DONE (see below): Android App Links.
+
+## 2026-12-29 DigiLocker ID check, App Links, payments readiness
+- DONE: ID check with DigiLocker for professionals (Cashfree Secure ID). Off by default (`DIGILOCKER=off`), so the live app shows "coming soon" and the existing ID upload.
+  - Flow: My page → ID check → Verify with DigiLocker → DigiLocker consent → back to the app → "ID verified" when the Aadhaar name matches the profile name. A different name goes to the admin verification queue with the name on the Aadhaar, instead of failing.
+  - Kept: only that the check passed, the last 4 Aadhaar digits and, for a mismatch, the name for the admin. No photo, address or date of birth. New `IdCheck` table (migration `20261229150000_id_check`), wiped on account deletion.
+  - Cost guard: 5 starts per professional per day; the Aadhaar is fetched only once per check (each fetch is billed).
+  - Local testing: `DIGILOCKER=mock` shows a fake DigiLocker page (refused in production).
+  - Checks: API tests 108/108 (9 new, including the Cashfree calls with a stubbed network); typecheck api/mobile/web/admin 0 errors; the whole flow checked in the app preview with the fake DigiLocker.
+  - REMAINING (owner): Cashfree company bank account (step 4 of onboarding), then ask Cashfree to activate DigiLocker on the account. Then set on Render: `DIGILOCKER=cashfree`, `CASHFREE_ENV`, `CASHFREE_CLIENT_ID`, `CASHFREE_CLIENT_SECRET` (Secure ID keys). If Cashfree asks for IP whitelisting, Render's outbound IPs are needed.
+  - KNOWN: Cashfree does not document which query values it adds to the return link; we put our own reference in it, so this does not matter. Check with one real sandbox run once keys exist.
+- DONE: Android App Links for `helpbharath.com/pro/onboarding` (the WhatsApp help card button). `apps/web/public/.well-known/assetlinks.json` uses the Play app-signing key from Play Console. The app opens the work card form at that link. Works from the next app build.
+- DONE: Payments go-live check. The Razorpay code is ready (signature-checked, duplicate-safe webhook; tests pass). REMAINING (owner): finish Razorpay KYC (MOA and AOA from the CA, then the bank account). Then on Render set `PAYMENTS_MODE=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. In Razorpay → Webhooks add `https://help-app-mk0l.onrender.com/api/v1/payments/webhooks/razorpay` with all `subscription.*` events and `payment.failed`.
+- Local dev database: the old `help` database (WIN1252) could not take the price migration, so local now uses a new UTF-8 `help_dev` (migrated and seeded). The old one was left untouched.

@@ -65,6 +65,7 @@ export async function deleteAccount(userId: string) {
       await tx.jobPosting.deleteMany(mine);
       await tx.liveRequestResponse.deleteMany(mine);
       await tx.verification.updateMany({ ...mine, data: { documentUrl: null, label: null, reviewNote: null } });
+      await tx.idCheck.deleteMany(mine);
       await tx.review.updateMany({ ...mine, data: { reply: null } });
     }
     await tx.user.update({

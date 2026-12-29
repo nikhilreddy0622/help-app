@@ -15,6 +15,14 @@ import type {
   UpdateMeInput, JobPostingInput, JobSearchInput,
 } from '@help/validation';
 
+/** DigiLocker ID check for professionals. */
+export type IdCheckState = {
+  available: boolean;
+  identity: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  last: { ref: string; status: string; reason: string | null; at: string } | null;
+};
+export type IdCheckResult = { status: 'STARTED' | 'VERIFIED' | 'REVIEW' | 'FAILED'; reason?: string };
+
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) {
     super(message);
@@ -265,6 +273,9 @@ export function createApiClient(opts: ClientOptions) {
       revealPhone: (providerId: string) => post<{ phone: string }>(`/providers/${providerId}/phone`),
       revealEmail: (providerId: string) => post<{ email: string }>(`/providers/${providerId}/email`),
       submitVerification: (b: { type: 'IDENTITY' | 'QUALIFICATION'; documentUrl: string; label?: string }) => post<{ id: string; status: string }>('/providers/me/verifications', b),
+      idCheck: () => get<IdCheckState>('/providers/me/id-check'),
+      startIdCheck: () => post<{ ref: string; url: string }>('/providers/me/id-check'),
+      finishIdCheck: (ref: string) => post<IdCheckResult>(`/providers/me/id-check/${encodeURIComponent(ref)}/finish`),
     },
     availability: {
       mine: () => get<AvailabilityDto>('/availability/me'),

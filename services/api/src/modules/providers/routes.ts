@@ -14,6 +14,8 @@ import { refreshDiscoverability } from './entitlement';
 import { recordView, reviewDto, serviceDto } from './cards';
 import { CREDENTIAL_LIMIT, parseHelpId, shortWork, STATE_CODES } from '@help/domain';
 import { createHmac } from 'node:crypto';
+import { finishIdCheck, idCheckState, mockPage, returnPage, startIdCheck } from './id-check';
+import { mockDigilocker } from '../../integrations/digilocker';
 import {
   assertCategory, confirmStatus, credentialDto, contactSettings, dashboard, insights, setStatus, setVisibility, ensureSlug, myProviderDto, publicProfile, publishProvider, recompute, requireOwnProvider, unpublishProvider, upsertSkills,
 } from './service';
@@ -307,7 +309,41 @@ me.put('/voice', ah(async (req, res) => {
   ok(res, { voiceIntroUrl: b.url });
 }));
 
+// ---------- ID check with DigiLocker ----------
+const apiBase = (req: import('express').Request) => `${req.protocol}://${req.get('host')}/api/v1`;
+const idCheckLimiter = limiter({ name: 'id-check', windowMs: 60_000, limit: 20, keyGenerator: byUser });
+me.get('/id-check', ah(async (req, res) => {
+  const p = await requireOwnProvider(req.user!.id);
+  ok(res, await idCheckState(p));
+}));
+me.post('/id-check', idCheckLimiter, ah(async (req, res) => {
+  const p = await requireOwnProvider(req.user!.id);
+  created(res, await startIdCheck(p, apiBase(req)));
+}));
+me.post('/id-check/:ref/finish', idCheckLimiter, ah(async (req, res) => {
+  const p = await requireOwnProvider(req.user!.id);
+  ok(res, await finishIdCheck(p, String(req.params.ref)));
+}));
+
 providersRouter.use('/me', me);
+
+// DigiLocker sends the person here when they finish; the page only points back to the app.
+providersRouter.get('/id-check/return', ah(async (req, res) => {
+  const ref = String(req.query.ref ?? '').replace(/[^\w-]/g, '').slice(0, 50);
+  res.type('html').send(returnPage(ref));
+}));
+// Local fake DigiLocker (DIGILOCKER=mock, never in production).
+providersRouter.get('/id-check/mock', ah(async (req, res) => {
+  if (!mockDigilocker.enabled()) throw notFound('Page');
+  const ref = String(req.query.ref ?? '').replace(/[^\w-]/g, '').slice(0, 50);
+  res.type('html').send(mockPage(ref, apiBase(req)));
+}));
+providersRouter.get('/id-check/mock/decide', ah(async (req, res) => {
+  if (!mockDigilocker.enabled()) throw notFound('Page');
+  const ref = String(req.query.ref ?? '').replace(/[^\w-]/g, '').slice(0, 50);
+  mockDigilocker.decide(ref, req.query.allow === '1');
+  res.redirect(`${apiBase(req)}/providers/id-check/return?ref=${ref}`);
+}));
 
 // ---------- help ID lookup ----------
 /** Find a listed professional by help ID ("HLP 8185 5133", "81855133"). Returns only the public page slug. */
