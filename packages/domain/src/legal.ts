@@ -81,7 +81,7 @@ export const LEGAL_DOCS: Record<'terms' | 'privacy' | 'cancellation-refund' | 'g
     intro: 'How to raise a complaint about the service, your personal data or content on help, as required by the Information Technology Rules, 2021 and the Consumer Protection (E-Commerce) Rules, 2020.',
     updated: UPDATED,
     sections: [
-      { h: 'Grievance officer', p: `Grievance Officer, ${LEGAL_COMPANY.name}\nAddress: ${LEGAL_COMPANY.address}\nEmail: ${LEGAL_CONTACT.email}\nWebsite: ${LEGAL_CONTACT.website}` },
+      { h: 'Grievance officer', p: `Shaik Faazil Rayhaan, Founder and Director\nGrievance Officer, ${LEGAL_COMPANY.name}\nAddress: ${LEGAL_COMPANY.address}\nEmail: ${LEGAL_CONTACT.email}\nWebsite: ${LEGAL_CONTACT.website}` },
       { h: 'How to raise a complaint', p: 'Use Help centre > Contact support in the app (you get a ticket number you can track), or email the grievance officer. Include your registered phone or email, a description of the issue, and any screenshots or links that help us understand it.' },
       { h: 'Response time', p: 'We acknowledge complaints within 48 hours and aim to resolve them within 15 days. Complaints about unlawful content or impersonation are acted on as quickly as possible.' },
       { h: 'Reporting a profile or review', p: 'Use Report on any profile, or Block to stop a professional from contacting you. Our team reviews every report.' },

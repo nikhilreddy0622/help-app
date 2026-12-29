@@ -370,6 +370,6 @@ Remaining / known:
 
 ## 2026-12-29 Company details and phone OTP prep
 - DONE: Company details (FR Innovations Pvt Ltd, registered office, CIN, GSTIN) added to the shared legal pages (`packages/domain/src/legal.ts`: Terms, Privacy, Grievance) and the website footer. Typecheck web/mobile/api 0 errors; domain tests 29/29. Checked in the website preview. Not yet pushed. The app shows the new legal text only after the next app build.
-- REMAINING: Name a grievance officer (owner to choose a director). Add a company phone number to the footer once there is one.
+- DONE: Grievance officer is Shaik Faazil Rayhaan, Founder and Director. REMAINING: Add a company phone number to the footer once there is one.
 - REMAINING (owner): MSG91 + DLT registration, then three Render settings.
 - NEXT: WhatsApp OTP with SMS fallback, after the Meta Business and WhatsApp number are ready.
