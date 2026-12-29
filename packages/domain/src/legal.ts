@@ -7,12 +7,22 @@ export const LEGAL_CONTACT = {
   website: 'https://www.helpbharath.com',
 };
 
-const UPDATED = '21 November 2026';
+/** The company that runs help. Shown on the website footer and legal pages (Companies Act 2013, s.12). */
+export const LEGAL_COMPANY = {
+  name: 'FR Innovations Private Limited',
+  address: 'D.No. 37-1-160-42, Islampet, Revenue Ward No. 17, Ongole, Prakasam, Andhra Pradesh 523001',
+  cin: 'U63121AP2026PTC130222',
+  gstin: '37AAHCF4186E1ZI',
+};
+
+const COMPANY_LINES = `${LEGAL_COMPANY.name}\nRegistered office: ${LEGAL_COMPANY.address}\nCIN: ${LEGAL_COMPANY.cin}\nGSTIN: ${LEGAL_COMPANY.gstin}\nEmail: ${LEGAL_CONTACT.email}`;
+
+const UPDATED = '29 December 2026';
 
 export const LEGAL_DOCS: Record<'terms' | 'privacy' | 'cancellation-refund' | 'grievance', LegalDoc> = {
   terms: {
     title: 'Terms of use',
-    intro: 'These terms apply when you use the help app or the website helpbharath.com, as a customer or as a professional. By creating an account or using help, you agree to them.',
+    intro: `These terms apply when you use the help app or the website helpbharath.com, as a customer or as a professional. help is owned and operated by ${LEGAL_COMPANY.name} ("help", "we", "us"). By creating an account or using help, you agree to them.`,
     updated: UPDATED,
     sections: [
       { h: 'What help is', p: 'help is an online directory that helps people in India find independent local professionals and contact them. Professionals listed on help are independent. They are not employees, agents or partners of help, and help does not perform, supervise or guarantee their work.' },
@@ -30,11 +40,12 @@ export const LEGAL_DOCS: Record<'terms' | 'privacy' | 'cancellation-refund' | 'g
       { h: 'Changes to these terms', p: 'We may update these terms. If changes are significant, we will tell you in the app or by email before they take effect. Continuing to use help after that means you accept the updated terms.' },
       { h: 'Governing law', p: 'These terms are governed by the laws of India. Disputes will first be handled through our grievance process. If not resolved, they fall under the jurisdiction of the competent courts in India.' },
       { h: 'Contact', p: `Questions about these terms: ${LEGAL_CONTACT.email}, or Help centre > Contact support in the app.` },
+      { h: 'Company details', p: COMPANY_LINES },
     ],
   },
   privacy: {
     title: 'Privacy policy',
-    intro: 'This policy explains what personal data help collects, why, who we share it with, and the choices you have. It is written to meet the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.',
+    intro: `This policy explains what personal data help collects, why, who we share it with, and the choices you have. It is written to meet the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000. ${LEGAL_COMPANY.name} is the data fiduciary responsible for your data.`,
     updated: UPDATED,
     sections: [
       { h: 'Data we collect', p: 'Account details: your name, phone number, email address and profile photo.\nLocation: an approximate location while you search for professionals, and, for professionals, the base location and service area you set.\nProfile content (professionals): services, prices, working hours, photos of your work, and verification documents you choose to upload (such as an ID or qualification certificate).\nMessages: chat messages between customers and professionals.\nActivity: searches, profiles viewed, saved professionals, reviews you write, and contact actions such as viewing a phone number.\nPayments (professionals): subscription plan, payment status and receipts. Card and bank details are entered directly with Razorpay and never reach help.\nDevice: device type, app version and a notification token used to send push notifications.' },
@@ -50,6 +61,7 @@ export const LEGAL_DOCS: Record<'terms' | 'privacy' | 'cancellation-refund' | 'g
       { h: 'Cookies and local storage', p: 'The website uses essential browser storage to keep you signed in and remember preferences such as your location. We do not use advertising cookies.' },
       { h: 'Changes to this policy', p: 'If we change this policy significantly, we will tell you in the app or by email before the change takes effect.' },
       { h: 'Contact and grievances', p: `Write to ${LEGAL_CONTACT.email}, or use Help centre > Contact support in the app. See the Grievance officer page for how complaints are handled.` },
+      { h: 'Company details', p: COMPANY_LINES },
     ],
   },
   'cancellation-refund': {
@@ -69,10 +81,11 @@ export const LEGAL_DOCS: Record<'terms' | 'privacy' | 'cancellation-refund' | 'g
     intro: 'How to raise a complaint about the service, your personal data or content on help, as required by the Information Technology Rules, 2021 and the Consumer Protection (E-Commerce) Rules, 2020.',
     updated: UPDATED,
     sections: [
-      { h: 'Grievance officer', p: `Grievance Officer, help\nEmail: ${LEGAL_CONTACT.email}\nWebsite: ${LEGAL_CONTACT.website}` },
+      { h: 'Grievance officer', p: `Grievance Officer, ${LEGAL_COMPANY.name}\nAddress: ${LEGAL_COMPANY.address}\nEmail: ${LEGAL_CONTACT.email}\nWebsite: ${LEGAL_CONTACT.website}` },
       { h: 'How to raise a complaint', p: 'Use Help centre > Contact support in the app (you get a ticket number you can track), or email the grievance officer. Include your registered phone or email, a description of the issue, and any screenshots or links that help us understand it.' },
       { h: 'Response time', p: 'We acknowledge complaints within 48 hours and aim to resolve them within 15 days. Complaints about unlawful content or impersonation are acted on as quickly as possible.' },
       { h: 'Reporting a profile or review', p: 'Use Report on any profile, or Block to stop a professional from contacting you. Our team reviews every report.' },
+      { h: 'Company details', p: COMPANY_LINES },
     ],
   },
 };

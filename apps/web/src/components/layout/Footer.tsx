@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { BRAND } from '@help/ui-tokens';
+import { LEGAL_COMPANY, LEGAL_CONTACT } from '@help/domain';
 import { StoreLinks } from '../brand/StoreLinks';
 import { Logo } from '../brand/Brand';
 
@@ -26,7 +27,11 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-divider py-5 text-center text-[13px] text-muted">© {new Date().getFullYear()} help. All rights reserved.</div>
+      <div className="container-page space-y-1 border-t border-divider py-5 text-center text-[13px] text-muted">
+        <p>© {new Date().getFullYear()} {LEGAL_COMPANY.name}. All rights reserved.</p>
+        <p>Registered office: {LEGAL_COMPANY.address}</p>
+        <p className="tabular-nums">CIN {LEGAL_COMPANY.cin} · GSTIN {LEGAL_COMPANY.gstin} · {LEGAL_CONTACT.email}</p>
+      </div>
     </footer>
   );
 }
