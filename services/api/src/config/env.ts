@@ -30,6 +30,14 @@ const schema = z.object({
   OTP_PROVIDER: z.enum(['console', 'msg91', 'firebase']).default('console'),
   MSG91_AUTH_KEY: z.string().optional(),
   MSG91_TEMPLATE_ID: z.string().optional(),
+  /** WhatsApp sign-in codes via MSG91, tried before SMS. Off until the WhatsApp number and template are approved. */
+  WHATSAPP_OTP: z.enum(['off', 'msg91']).default('off'),
+  /** The WhatsApp Business number connected in MSG91, digits with country code (e.g. 919876543210). */
+  MSG91_WA_NUMBER: z.string().optional(),
+  /** Approved WhatsApp authentication template name, its language code and (if MSG91 shows one) namespace. */
+  MSG91_WA_TEMPLATE: z.string().optional(),
+  MSG91_WA_LANG: z.string().default('en'),
+  MSG91_WA_NAMESPACE: z.string().optional(),
   /** 'demo' = plans activate instantly without Razorpay (owner decision 2026-12-17, until GST/Razorpay go-live). */
   PAYMENTS_MODE: z.enum(['razorpay', 'demo']).default('razorpay'),
   RAZORPAY_KEY_ID: z.string().optional(),
@@ -78,6 +86,7 @@ function load(): Env {
     const warnings: string[] = [];
     if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.RAZORPAY_WEBHOOK_SECRET) warnings.push('Razorpay is not configured — provider subscriptions/payments are disabled until RAZORPAY_* is set.');
     if (env.OTP_PROVIDER === 'console') warnings.push('OTP_PROVIDER=console in production — phone-OTP codes are only written to these server logs (no SMS is sent). Set MSG91/Firebase before relying on phone sign-in for real users. Email OTP is unaffected (it always uses SMTP).');
+    if (env.WHATSAPP_OTP === 'msg91' && (!env.MSG91_AUTH_KEY || !env.MSG91_WA_NUMBER || !env.MSG91_WA_TEMPLATE)) warnings.push('WHATSAPP_OTP=msg91 but MSG91_AUTH_KEY, MSG91_WA_NUMBER or MSG91_WA_TEMPLATE is missing — sign-in codes go by SMS only.');
     if (warnings.length) warnings.forEach((w) => console.warn(`[startup] ${w}`));
   }
   return env;

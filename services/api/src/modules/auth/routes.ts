@@ -32,8 +32,8 @@ const meta = (req: import('express').Request, platform: string, deviceName?: str
 });
 
 authRouter.post('/otp/request', strict, ah(async (req, res) => {
-  const { phone } = parse(OtpRequestSchema, req.body);
-  ok(res, await requestOtp(phone));
+  const { phone, via } = parse(OtpRequestSchema, req.body);
+  ok(res, await requestOtp(phone, 'PHONE', via));
 }));
 
 authRouter.post('/otp/verify', strict, ah(async (req, res) => {

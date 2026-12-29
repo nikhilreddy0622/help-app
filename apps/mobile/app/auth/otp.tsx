@@ -12,7 +12,9 @@ import { useFinishAuth } from '@/lib/useFinishAuth';
 
 /** Code entry for both phone (?phone=) and email (?email=) sign-in. */
 export default function Otp() {
-  const { phone, email, resend } = useLocalSearchParams<{ phone?: string; email?: string; resend?: string }>();
+  const params = useLocalSearchParams<{ phone?: string; email?: string; resend?: string; via?: string }>();
+  const { phone, email, resend } = params;
+  const [via, setVia] = useState(params.via === 'whatsapp' ? 'whatsapp' : 'sms');
   const finish = useFinishAuth();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -36,23 +38,34 @@ export default function Otp() {
   };
 
   const onChange = (c: string) => { setCode(c); if (c.length === 6) verify(c); };
-  const resendCode = async () => {
+  const resendCode = async (prefer?: 'sms') => {
     try {
-      const r = email ? await api.auth.requestEmailOtp(email) : await api.auth.requestOtp(phone ?? '');
-      setLeft(r.resendAfterSec ?? 30); setError(null);
+      if (email) { const r = await api.auth.requestEmailOtp(email); setLeft(r.resendAfterSec ?? 30); }
+      else {
+        const r = await api.auth.requestOtp(phone ?? '', prefer);
+        setLeft(r.resendAfterSec ?? 30);
+        setVia(r.via === 'whatsapp' ? 'whatsapp' : 'sms');
+      }
+      setError(null); setCode('');
     } catch (e) { setError(errorMessage(e)); }
   };
+  const sentLine = email ? `Sent to ${target}` : via === 'whatsapp' ? `Sent on WhatsApp to ${target}` : `Sent by SMS to ${target}`;
 
   return (
     <Screen title="Verify" keyboard contentStyle={{ padding: 24, gap: 24 }}
       footer={<Button size="lg" title="Verify" loading={busy} disabled={code.length !== 6} onPress={() => verify(code)} />}>
       <View style={{ gap: 8 }}>
         <T v="title">Enter the 6-digit code</T>
-        <T color={colors.textMuted}>Sent to {target}</T>
+        <T color={colors.textMuted}>{sentLine}</T>
       </View>
       <OtpBoxes value={code} onChange={onChange} error={!!error} autoFocus />
       {error ? <T v="caption" color={colors.danger}>{error}</T> : null}
-      {left > 0 ? <T v="caption">Resend code in {left}s</T> : <Button kind="ghost" size="sm" title="Resend code" onPress={resendCode} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />}
+      {left > 0 ? <T v="caption">Resend code in {left}s</T> : (
+        <View style={{ flexDirection: 'row', gap: 20 }}>
+          <Button kind="ghost" size="sm" title="Resend code" onPress={() => resendCode()} style={{ paddingHorizontal: 0 }} />
+          {!email && via === 'whatsapp' ? <Button kind="ghost" size="sm" title="Send by SMS instead" onPress={() => resendCode('sms')} style={{ paddingHorizontal: 0 }} /> : null}
+        </View>
+      )}
     </Screen>
   );
 }

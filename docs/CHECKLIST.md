@@ -373,3 +373,8 @@ Remaining / known:
 - DONE: Grievance officer is Shaik Faazil Rayhaan, Founder and Director. REMAINING: Add a company phone number to the footer once there is one.
 - REMAINING (owner): MSG91 + DLT registration, then three Render settings.
 - NEXT: WhatsApp OTP with SMS fallback, after the Meta Business and WhatsApp number are ready.
+
+## 2026-12-29 WhatsApp sign-in codes
+- DONE: Phone sign-in codes go on WhatsApp first when it is set up, with automatic SMS fallback (`services/api/src/modules/auth/otp-delivery.ts`, `otp.ts`). The API returns `via`. The Android app says where the code went and offers "Send by SMS instead". Off by default (`WHATSAPP_OTP=off`), so nothing changes until it is configured. Tests: API 92/92 (10 new). Typecheck api/mobile/web/ios 0 errors. Checked both screens in the app preview.
+- REMAINING (owner): MSG91 KYC is submitted and in review. Then: DLT registration, a WhatsApp Business number (new SIM), Meta Business verification, an approved WhatsApp authentication template. Then on Render set `WHATSAPP_OTP=msg91`, `MSG91_WA_NUMBER`, `MSG91_WA_TEMPLATE` (and the SMS values).
+- KNOWN: The MSG91 WhatsApp request shape follows their bulk template API and must be checked with one real send once the template is approved. Local test DB was rebuilt in UTF-8 (the old one could not hold "₹").

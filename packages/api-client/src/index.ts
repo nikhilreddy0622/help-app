@@ -167,7 +167,8 @@ export function createApiClient(opts: ClientOptions) {
   return {
     raw,
     auth: {
-      requestOtp: (phone: string) => post<{ resendAfterSec: number }>('/auth/otp/request', { phone }),
+      /** `via` says where the code went ('whatsapp' or 'sms'). Pass via: 'sms' for "send by SMS instead". */
+      requestOtp: (phone: string, via?: 'whatsapp' | 'sms') => post<{ resendAfterSec: number; via?: 'whatsapp' | 'sms' | 'email' }>('/auth/otp/request', via ? { phone, via } : { phone }),
       verifyOtp: (b: { phone: string; code: string; platform: 'web' | 'android' | 'ios'; deviceName?: string }) => post<{ tokens: AuthTokens; me: Me }>('/auth/otp/verify', b),
       google: (b: { idToken: string; platform: 'web' | 'android' | 'ios'; deviceName?: string }) => post<{ tokens: AuthTokens; me: Me }>('/auth/google', b),
       apple: (b: { identityToken: string; authorizationCode?: string; name?: string; platform: 'web' | 'android' | 'ios'; deviceName?: string }) => post<{ tokens: AuthTokens; me: Me }>('/auth/apple', b),

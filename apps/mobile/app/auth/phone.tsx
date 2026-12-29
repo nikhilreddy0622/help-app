@@ -20,7 +20,7 @@ export default function PhoneEntry() {
     setError(null); setBusy(true);
     try {
       const r = await api.auth.requestOtp(phone);
-      router.push({ pathname: '/auth/otp', params: { phone, resend: String(r.resendAfterSec ?? 30) } });
+      router.push({ pathname: '/auth/otp', params: { phone, resend: String(r.resendAfterSec ?? 30), via: r.via ?? 'sms' } });
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   };
 
@@ -28,7 +28,7 @@ export default function PhoneEntry() {
     <Screen title="Sign in" keyboard footer={<Button size="lg" title="Send code" loading={busy} disabled={digits.length !== 10} onPress={submit} />} contentStyle={{ padding: 24, gap: 24 }}>
       <View style={{ gap: 8 }}>
         <T v="title">Enter your mobile number</T>
-        <T color={colors.textMuted}>We will text you a 6-digit code. Standard SMS rates may apply.</T>
+        <T color={colors.textMuted}>We will send a 6-digit code on WhatsApp, or by SMS if WhatsApp is not available.</T>
       </View>
       <Input
         label="Mobile number" keyboardType="number-pad" maxLength={10} value={digits} autoFocus

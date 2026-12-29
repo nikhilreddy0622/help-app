@@ -40,7 +40,8 @@ export const ReportTargetType = z.enum(['PROVIDER', 'USER', 'REVIEW', 'MESSAGE',
 export const Platform = z.enum(['web', 'android', 'ios', 'admin']);
 
 // ---------- auth ----------
-export const OtpRequestSchema = z.object({ phone: indianPhone });
+/** `via: 'sms'` is the user's "send by SMS instead"; otherwise the server tries WhatsApp first when it is set up. */
+export const OtpRequestSchema = z.object({ phone: indianPhone, via: z.enum(['whatsapp', 'sms']).optional() });
 export const OtpVerifySchema = z.object({
   phone: indianPhone,
   code: z.string().regex(/^\d{6}$/),
