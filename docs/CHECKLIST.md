@@ -402,3 +402,8 @@ Remaining / known:
 - DONE: Android App Links for `helpbharath.com/pro/onboarding` (the WhatsApp help card button). `apps/web/public/.well-known/assetlinks.json` uses the Play app-signing key from Play Console. The app opens the work card form at that link. Works from the next app build.
 - DONE: Payments go-live check. The Razorpay code is ready (signature-checked, duplicate-safe webhook; tests pass). REMAINING (owner): finish Razorpay KYC (MOA and AOA from the CA, then the bank account). Then on Render set `PAYMENTS_MODE=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. In Razorpay → Webhooks add `https://help-app-mk0l.onrender.com/api/v1/payments/webhooks/razorpay` with all `subscription.*` events and `payment.failed`.
 - Local dev database: the old `help` database (WIN1252) could not take the price migration, so local now uses a new UTF-8 `help_dev` (migrated and seeded). The old one was left untouched.
+
+## 2026-12-29 Store releases
+- DONE: Android build 8 (0.1.0) uploaded to Play Console, closed testing track "help closed testing", 100% rollout, sent for Google review. Over-the-air updates: Android channel `production` (runtime 0.1.0), iOS channel `production-ios` (runtime ios-1). Bump the app version when a change adds native code, so older builds never get an update they cannot run.
+- DONE: iOS 1.0.1 (build 8) with the black/orange icon and the company details on the legal pages, submitted for App Review. Build 7 (1.0.0) was rejected by Apple because 1.0.0 is already live; ignore it.
+- KNOWN: Android uploads need a manual drag in Play Console (77 MB is over the browser tools' 10 MB limit). A Google service-account key for `eas submit` would make this automatic.
