@@ -37,6 +37,8 @@ const schema = z.object({
   /** Approved WhatsApp authentication template name, its language code and (if MSG91 shows one) namespace. */
   MSG91_WA_TEMPLATE: z.string().optional(),
   MSG91_WA_LANG: z.string().default('en'),
+  /** WhatsApp alerts (new enquiry, reply, plan updates). Off until the three alert templates are approved. */
+  WHATSAPP_ALERTS: z.enum(['off', 'msg91']).default('off'),
   MSG91_WA_NAMESPACE: z.string().optional(),
   /** 'demo' = plans activate instantly without Razorpay (owner decision 2026-12-17, until GST/Razorpay go-live). */
   PAYMENTS_MODE: z.enum(['razorpay', 'demo']).default('razorpay'),
@@ -87,6 +89,7 @@ function load(): Env {
     if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.RAZORPAY_WEBHOOK_SECRET) warnings.push('Razorpay is not configured — provider subscriptions/payments are disabled until RAZORPAY_* is set.');
     if (env.OTP_PROVIDER === 'console') warnings.push('OTP_PROVIDER=console in production — phone-OTP codes are only written to these server logs (no SMS is sent). Set MSG91/Firebase before relying on phone sign-in for real users. Email OTP is unaffected (it always uses SMTP).');
     if (env.WHATSAPP_OTP === 'msg91' && (!env.MSG91_AUTH_KEY || !env.MSG91_WA_NUMBER || !env.MSG91_WA_TEMPLATE)) warnings.push('WHATSAPP_OTP=msg91 but MSG91_AUTH_KEY, MSG91_WA_NUMBER or MSG91_WA_TEMPLATE is missing — sign-in codes go by SMS only.');
+    if (env.WHATSAPP_ALERTS === 'msg91' && (!env.MSG91_AUTH_KEY || !env.MSG91_WA_NUMBER)) warnings.push('WHATSAPP_ALERTS=msg91 but MSG91_AUTH_KEY or MSG91_WA_NUMBER is missing — no WhatsApp alerts are sent.');
     if (warnings.length) warnings.forEach((w) => console.warn(`[startup] ${w}`));
   }
   return env;

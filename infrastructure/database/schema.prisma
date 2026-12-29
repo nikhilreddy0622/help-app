@@ -885,6 +885,20 @@ model EmailLog {
   createdAt DateTime    @default(now())
 }
 
+/// WhatsApp alerts sent (or tried). dedupeKey stops repeats, e.g. "msg:<conversationId>:<6h bucket>". No phone number is stored.
+model WhatsAppLog {
+  id        String      @id @default(cuid())
+  dedupeKey String      @unique
+  userId    String
+  template  String
+  status    EmailStatus @default(QUEUED)
+  lastError String?
+  sentAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  @@index([userId])
+}
+
 // ============ admin ============
 
 enum AdminRole {

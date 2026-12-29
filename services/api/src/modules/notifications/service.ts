@@ -8,7 +8,7 @@ export const CATEGORIES: NotificationCategory[] = ['STATUS', 'MESSAGES', 'REVIEW
 
 export function defaultPreferences(): NotificationPreferences {
   const channels = Object.fromEntries(
-    CATEGORIES.map((c) => [c, c === 'PROMOTIONS' ? { push: false, email: false } : { push: true, email: true }]),
+    CATEGORIES.map((c) => [c, c === 'PROMOTIONS' ? { push: false, email: false } : c === 'MESSAGES' || c === 'PAYMENTS' || c === 'ACCOUNT' ? { push: true, email: true, whatsapp: true } : { push: true, email: true }]),
   ) as NotificationPreferences['channels'];
   return { channels, quietHours: { enabled: false, startMinute: 22 * 60, endMinute: 7 * 60, timezone: 'Asia/Kolkata' } };
 }

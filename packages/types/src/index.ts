@@ -196,10 +196,12 @@ export interface NotificationDto {
   createdAt: string;
 }
 
+export interface ChannelPref { push: boolean; email: boolean; whatsapp?: boolean }
 export interface NotificationPreferences {
   /** Per category, per channel. In-app records are always kept; these control push & email.
    *  LIVE_REQUESTS is optional for backward compatibility; the server fills its default. */
-  channels: Partial<Record<NotificationCategory, { push: boolean; email: boolean }>> & Record<Exclude<NotificationCategory, 'LIVE_REQUESTS'>, { push: boolean; email: boolean }>;
+  /** `whatsapp` applies to MESSAGES and PAYMENTS only; missing means the default (on). */
+  channels: Partial<Record<NotificationCategory, ChannelPref>> & Record<Exclude<NotificationCategory, 'LIVE_REQUESTS'>, ChannelPref>;
   quietHours: { enabled: boolean; startMinute: number; endMinute: number; timezone: string };
 }
 

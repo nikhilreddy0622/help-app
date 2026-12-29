@@ -24,5 +24,6 @@ export async function notifySubscriptionChange(providerId: string, _from: Subscr
     important: msg.important,
     data: { providerId },
     email: { template: msg.email, dedupeKey: `${msg.type}:${providerId}:${new Date().toISOString().slice(0, 10)}` },
+    whatsapp: { alert: 'plan_update', vars: [msg.title], dedupeKey: `${msg.type}:${providerId}:${new Date().toISOString().slice(0, 10)}` },
   });
 }

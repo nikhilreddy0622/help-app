@@ -98,6 +98,7 @@ export async function renewalReminders(now = new Date()) {
       body: `Your ${s.plan.name} plan renews on ${s.currentPeriodEnd!.toDateString()}.`,
       link: '/provider/subscription', data: { subscriptionId: s.id },
       email: { template: 'renewal-reminder', dedupeKey: `renewal-reminder:${s.id}:${s.currentPeriodEnd!.toISOString().slice(0, 10)}` },
+      whatsapp: { alert: 'plan_update', vars: [`${s.plan.name} plan renews on ${s.currentPeriodEnd!.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}`], dedupeKey: `renewal-reminder:${s.id}:${s.currentPeriodEnd!.toISOString().slice(0, 10)}` },
     }), 'renewal');
 }
 
@@ -136,6 +137,41 @@ export async function sealOldFields(take = 200) {
   return { licences: pros.length, apple: ids.length };
 }
 
+/** Days after sign-up when someone without a finished profile gets a reminder. Three at most, then we stop. */
+export const PROFILE_REMINDER_DAYS = [1, 3, 7] as const;
+
+/**
+ * Daily at 11 AM IST: remind people who signed up with a verified phone but have no
+ * published profile to create their help card. In-app + push + WhatsApp (if they allow it).
+ */
+export async function profileReminders(now = new Date()) {
+  let total = 0;
+  for (const day of PROFILE_REMINDER_DAYS) {
+    const from = new Date(now.getTime() - (day + 1) * 24 * HOUR);
+    const to = new Date(now.getTime() - day * 24 * HOUR);
+    const users = await prisma.user.findMany({
+      where: {
+        createdAt: { gt: from, lte: to }, phoneVerified: true, deletedAt: null,
+        OR: [{ provider: null }, { provider: { status: 'DRAFT' } }],
+        // A restart during the 11 AM hour must not send a second reminder the same day.
+        notifications: { none: { type: 'FINISH_PROFILE', createdAt: { gt: new Date(now.getTime() - 20 * HOUR) } } },
+      },
+      select: { id: true, name: true, provider: { select: { id: true } } },
+      take: 2000,
+    });
+    total += users.length;
+    await each(users, (u) => notifySafe(u.id, {
+      type: 'FINISH_PROFILE', category: 'ACCOUNT',
+      title: u.provider ? 'Finish your help card' : 'Create your help card',
+      body: 'Add your work, a photo and your area so people near you can find you.',
+      link: '/onboarding',
+      push: true,
+      whatsapp: { alert: 'finish_profile', vars: [u.name?.split(' ')[0] || 'there'], dedupeKey: `finish-profile:${u.id}:${day}` },
+    }), `profile-reminder-${day}`);
+  }
+  return { reminded: total };
+}
+
 export async function hourlyTick(now = new Date()) {
   if (ticking) return;
   ticking = true;
@@ -146,6 +182,7 @@ export async function hourlyTick(now = new Date()) {
     await safely('purge-codes', () => purgeCodes(now));
     await safely('seal-old-fields', () => sealOldFields());
     if (istHour(now) === 9) await safely('renewal-reminders', () => renewalReminders());
+    if (istHour(now) === 11) await safely('profile-reminders', () => profileReminders(now));
   } catch (e) {
     logger.error({ err: e }, 'hourly tick failed');
   } finally {

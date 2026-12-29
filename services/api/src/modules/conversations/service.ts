@@ -2,6 +2,7 @@ import { canReviewProvider, defaultAutoReply } from '@help/domain';
 import type { ConversationDto, MessageDto } from '@help/types';
 import type { Message, Prisma } from '@prisma/client';
 import { notifySafe } from '../../integrations/notify';
+import { sixHourBucket } from '../../integrations/whatsapp';
 import { logger, prisma } from '../../lib/core';
 import { AppError, notFound } from '../../lib/http';
 import { emitToUser } from '../../realtime/bus';
@@ -101,6 +102,8 @@ export async function deliverMessage(convo: ConvoRow, senderId: string, body: st
     groupKey: `msg:${convo.id}`,
     important: isProvider ? false : true,
     data: { conversationId: convo.id },
+    // At most one WhatsApp alert per chat per 6 hours; the app has the rest.
+    whatsapp: { alert: isProvider ? 'new_reply' : 'new_enquiry', vars: [sender.name], dedupeKey: `msg:${convo.id}:${recipientId}:${sixHourBucket()}` },
   });
 
   if (!isProvider) await maybeAutoReply(convo, now).catch((e) => logger.warn({ err: e }, 'auto-reply failed'));

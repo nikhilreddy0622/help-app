@@ -5,6 +5,7 @@ import { emitToUser } from '../realtime/bus';
 import { getPreferences, inQuietHours, toNotificationDto, unreadCounts } from '../modules/notifications/service';
 import { queueEmail } from './email';
 import { sendPush } from './push';
+import { sendWhatsAppAlert, wantsWhatsApp, type WhatsAppAlert } from './whatsapp';
 
 export interface NotifyInput {
   type: string;
@@ -22,6 +23,8 @@ export interface NotifyInput {
   /** Optional transactional email; dedupeKey prevents duplicate sends. */
   email?: { template: string; dedupeKey: string; vars?: Record<string, unknown> };
   push?: boolean;
+  /** Optional WhatsApp alert (MESSAGES/PAYMENTS only). dedupeKey limits repeats, e.g. one per chat per 6 hours. */
+  whatsapp?: { alert: WhatsAppAlert; vars: string[]; dedupeKey: string };
 }
 
 /** Transactional categories always email (receipts, security, payment issues). */
@@ -68,6 +71,10 @@ export async function notifyUser(userId: string, n: NotifyInput): Promise<void> 
       channelId: androidChannelFor(n.category),
       data: { ...(n.data ?? {}), link: n.link ?? '', notificationId: row.id, category: n.category },
     }).catch((e) => logger.warn({ err: e }, 'push failed'));
+  }
+
+  if (n.whatsapp && wantsWhatsApp(n.category, ch.whatsapp) && (n.important || !inQuietHours(prefs))) {
+    sendWhatsAppAlert(userId, n.whatsapp.alert, n.whatsapp.vars, n.whatsapp.dedupeKey).catch((e) => logger.warn({ err: e }, 'whatsapp failed'));
   }
 
   if (n.email && (ALWAYS_EMAIL.includes(n.category) || ch.email)) {

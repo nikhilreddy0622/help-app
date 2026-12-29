@@ -24,8 +24,8 @@ describe('WhatsApp OTP message', () => {
   it('puts the code in the body and the copy-code button', () => {
     const c = body.payload.template.to_and_components[0]!;
     expect(c.to).toEqual(['919876543210']);
-    expect(c.components.body_1.value).toBe('123456');
-    expect(c.components.button_1.value).toBe('123456');
+    expect(c.components.body_1?.value).toBe('123456');
+    expect(c.components.button_1?.value).toBe('123456');
   });
   it('sends from the connected number with the approved template', () => {
     expect(body.integrated_number).toBe('919000000001');

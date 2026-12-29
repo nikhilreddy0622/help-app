@@ -378,3 +378,14 @@ Remaining / known:
 - DONE: Phone sign-in codes go on WhatsApp first when it is set up, with automatic SMS fallback (`services/api/src/modules/auth/otp-delivery.ts`, `otp.ts`). The API returns `via`. The Android app says where the code went and offers "Send by SMS instead". Off by default (`WHATSAPP_OTP=off`), so nothing changes until it is configured. Tests: API 92/92 (10 new). Typecheck api/mobile/web/ios 0 errors. Checked both screens in the app preview.
 - REMAINING (owner): MSG91 KYC is submitted and in review. Then: DLT registration, a WhatsApp Business number (new SIM), Meta Business verification, an approved WhatsApp authentication template. Then on Render set `WHATSAPP_OTP=msg91`, `MSG91_WA_NUMBER`, `MSG91_WA_TEMPLATE` (and the SMS values).
 - KNOWN: The MSG91 WhatsApp request shape follows their bulk template API and must be checked with one real send once the template is approved. Local test DB was rebuilt in UTF-8 (the old one could not hold "₹").
+
+## 2026-12-29 WhatsApp alerts
+- DONE: WhatsApp alerts through MSG91, off by default (`WHATSAPP_ALERTS=off`). Code in `services/api/src/integrations/whatsapp.ts`, connected through `notifyUser`.
+  - Which alerts: a new enquiry (to the professional), a reply (to the customer), plan updates (live, payment failed, hidden, ended) and the renewal reminder.
+  - Limits: at most one alert per chat per 6 hours; only to verified phones; quiet hours respected unless the alert is important.
+  - Messages are never repeated: the new `WhatsAppLog` table (migration `20261229120000_whatsapp_log`) records each alert, stores no phone number, and is wiped on account deletion.
+  - Each person can switch WhatsApp off for Messages and for Payments in Notification settings.
+  - Checks: API tests 98/98 (6 new); typecheck api/mobile/web/admin/ios 0 errors; the settings screen and "Send by SMS instead" checked in the app preview.
+- DONE: Help card reminders. People with a verified phone and no published profile get a reminder on day 1, day 3 and day 7 after sign-up, at 11 AM IST: in-app, push and WhatsApp (template `help_finish_profile`, with a button to `helpbharath.com/pro/onboarding`). There are three at most, never two on the same day, and none after the profile is published. People can turn them off with the Account → WhatsApp switch. Tests 99/99. The settings screen was checked in the preview.
+- REMAINING (owner): get four templates approved in MSG91 → WhatsApp: `help_new_enquiry`, `help_new_reply`, `help_plan_update` (Utility) and `help_finish_profile` (Meta may class this one as Marketing). The exact text is in `WHATSAPP_ALERTS`. Then set `WHATSAPP_ALERTS=msg91` on Render.
+- NEXT: Android App Links, so the WhatsApp button opens the app directly instead of the website. This needs the Play app-signing SHA-256 from Play Console → App integrity.

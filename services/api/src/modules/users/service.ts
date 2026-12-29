@@ -24,6 +24,7 @@ export async function deleteAccount(userId: string) {
     await tx.savedProfessional.deleteMany({ where: { userId } });
     await tx.recentSearch.deleteMany({ where: { userId } });
     await tx.notification.deleteMany({ where: { userId } });
+    await tx.whatsAppLog.deleteMany({ where: { userId } });
     await tx.notificationPreference.deleteMany({ where: { userId } });
     await tx.providerView.deleteMany({ where: { userId } });
     await tx.recommendation.deleteMany({ where: { userId } });

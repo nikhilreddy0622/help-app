@@ -13,6 +13,9 @@ import { minuteLabel } from '@/lib/format';
 import { colors } from '@/lib/theme';
 
 const CATS: NotificationCategory[] = ['STATUS', 'MESSAGES', 'PAYMENTS', 'REVIEWS', 'ACCOUNT', 'PROMOTIONS'];
+/** Only these can come on WhatsApp (matches the server). Others show a dash. */
+const WHATSAPP_CATS: NotificationCategory[] = ['MESSAGES', 'PAYMENTS', 'ACCOUNT'];
+const COL = 60;
 
 function Editor({ initial }: { initial: NotificationPreferences }) {
   const qc = useQueryClient();
@@ -24,25 +27,31 @@ function Editor({ initial }: { initial: NotificationPreferences }) {
     onSuccess: (r) => { qc.setQueryData(['notif-prefs'], r); Alert.alert('Saved', 'Your notification settings were updated.'); },
     onError: (e) => Alert.alert('Could not save', errorMessage(e)),
   });
-  const setCh = (c: NotificationCategory, k: 'push' | 'email', v: boolean) => setP((x) => ({ ...x, channels: { ...x.channels, [c]: { ...x.channels[c], [k]: v } } }));
+  const setCh = (c: NotificationCategory, k: 'push' | 'email' | 'whatsapp', v: boolean) => setP((x) => ({ ...x, channels: { ...x.channels, [c]: { ...x.channels[c], [k]: v } } }));
   const qh = p.quietHours;
   return (
     <View style={{ gap: 20 }}>
       <Card padded={false}>
         <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
-          <T v="overline" style={{ flex: 1 }}>Category</T><T v="overline" style={{ width: 64, textAlign: 'center' }}>Push</T><T v="overline" style={{ width: 64, textAlign: 'center' }}>Email</T>
+          <T v="overline" style={{ flex: 1 }}>Category</T><T v="overline" style={{ width: COL, textAlign: 'center' }}>Push</T><T v="overline" style={{ width: COL, textAlign: 'center' }}>Email</T><T v="overline" style={{ width: COL + 12, textAlign: 'center' }}>WhatsApp</T>
         </View>
         {CATS.map((c, i) => (
           <View key={c} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, minHeight: 52, borderBottomWidth: i < CATS.length - 1 ? 1 : 0, borderBottomColor: colors.divider }}>
             <T style={{ flex: 1 }}>{CATEGORY_LABEL[c]}</T>
-            <View style={{ width: 64, alignItems: 'center' }}><Toggle accessibilityLabel={`${CATEGORY_LABEL[c]} push`} value={p.channels[c]?.push ?? true} onValueChange={(v) => setCh(c, 'push', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
-            <View style={{ width: 64, alignItems: 'center' }}><Toggle accessibilityLabel={`${CATEGORY_LABEL[c]} email`} value={p.channels[c]?.email ?? true} onValueChange={(v) => setCh(c, 'email', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
+            <View style={{ width: COL, alignItems: 'center' }}><Toggle accessibilityLabel={`${CATEGORY_LABEL[c]} push`} value={p.channels[c]?.push ?? true} onValueChange={(v) => setCh(c, 'push', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
+            <View style={{ width: COL, alignItems: 'center' }}><Toggle accessibilityLabel={`${CATEGORY_LABEL[c]} email`} value={p.channels[c]?.email ?? true} onValueChange={(v) => setCh(c, 'email', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" /></View>
+            <View style={{ width: COL + 12, alignItems: 'center' }}>
+              {WHATSAPP_CATS.includes(c)
+                ? <Toggle accessibilityLabel={`${CATEGORY_LABEL[c]} WhatsApp`} value={p.channels[c]?.whatsapp ?? true} onValueChange={(v) => setCh(c, 'whatsapp', v)} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
+                : <T color={colors.textMuted} accessibilityLabel={`${CATEGORY_LABEL[c]}: not on WhatsApp`}>–</T>}
+            </View>
           </View>
         ))}
       </Card>
+      <T v="caption" style={{ marginTop: -8, paddingHorizontal: 4 }}>WhatsApp alerts go to your verified mobile number and open the help app. At most one per chat every 6 hours. Account alerts include up to 3 reminders to finish your help card.</T>
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1 }}><T v="heading" color={colors.text}>Quiet hours</T><T v="caption">Pause push alerts overnight. In-app records are always kept.</T></View>
+          <View style={{ flex: 1 }}><T v="heading" color={colors.text}>Quiet hours</T><T v="caption">Pause push and WhatsApp alerts overnight. In-app records are always kept.</T></View>
           <Toggle accessibilityLabel="Quiet hours" value={qh.enabled} onValueChange={(v) => setP((x) => ({ ...x, quietHours: { ...x.quietHours, enabled: v } }))} trackColor={{ true: colors.teal700, false: colors.borderStrong }} thumbColor="#fff" />
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>

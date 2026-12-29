@@ -285,7 +285,7 @@ export const CreateReportSchema = z.object({
 
 // ---------- notifications ----------
 export const NotificationCategorySchema = z.enum(['STATUS', 'MESSAGES', 'REVIEWS', 'PAYMENTS', 'ACCOUNT', 'PROMOTIONS', 'LIVE_REQUESTS']);
-const channelPref = z.object({ push: z.boolean(), email: z.boolean() });
+const channelPref = z.object({ push: z.boolean(), email: z.boolean(), whatsapp: z.boolean().optional() });
 export const NotificationPreferencesSchema = z.object({
   channels: z.object({
     STATUS: channelPref, MESSAGES: channelPref, REVIEWS: channelPref,
