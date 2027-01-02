@@ -18,7 +18,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://help-app-p01h.onrender.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "https://api.helpbharath.com/api/v1",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "401784177095-frv318qb3vu03dmlkfqf1gj0g4c1pkm3.apps.googleusercontent.com"
       },
       "channel": "preview"
@@ -26,7 +26,7 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://help-app-p01h.onrender.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "https://api.helpbharath.com/api/v1",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "401784177095-frv318qb3vu03dmlkfqf1gj0g4c1pkm3.apps.googleusercontent.com"
       },
       "channel": "production"
