@@ -21,3 +21,6 @@ marketing/**/.*.video.mp4
 
 # Local-only notes with secrets
 *.local.md
+
+# Google Play upload key for eas submit (secret)
+apps/mobile/secrets/

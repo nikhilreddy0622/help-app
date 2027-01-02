@@ -5,9 +5,9 @@ Use UptimeRobot, Better Stack or similar. Send alerts to email and phone.
 
 | Check | Address | Every | Alert when |
 |---|---|---|---|
-| API | `https://help-app-mk0l.onrender.com/health` | 5 min | not 200, twice in a row |
+| API | `https://help-app-p01h.onrender.com/health` | 5 min | not 200, twice in a row |
 | Website | `https://www.helpbharath.com/` | 5 min | not 200, twice in a row |
-| Database | `https://help-app-mk0l.onrender.com/health/db` | 1 hour | not 200 |
+| Database | `https://help-app-p01h.onrender.com/health/db` | 1 hour | not 200 |
 
 Do not check `/health/db` more often: every call wakes the database and uses paid compute time.
 
